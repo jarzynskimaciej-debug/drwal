@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v261</title>
+    <title>Gra Idle Drwal v262</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -856,7 +856,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v261';
+    const GAME_VERSION = 'v262';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -6474,7 +6474,7 @@ window.onerror = function(msg, src, line, col, err) {
                 else if (s === 'max') btn = '<span class="ts-own">✔ maks.</span>';
                 else if (s === 'lock' && it.ext) btn = `<span class="ts-lock">${it.lockText || 'niedostępne'}</span>`;
                 else if (s === 'lock') btn = `<span class="ts-lock">${it.fac === 'stone' ? 'najpierw zatrudnij GÓRNIKA' : 'najpierw kup ' + (facilities[it.fac] ? facilities[it.fac].title : '')}</span>`;
-                else btn = `<button class="ts-buy" data-k="${it.k}" ${bank + mine >= pr ? '' : 'disabled'}><img src="${Icons.url('coin', 28)}">${pr}</button>`;
+                else btn = `<button class="ts-buy" data-k="${it.k}" ${bank + mine >= pr ? '' : 'disabled'}>${it.btn ? it.btn() : `<img src="${Icons.url('coin', 28)}">${pr}`}</button>`;   // v262: it.btn – zakup za towar
                 if (s === 'ok' || s === 'max') btn += (it.toggle ? `<button class="ts-tog" data-k="${it.toggle.k}">${it.toggle.label()}</button>` : '') + (it.toggle2 ? `<button class="ts-tog" data-k="${it.toggle2.k}">${it.toggle2.label()}</button>` : '');   // v232
                 return `<tr><td class="ts-ic"><img src="${Icons.url(it.icon, 44)}"></td><td><b>${it.name}</b><br><small>${desc}</small></td><td class="ts-b"><div class="ts-bw">${btn}</div></td></tr>`;
         },
@@ -10694,7 +10694,12 @@ window.onerror = function(msg, src, line, col, err) {
         m.build = function () { _build.call(this); this.R.fh = mkFrame(w.X, w.Z + WS_HZ, 3.2, 3.2, 0x4682B4); };
         m.playerStep = function (now, pos) {
             const S = state.w2[w.key];
-            if (S && S.own && !S.hlp)
+            if (S && S.own && !S.hlp && w.mat) {   // v262: pomocnik za towar (bale drewna i trawa), bez monet
+                if (inRect(pos, w.X, w.Z + WS_HZ, 3.2, 3.2) && now > state.timers.nextDrop) {
+                    if (!Req.ok(w.mat)) { if (!state.dropLocked) Req.deliver(w.mat, new THREE.Vector3(w.X, 0, w.Z + WS_HZ), now); }
+                    else { S.hlp = 1; S.hpaid = 0; if (curCtx === localCtx()) showToast('👷 Pomocnik zatrudniony – postawił domek i pracuje sam'); }
+                }
+            } else if (S && S.own && !S.hlp)
                 buyStep({ x: w.X, z: w.Z + WS_HZ, w: 3.2, h: 3.2 }, now, pos, { rk: null, paid: () => S.hpaid, cost: w.cost, done: () => !!S.hlp, add: () => { S.hpaid++; },
                     finish: () => { S.hlp = 1; S.hpaid = 0; showToast('👷 Pomocnik zatrudniony – warsztat pracuje sam'); } });
             return _ps.call(this, now, pos);
@@ -10712,7 +10717,7 @@ window.onerror = function(msg, src, line, col, err) {
             const S = state.w2[w.key], R = this.R; if (!R || !R.fh || !S) return;
             const vis = !!(R.fin && R.fin.vis) && !!S.own;
             R.fh.vis = vis && !S.hlp;
-            if (R.fh.vis) R.fh.tp.update(buyLines('POMOCNIK', null, w.cost() - S.hpaid), 'helper');
+            if (R.fh.vis) R.fh.tp.update(w.mat ? ['POMOCNIK', ...Req.lines(w.mat)] : buyLines('POMOCNIK', null, w.cost() - S.hpaid), 'helper');
             if (R.worker) R.worker.visible = vis && !!S.hlp;
             else if (vis && S.hlp && !R.hw) { const v = createVillagerMesh(0x8D6E63, 0x5D4037); v.position.set(w.X + 1.7, 0.75, w.Z + 1.3); v.rotation.y = Math.PI; scene.add(v); R.hw = v; }
             // v248: pomocnik pracuje – kiwa się i obraca przy robocie
@@ -11728,7 +11733,7 @@ window.onerror = function(msg, src, line, col, err) {
     TAV.TABLES.length = Math.min(TAV.TABLES.length, 10);
     if (TAV.TABLE_PLANKS && TAV.TABLE_PLANKS.length > 10) TAV.TABLE_PLANKS.length = 10;
 
-    const RES_N = { planks: 'desek', blocks: 'bloków', glass: 'szkła', twine: 'dratwy', stone: 'kamieni', wood: 'drewna', herbs: 'ziół', crystal: 'kryształów' };
+    const RES_N = { planks: 'desek', blocks: 'bloków', glass: 'szkła', twine: 'dratwy', stone: 'kamieni', wood: 'drewna', herbs: 'ziół', crystal: 'kryształów', plants: 'trawy', fish: 'ryb', wheat: 'pszenicy' };
     const needTxt = o => Object.keys(o).map(r => o[r] + ' ' + (RES_N[r] || r)).join(', ');
     const lvlOf = (S, k, hi) => S ? Math.max(0, Math.min(hi, S[k] | 0)) : 0;
 
@@ -11815,6 +11820,7 @@ window.onerror = function(msg, src, line, col, err) {
         update(now) {
             for (const k in ST2) {
                 const S = state.w2.stalls2[k], d = ST2[k], src = RP_SRC[d.src]; if (!S.own || !src) continue;
+                if (d.home && !(state.w2.ws_mason && state.w2.ws_mason.hlp)) continue;   // v262: bez pomocnika nie ma domku – kupcy nie przychodzą
                 const p = this.pos(k); if (!p) continue;
                 if (!S.st) {
                     if (now < S.next) continue;
@@ -11846,7 +11852,8 @@ window.onerror = function(msg, src, line, col, err) {
         render(now) {
             for (const k in ST2) {
                 const S = state.w2.stalls2[k], f = this.R.f[k]; if (!f) continue;
-                const p = S.own ? this.pos(k) : null;
+                const act = !ST2[k].home || !!(state.w2.ws_mason && state.w2.ws_mason.hlp);
+                const p = S.own && (act || S.cash > 0) ? this.pos(k) : null;
                 f.vis = !!p; if (!p) { if (this.R.model[k]) this.R.model[k].visible = false; if (this.R.npc[k]) this.R.npc[k].visible = false; continue; }
                 if (f.x !== p.x + kasX(k) || f.z !== p.z + kasZ(k)) { f.x = p.x + kasX(k); f.z = p.z + kasZ(k); f.zone.position.set(f.x, 0.01, f.z); f.tp.mesh.position.set(f.x, 0.06, f.z); }
                 f.tp.update(S.cash ? [] : (S.off ? ['KASA', 'wyłączony'] : ['KASA']), S.cash ? null : 'coin');
@@ -12965,7 +12972,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // v261: domek z bali (drewno i kamień z naszej kopalni – bez cegieł i farb), ok. 2× większy
     const MHOME = { DX: 1.0, DZ: -4.6 };
     function masonHouseMesh() {
-        return bakeItem('masonCabin', () => {
+        return bakeItem('masonCabin2', () => {
             const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
             const logA = M(0x8B5A2B), logB = M(0x7A4E25), endM = M(0xC9A06B), dark = M(0x4E342E), doorM = M(0x6B4423), hole = M(0x2B1D12),
                   shut = M(0x7A4E25), gab = M(0x9C6B3C), roofM = M(0x5D4037), shing = M(0x795548), stoneM = M(0x9E9A90), stone2 = M(0x8E8A80), blk = M(0xB4B2A9);
@@ -12976,8 +12983,9 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 const o = add(logG, m, x, y, z, alongX ? 0 : Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); o.scale.set(1, len, 1);
                 [-1, 1].forEach(sg => alongX ? add(capG, endM, x + sg * (len / 2 + 0.01), y, z, 0, 0, Math.PI / 2) : add(capG, endM, x, y, z + sg * (len / 2 + 0.01), Math.PI / 2, 0, 0));
             };
-            add(new THREE.BoxGeometry(W + 0.6, Y0, D + 0.6), stoneM, 0, Y0 / 2, 0);
-            [[-1.9, 1.75], [-0.6, 1.8], [1.3, 1.78], [2.15, 0.4], [2.12, -1.0]].forEach(([x, z], i) => add(new THREE.BoxGeometry(0.34, 0.16, 0.26), stone2, x, Y0 + 0.02, z, 0, i * 0.7, 0));
+            // v262: cały z drewna – podwalina z belek (kamień na fundament dopiero przy większym domu)
+            [[-W / 2, 0], [W / 2, 0], [0, -D / 2], [0, D / 2]].forEach(([x, z], i) => add(new THREE.BoxGeometry(i < 2 ? 0.36 : W + 0.5, Y0, i < 2 ? D + 0.5 : 0.36), dark, x, Y0 / 2, z));
+            [-1.0, 0, 1.0].forEach(x => add(new THREE.BoxGeometry(0.3, Y0 * 0.9, D + 0.2), logB, x, Y0 * 0.45, 0));
             for (let i = 0; i < ROWS; i++) {
                 const y = Y0 + R + i * STEP, m = i % 2 ? logB : logA;
                 log(W + 0.5, 0, y, D / 2, true, m); log(W + 0.5, 0, y, -D / 2, true, m);
@@ -13011,8 +13019,6 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 [0.22, 0.44, 0.66, 0.88].forEach(t => add(new THREE.BoxGeometry(W + 0.92, 0.05, 0.1), shing, 0, RY - t * DROP + Math.cos(th) * 0.1, sg * (t * RUN + Math.sin(th) * 0.1), sg * th, 0, 0));
             });
             const ridge = add(logG, M(0x6D4C41), 0, RY + 0.06, 0, 0, 0, Math.PI / 2); ridge.scale.set(0.75, W + 1.0, 0.75);
-            // komin z kamienia z naszej kopalni
-            add(new THREE.BoxGeometry(0.55, 1.5, 0.55), stone2, 1.2, RY - 0.25, -0.75); add(new THREE.BoxGeometry(0.66, 0.12, 0.66), stoneM, 1.2, RY + 0.55, -0.75);
             // gotowe bloki pod ścianą
             [[2.55, 0.18, 0.95], [2.55, 0.5, 0.9], [2.55, 0.18, 0.5], [2.95, 0.18, 0.75]].forEach(([x, y, z]) => add(new THREE.BoxGeometry(0.46, 0.3, 0.34), blk, x, y, z));
             return r;
@@ -13037,7 +13043,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         render() {
             const d = WSHOPS.mason, S = state.w2.ws_mason; if (!d || !S) return;
             const st = state.w2.stalls2 && state.w2.stalls2.mason, stOwn = !!(st && st.own);
-            const show = !!S.own && d.vis() && (!!S.hlp || stOwn), R = this.R;
+            const show = !!S.own && d.vis() && !!S.hlp, R = this.R;   // v262: bez pomocnika nie ma domku
             if (!show && !R.h) return;
             if (!R.h) { R.h = masonHouseMesh(); scene.add(R.h); R.a = masonAwningMesh(); scene.add(R.a); }
             const x = d.X + MHOME.DX, z = d.Z + MHOME.DZ;
@@ -13045,6 +13051,25 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             R.h.position.set(x, 0, z); R.a.position.set(x, 0, z);
         }
     });
+
+    // v262: POMOCNIK KAMIENIARZA – zamiast monet bale drewna i trawa (z nich stawia domek)
+    Req.def('hlp_mason', { lvl: () => (state.w2.ws_mason && state.w2.ws_mason.hlp) | 0, need: () => ({ wood: 80, plants: 40 }) });
+    { const wm = WS_HELP.find(w => w.key === 'ws_mason'); if (wm) wm.mat = 'hlp_mason'; }
+    { const it = SHOP_ITEMS.find(i => i.k === 'x_hlp_ws_mason');
+      if (it) {
+        const own = () => !!(state.w2.ws_mason && state.w2.ws_mason.own), hired = () => !!(state.w2.ws_mason && state.w2.ws_mason.hlp);
+        it.price = () => 0;
+        it.btn = () => Object.entries(Req.left('hlp_mason')).map(([r, n]) => `<img src="${Icons.url(RES_ICON[r] || r, 28)}">${n}`).join(' ') || '✔';
+        it.desc = () => hired() ? 'Pracuje sam i mieszka w domku obok' : 'Za bale drewna i trawę – postawi domek i będzie pracował sam';
+        it.status = () => !own() ? 'lock' : hired() ? 'own' : upHave('hlp_mason') ? 'ok' : 'lock';
+        Object.defineProperty(it, 'lockText', { configurable: true, get() { return !own() ? 'najpierw kup zakład' : 'przynieś na plecach: ' + needTxt(Req.left('hlp_mason')); } });
+        it.apply = () => {
+            if (!own() || hired() || !upHave('hlp_mason')) return;
+            const l = Req.left('hlp_mason'), tp = playerGroup.position.clone(); tp.y = 0.2; tp.z += 1.4;
+            for (const r in l) for (let i = 0; i < l[r] && haveRes(r) > 0; i++) { giveItemTo(r, tp); const s = Req.st('hlp_mason'); s[r] = (s[r] || 0) + 1; }
+            if (Req.ok('hlp_mason')) { const S = state.w2.ws_mason; S.hlp = 1; S.hpaid = 0; if (curCtx === localCtx()) showToast('👷 Pomocnik zatrudniony – postawił domek i pracuje sam'); }
+        };
+      } }
 
     // v259: dawne ramki MAKS z oryginału (ryby, kamienie) – nie pokazują się i nie zbierają towaru na ziemi; kupno w menu Rozbudowa
     Req.def('stoneExpand', { zone: () => worldObjects.stoneExpandZone, r: 2.3, lvl: () => state.stoneHelper.maxOut, vis: () => false, need: () => ({ planks: 12 }) });
