@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v245</title>
+    <title>Gra Idle Drwal v246</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -444,6 +444,23 @@
         #exit-scr b { font-size: 24px; }
         #exit-scr span { font-size: 16px; color: #dfe8d8; line-height: 1.4; }
         #exit-scr button { font-size: 20px; font-weight: 800; padding: 14px; border-radius: 12px; border: 0; background: #43A047; color: #fff; }
+        #wl-menu .wl-row2 { display: flex; gap: 8px; }
+        #wl-menu .wl-row2 button { flex: 1; min-width: 0; gap: 6px; padding-right: 8px; }
+        #wl-menu .wl-row2 .wl-emo { font-size: 24px; width: 30px; }
+        .gd-box { background: rgba(255,255,255,0.06); border: 1px solid rgba(201,161,90,0.5); border-radius: 12px; padding: 9px 11px; margin: 8px 0; font-size: 14px; line-height: 1.45; color: #F3E7CF; font-weight: 600; }
+        .gd-box > b:first-child { display: block; font-size: 16px; color: #FFD54F; margin-bottom: 4px; font-weight: 900; }
+        .gd-box.xm { border-color: #E57373; background: rgba(198,40,40,0.18); }
+        .gd-list { display: flex; flex-direction: column; gap: 5px; }
+        .gd-row { display: flex; align-items: center; gap: 9px; padding: 5px 8px; border-radius: 10px; background: rgba(0,0,0,0.25); }
+        .gd-row img { width: 32px; height: 32px; flex: 0 0 32px; }
+        .gd-row span { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.15; }
+        .gd-row b { color: #fff; font-size: 15px; font-weight: 900; }
+        .gd-row small { color: #D7C29A; font-size: 12.5px; font-weight: 700; }
+        .gd-row em { font-style: normal; font-weight: 900; font-size: 13px; flex: none; }
+        .gd-row.done { opacity: 0.7; }
+        .gd-ok { color: #9CCC65; font-size: 18px !important; }
+        .gd-next { background: #FFD54F; color: #3E2A10; border-radius: 8px; padding: 2px 7px; }
+        .gd-lock { opacity: 0.8; }
         </style>
 <style>/* Tailwind CSS 3.4 (MIT) */
 *,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.visible{visibility:visible}.collapse{visibility:collapse}.static{position:static}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.block{display:block}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.border-collapse{border-collapse:collapse}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.resize{resize:both}.flex-wrap{flex-wrap:wrap}.border{border-width:1px}.uppercase{text-transform:uppercase}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline{outline-style:solid}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}
@@ -815,7 +832,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v245';
+    const GAME_VERSION = 'v246';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -6882,7 +6899,7 @@ window.onerror = function(msg, src, line, col, err) {
                   ${btn('world', 'globe', 'Nowy świat', 'online – załóż pokój dla kolegów')}
                   ${btn('join', 'friends', 'Dołącz', 'wpisz kod pokoju od kolegi')}
                   ${btn('opts', 'gear', 'Opcje', 'imię, grafika, plik zapisu')}
-                  <button data-a="exit"><b class="wl-emo">🚪</b><span>Wyjdź z gry<small>zapisuje i zamyka grę</small></span></button>
+                  <div class="wl-row2"><button data-a="guide"><b class="wl-emo">📖</b><span>Poradnik<small>co dalej, statek</small></span></button><button data-a="exit"><b class="wl-emo">🚪</b><span>Wyjdź<small>zapisz i zamknij</small></span></button></div>
                 </div>
                 <div id="wl-card"></div>
                 <div id="wl-load"><img src="${Icons.url('axe', 64)}" alt=""><span>Przygotowuję świat…</span></div>
@@ -7058,7 +7075,7 @@ window.onerror = function(msg, src, line, col, err) {
         action(a, btn) {
             if (a === 'back') { this.close(); return; }
             if (a === 'exit') { this.close(); GameExit.run(); return; }
-            if (a === 'opts' || a === 'world' || a === 'join') { this.card(a); return; }
+            if (a === 'opts' || a === 'world' || a === 'join' || a === 'guide') { this.card(a); return; }
             if (a === 'load' && !this.hasSave()) { showToast('Brak zapisu – zacznij Nową grę'); return; }
             if (this.fromGame && !this.confirm(btn)) return;
             if (a === 'load') { this.close(); this.fresh = false; loadGame(); return; }
@@ -7089,6 +7106,8 @@ window.onerror = function(msg, src, line, col, err) {
                     (this.fromGame ? `<button class="wc-btn alt" data-w="mine">🌲 Ten świat, w którym grasz</button>`
                         : this.hasSave() ? `<button class="wc-btn alt" data-w="mine">🌲 Mój zapisany świat</button>` : '') +
                     `<div class="wc-hint">Dostaniesz kod pokoju – podaj go kolegom. Razem do 6 graczy.</div>`;
+            } else if (kind === 'guide') {
+                h = Guide.html(this.fromGame);
             } else if (kind === 'join') {
                 h = head('friends', 'Dołącz do kolegi') + nameRow +
                     `<label class="wc-lab">Kod serwera (np. DRWAL) albo kod od kolegi</label><input id="wc-code" maxlength="6" placeholder="KOD" autocomplete="off" autocapitalize="characters" value="${Online.lastCode()}">` +
@@ -8213,6 +8232,14 @@ window.onerror = function(msg, src, line, col, err) {
             o.order = clean(v && v.order, 200); o.got = clean(v && v.got, 200); o.price = clean(v && v.price, 99999);
             Object.keys(o.order).forEach(k => { if (!o.price[k]) o.price[k] = o.order[k] * (PORT.PRICE[k] || (IT2[k] && IT2[k].price) || 2) * 3; });
             o.kind = (o.kind === 'm' || o.kind === 'n') ? o.kind : '';
+            // v246: czasy statku są liczone od startu gry – po wczytaniu zapisu albo restarcie serwera wypadały
+            // „w przyszłości” i statek nie przypływał godzinami. Przestawiam je względem bieżącej chwili.
+            const now = simNow;
+            if (o.kind) {
+                const t = now - o.t0;
+                if (!(t >= 0 && t < 16 + o.stay)) { o.t0 = now - 8; o.next = now + o.stay + 16 + 120; if (o.kind === 'n') o.nobT = now + 9; }
+                if (o.kind === 'n' && o.nobT > now + 30) o.nobT = now + 2;
+            } else if (!(o.next <= now + 200)) o.next = now + 30;
             state.w2.port = o;
         },
         R: null,
@@ -12168,7 +12195,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
       Areas.visuals = function () { const k = TOWERS.map(t => t.x + ',' + t.z).join(';') + '|' + (Areas.has('meadow') ? 1 : 0); if (k !== tk) { tk = k; this.R.vkey = ''; } return _vis(); }; }
 
     // ---------- ŁĄKA: nowy teren pod lasem łowieckim – głównie trawa i kwiaty, mało drzew ----------
-    AREAS.meadow = { cost: 3000, req: { planks: 60, blocks: 20 }, rect: [48, 88, 21.5, 72], fx: 72, fz: 18.4, pre: 'east', title: 'ŁĄKA', sub: 'nowy teren',
+    AREAS.meadow = { cost: 4000, req: {}, rect: [48, 88, 21.5, 72], fx: 72, fz: 18.4, pre: 'east', title: 'ŁĄKA', sub: 'nowy teren',
         toast: '🌼 Łąka kupiona! Pod lasem łowieckim jest dużo miejsca na nowe rzeczy.' };
     Req.def('area_meadow', { lvl: () => state.w2.areas.meadow | 0, need: () => AREAS.meadow.req });
     { const _def = Areas.defaults, _res = Areas.restore;
@@ -12358,6 +12385,61 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             }
             d.style.display = 'flex';
             setTimeout(() => { try { window.close(); } catch (e) {} }, 200);
+        }
+    };
+
+    // v246: PORADNIK w menu – jak grać, droga rozwoju (co już masz, co następne), statek, święta, gra z innymi
+    const Guide = {
+        steps() {
+            const f = k => !!(facilities[k] && facilities[k].unlocked), o = k => !!(state.w2 && state.w2[k] && state.w2[k].own), A = k => !!(typeof Areas !== 'undefined' && Areas.has(k));
+            const q = fn => { try { return !!fn(); } catch (e) { return false; } };
+            return [
+                ['plank', 'Piła', 'drewno z drzew → deski', () => f('sawmill')],
+                ['twine', 'Sierp', 'trawa → dratwa', () => f('sickle')],
+                ['herb', 'Zioła', 'zbierasz zioła', () => f('herb')],
+                ['fish', 'Rybak', 'ryby z jeziora', () => state.fishing.unlocked],
+                ['rfish', 'Ognisko', 'pieczona ryba', () => f('campfire')],
+                ['wheat', 'Pole pszenicy', 'siejesz, rośnie, żniwa sierpem', () => state.wheatField.hasBeenSeeded],
+                ['wbag', 'Młyn', 'snopki → worki mąki', () => f('threshing')],
+                ['chair', 'Karczma', 'goście płacą za dania, piwo i wino', () => state.tavern.kominekBuilt],
+                ['stone', 'Kopalnia', 'kamień i kryształy (kilof)', () => state.pickaxe.unlocked],
+                ['block', 'Kamieniarz', 'kamień → bloki', () => o('ws_mason')],
+                ['bread', 'Piekarnia', 'mąka + woda → chleb', () => o('bakery')],
+                ['ship', 'Plaża, morze i port', 'statki kupców i szlachty', () => o('port')],
+                ['glass', 'Piasek i huta', 'piasek → szkło (okna karczmy)', () => o('ws2_huta')],
+                ['wine', 'Winnica i tłocznia', 'winogrona → wino', () => o('ws2_winery')],
+                ['meat', 'Las łowiecki', 'myśliwy, mięso, skóry, ambony', () => A('east')],
+                ['pieczen', 'Palenisko', 'mięso → pieczeń', () => o('pal')],
+                ['stew', 'Marchew i kuchnia', 'gulasz – najdroższe danie', () => o('ws2_kuchnia')],
+                ['expand', 'Łąka', 'nowy teren pod lasem łowieckim – 4000 monet', () => A('meadow')]
+            ].map(([i, t, d, fn]) => ({ i, t, d, ok: q(fn) }));
+        },
+        html(fromGame) {
+            const ic = k => `<img src="${Icons.url(k, 48)}" alt="">`;
+            const st = this.steps(); let nextShown = false;
+            const rows = st.map(s => {
+                let b = '';
+                if (fromGame) { if (s.ok) b = '<em class="gd-ok">✓</em>'; else if (!nextShown) { nextShown = true; b = '<em class="gd-next">teraz</em>'; } else b = '<em class="gd-lock">🔒</em>'; }
+                return `<div class="gd-row${fromGame && s.ok ? ' done' : ''}">${ic(s.i)}<span><b>${s.t}</b><small>${s.d}</small></span>${b}</div>`;
+            }).join('');
+            const done = st.filter(s => s.ok).length;
+            const xm = Date.now() < XMAS.END ? `<div class="gd-box xm"><b>🎁 Święta (do 10 stycznia)</b>Co 5–10 minut gry gdzieś na mapie pojawia się prezent. Kto go weźmie, dostaje 30 monet, a każdy kolejny prezent daje o 5 więcej.</div>` : '';
+            return `<div class="wc-head">📖 Poradnik</div>
+                <div class="gd-box"><b>Jak grać</b>
+                  • Chodzisz joystickiem. Wejdź na ramkę, żeby oddać albo zabrać towar.<br>
+                  • Ramki z ceną spłacasz po trochu – monetami i towarem – aż się zapełnią.<br>
+                  • <b>ZATRUDNIJ</b> pomocnika, a zakład pracuje sam. Tragarze noszą towar między zakładami.<br>
+                  • Przy każdym zakładzie zielony przycisk <b>Rozbudowa</b>: szybkość, większe magazyny, stragan, pomocnicy.<br>
+                  • Monety dają: SKUP, stragany (wieśniacy kupują sami), karczma i statki.</div>
+                ${xm}
+                <div class="wc-lab">Droga rozwoju${fromGame ? ' · masz ' + done + ' z ' + st.length : ''}</div>
+                <div class="gd-list">${rows}</div>
+                <div class="gd-box"><b>⛵ Jak działa statek</b>
+                  • Kup nowy teren na dole mapy (morze), potem zbuduj <b>PORT</b> (1500 monet, 40 desek, 20 bloków).<br>
+                  • Co 2–5 minut przypływa statek. <b>Kupcy</b> stoją 4 minuty: na pomoście są 2–4 oferty, np. 50 dratwy za 300 monet. Stań na ramce oferty i zrzucaj towar.<br>
+                  • Każda oferta spełniona w 100% płaci od razu – monety czekają w ramce <b>WYPŁATA</b>, także po odpłynięciu statku. U kupców kupisz też kryształy i rzadkie ryby.<br>
+                  • <b>Statek ze szlachtą</b>: goście idą do karczmy i płacą więcej. Im lepsza karczma, tym więcej szlachty.</div>
+                <div class="gd-box"><b>🤝 Gra z innymi</b>Menu → <b>Dołącz</b> i kod <b>DRWAL</b> (serwer na komputerze) albo kod od kolegi. Razem do 6 graczy. Grać trzeba z linku w przeglądarce.</div>`;
         }
     };
 
