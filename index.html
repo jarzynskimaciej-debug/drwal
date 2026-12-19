@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v263</title>
+    <title>Gra Idle Drwal v264</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -859,7 +859,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v263';
+    const GAME_VERSION = 'v264';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -13077,7 +13077,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // =====================================================================
     // v263 – DOMKI POMOCNIKÓW (jak u kamieniarza): PIŁA, SIERP (dratwa), ZIOŁA, RYBAK, POLE, MYŚLIWY.
     // Domek staje razem z pomocnikiem; z markizą, gdy masz stragan – wtedy kupcy podchodzą do domku,
-    // a kupiony towar leci z ramki do kupca. Miejsca dobrane tak, żeby nie wchodziły na ramki, drzewa ani drogę.
+    // a kupiony towar leci z ramki do kupca. v264: domki stoją nad ramkami zakładu (jak u kamieniarza), bez wchodzenia na ramki, drzewa i drogę.
     // =====================================================================
     var HOMES = null;
     function homeOf(k) { return HOMES ? HOMES[k] || null : null; }
@@ -13106,12 +13106,12 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         const zp = z => { const p = z ? wpos(z) : null; return p ? { x: p.x, z: p.z } : null; };
         const fh = k => !!(facilities[k] && facilities[k].helperUnlocked);
         HOMES = {
-            sawmill: { base: () => grp('sawmillGroup'), off: [3.5, -6.0], kas: [4.1, 0], hired: () => fh('sawmill'), vis: () => !!(worldObjects.sawmillGroup && worldObjects.sawmillGroup.visible), stall: () => state.w2.stalls && state.w2.stalls.sawmill },
-            sickle: { base: () => grp('sickleGroup'), off: [-8.0, -1.0], kas: [-4.1, 0], hired: () => fh('sickle'), vis: () => !!(worldObjects.sickleGroup && worldObjects.sickleGroup.visible), stall: () => state.w2.stalls && state.w2.stalls.sickle },
-            herb: { base: () => grp('herbGroup'), off: [0, 4.5], kas: [4.1, 0], hired: () => fh('herb'), vis: () => !!(worldObjects.herbGroup && worldObjects.herbGroup.visible), stall: () => state.w2.stalls && state.w2.stalls.herb },
-            fishing: { base: () => zp(worldObjects.fishingHelperZone), off: [1.0, 4.5], kas: [4.1, 0], hired: () => !!(state.fishing && state.fishing.helperUnlocked), vis: () => !!(state.fishing && state.fishing.unlocked), stall: () => state.w2.stalls2 && state.w2.stalls2.fishing },
-            wheat: { base: () => zp(worldObjects.wheatHelperZone), off: [-4.5, -7.0], kas: [-4.1, 0], hired: () => !!(state.wheatField && state.wheatField.helperUnlocked), vis: () => !!(worldObjects.wheatFieldGroup && worldObjects.wheatFieldGroup.visible), stall: () => state.w2.stalls2 && state.w2.stalls2.wheat },
-            hunt: { base: () => ({ x: HUNT.BX, z: HUNT.BZ }), off: [-2.0, 9.5], kas: [4.1, 0], hired: () => !!(state.w2.hunt && state.w2.hunt.helper), vis: () => Areas.has('east'), stall: () => state.w2.stalls2 && state.w2.stalls2.hunt }
+            sawmill: { base: () => grp('sawmillGroup'), off: [1.0, -7.6], kas: [3.7, 3.5], hired: () => fh('sawmill'), vis: () => !!(worldObjects.sawmillGroup && worldObjects.sawmillGroup.visible), stall: () => state.w2.stalls && state.w2.stalls.sawmill },
+            sickle: { base: () => grp('sickleGroup'), off: [1.7, -6.4], kas: [4.0, 0], hired: () => fh('sickle'), vis: () => !!(worldObjects.sickleGroup && worldObjects.sickleGroup.visible), stall: () => state.w2.stalls && state.w2.stalls.sickle },
+            herb: { base: () => grp('herbGroup'), off: [1.0, -4.6], kas: [4.1, 0], hired: () => fh('herb'), vis: () => !!(worldObjects.herbGroup && worldObjects.herbGroup.visible), stall: () => state.w2.stalls && state.w2.stalls.herb },
+            fishing: { base: () => zp(worldObjects.fishingHelperZone), off: [2.5, -4.6], kas: [4.1, 0], hired: () => !!(state.fishing && state.fishing.helperUnlocked), vis: () => !!(state.fishing && state.fishing.unlocked), stall: () => state.w2.stalls2 && state.w2.stalls2.fishing },
+            wheat: { base: () => zp(worldObjects.wheatHelperZone), off: [0.5, -4.6], kas: [4.1, 0], hired: () => !!(state.wheatField && state.wheatField.helperUnlocked), vis: () => !!(worldObjects.wheatFieldGroup && worldObjects.wheatFieldGroup.visible), stall: () => state.w2.stalls2 && state.w2.stalls2.wheat },
+            hunt: { base: () => ({ x: HUNT.BX, z: HUNT.BZ }), off: [-15.0, -1.8], kas: [3.7, 3.5], hired: () => !!(state.w2.hunt && state.w2.hunt.helper), vis: () => Areas.has('east'), stall: () => state.w2.stalls2 && state.w2.stalls2.hunt }
         };
     }
     w2mod({
