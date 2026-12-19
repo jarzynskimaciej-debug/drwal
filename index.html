@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v258</title>
+    <title>Gra Idle Drwal v259</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -856,7 +856,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v258';
+    const GAME_VERSION = 'v259';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -7721,7 +7721,7 @@ window.onerror = function(msg, src, line, col, err) {
 
     // ---------- WARSZTATY: kup ramkę, wrzucaj surowiec, odbieraj wyrób ----------
     const WSHOPS = {
-        mason: { title: 'KAMIENIARZ', icon: 'mason', X: 22, Z: -24, cost: 400, req: { planks: 20 }, inKey: 'stone', inN: 3, out: 'blocks', time: 4.0, capIn: 45, capMax: 105, capStep: 15, xcost: 300, capOut: 30,
+        mason: { title: 'KAMIENIARZ', icon: 'mason', X: 22, Z: -24, cost: 400, req: { planks: 20 }, inKey: 'stone', inN: 1, out: 'blocks', time: 4.0, capIn: 45, capMax: 105, capStep: 15, xcost: 300, capOut: 30,
                  vis: () => !!state.pickaxe.unlocked, toast: '🧱 Kamieniarz gotowy! Wrzucaj kamień – dostaniesz bloki.' }
     };
     Object.keys(WSHOPS).forEach(k => Req.def('ws_' + k, { lvl: () => state.w2['ws_' + k].own, need: () => WSHOPS[k].req }));
@@ -8741,7 +8741,7 @@ window.onerror = function(msg, src, line, col, err) {
         render(now) {
             const S = this.S(), R = this.R; if (!R.f) return;
             const vis = Areas.has('east');
-            R.f.vis = vis; R.fo.vis = vis; R.fb.vis = vis && !S.helper; R.fx.vis = vis && !!S.helper && S.cap < HUNT.CAPMAX; R.fp.vis = vis && !!S.helper && !S.por;
+            R.f.vis = vis; R.fo.vis = vis; R.fb.vis = vis && !S.helper; R.fx.vis = false;   /* v259: MAKS dziczyzny – w menu Rozbudowa */ R.fp.vis = vis && !!S.helper && !S.por;
             if (!vis) { this.ui(false); return; }
             R.f.tp.update(['AMBONA', 'stań i poluj'], 'bow');
             if (R.fb.vis) R.fb.tp.update(buyLines('MYŚLIWY', 'hunter', HUNT.HELPER - S.paid), 'helper');
@@ -10744,8 +10744,7 @@ window.onerror = function(msg, src, line, col, err) {
         m.render = function (now) {
             _rd.call(this, now);
             const S = state.w2.ws_mason, R = this.R; if (!R || !R.fx || !S) return;
-            R.fx.vis = !!(R.fin && R.fin.vis) && !!S.own && S.cap < d.capMax;
-            if (R.fx.vis) R.fx.tp.update(['MAKS', ...Req.lines('masonx'), { i: 'coin', t: S.xcost - S.xpaid }], null);
+            R.fx.vis = false;   // v259: MAKS kamieniarza – w menu Rozbudowa
         };
     })();
 
@@ -11026,9 +11025,7 @@ window.onerror = function(msg, src, line, col, err) {
                     finish: () => { S.lvl++; S.paid = 0; S.cost *= 2; showToast('🌿 Przyprawy: mieści się teraz ' + Tavern.spiceCap() + '!'); } });
             },
             render() {
-                const f = this.R.f; if (!f) return; const vis = this.vis(); f.vis = vis; if (!vis) return;
-                { const q = pos(); if (f.x !== q.x || f.z !== q.z) { f.x = q.x; f.z = q.z; f.zone.position.x = q.x; f.zone.position.z = q.z; f.tp.mesh.position.x = q.x; f.tp.mesh.position.z = q.z; } }
-                const S = state.w2.spicex; f.tp.update(['MAKS', ...Req.lines('spicex'), { i: 'coin', t: S.cost - S.paid }], null);
+                const f = this.R.f; if (f) f.vis = false;   // v259: MAKS przypraw – w menu Rozbudowa
             }
         });
     })();
@@ -11706,9 +11703,7 @@ window.onerror = function(msg, src, line, col, err) {
                     finish: () => { S.lvl++; S.paid = 0; showToast('🌾 Browar mieści teraz ' + TAV.BREW_CAP_IN + ' pszenicy (poziom ' + S.lvl + '/10)'); } });
             },
             render() {
-                const f = this.R.f; if (!f) return; const vis = this.vis(); f.vis = vis; if (!vis) return;
-                { const q = pos(); if (f.x !== q.x || f.z !== q.z) { f.x = q.x; f.z = q.z; f.zone.position.x = q.x; f.zone.position.z = q.z; f.tp.mesh.position.x = q.x; f.tp.mesh.position.z = q.z; } }
-                const S = state.w2.brewx; f.tp.update(['MAKS ' + (S.lvl + 1) + '/10', ...Req.lines('brewx'), { i: 'coin', t: this.cost() - S.paid }], null);
+                const f = this.R.f; if (f) f.vis = false;   // v259: MAKS browaru – w menu Rozbudowa
             }
         });
     })();
@@ -11924,7 +11919,9 @@ window.onerror = function(msg, src, line, col, err) {
     // ---------- ULEPSZENIA z ramek (MAKS, POSZERZ, MŁYN II, ambony…) – kupisz też w panelu ----------
     // ramki same podają tu, jak się płaci (ten sam kod co przy wpłacaniu na ramce); materiały idą z plecaka
     const UPG = {};
-    { const _bs = buyStep; buyStep = function (f, now, pos, b) { if (b && b.rk) UPG[b.rk] = { b, f }; return _bs(f, now, pos, b); }; }
+    // v259: MAKS-y nie mają już ramek na ziemi – kupuje się je tylko w menu Rozbudowa danego zakładu
+    const MAKS_PANEL = new Set(['masonx', 'huntx', 'spicex', 'brewx']);
+    { const _bs = buyStep; buyStep = function (f, now, pos, b) { if (b && b.rk) UPG[b.rk] = { b, f }; if (b && MAKS_PANEL.has(b.rk)) return false; return _bs(f, now, pos, b); }; }
     w2mod({ key: 'upgreg', reset() { Object.keys(UPG).forEach(k => delete UPG[k]); } });
     const UPD = {
         mill2: { icon: 'wbag', name: () => 'MŁYN II', desc: () => 'Kamienna wieża – mielenie 2× szybsze' },
@@ -11955,6 +11952,28 @@ window.onerror = function(msg, src, line, col, err) {
                 if (!E.b.done() && E.b.paid() >= E.b.cost()) E.b.finish();
             } }); });
 
+    // v259: MAKS ryb i MAKS kamieni (dawne ramki na ziemi) – w menu RYBAK i KOPALNIA
+    const EXPX = {
+        x_fexp: { icon: 'fish', rk: 'fishingExpand', S: () => state.fishing, base: 15, ok: () => !!(state.fishing && state.fishing.unlocked), lock: 'najpierw kup łowienie',
+            name: n => 'MAKS ryb: ' + n + ' → ' + (n + 15), desc: () => 'Więcej miejsca na złowione ryby', toast: n => '🐟 Maks ryb: ' + n + '!' },
+        x_sexp: { icon: 'stone', rk: 'stoneExpand', S: () => state.stoneHelper, base: 30, ok: () => !!(state.stoneHelper && state.stoneHelper.unlocked), lock: 'najpierw wózek w kopalni',
+            name: n => 'MAKS kamieni: ' + n + ' → ' + (n + 15), desc: () => 'Więcej miejsca na kamienie przy kopalni', toast: n => '⛏️ Maks kamieni: ' + n + '!' }
+    };
+    Object.keys(EXPX).forEach(k => { const D = EXPX[k], cur = () => (D.S().maxOut | 0) || D.base;
+        SHOP_ITEMS.push({ k, ext: true, icon: D.icon,
+            get name() { return D.name(cur()); },
+            desc: () => { const l = upLeft(D.rk); return D.desc() + (Object.keys(l).length ? '. Z plecaka: ' + needTxt(l) : ''); },
+            price: () => { const S = D.S(); return Math.max(1, (S.expandCost | 0) - (S.expandPaid | 0)); },
+            status: () => !D.ok() ? 'lock' : upHave(D.rk) ? 'ok' : 'lock',
+            get lockText() { if (!D.ok()) return D.lock; const l = upLeft(D.rk); return Object.keys(l).length ? 'przynieś na plecach: ' + needTxt(l) : 'niedostępne'; },
+            apply: () => {
+                if (!D.ok() || !upHave(D.rk)) return;
+                const l = upLeft(D.rk), tp = playerGroup.position.clone(); tp.y = 0.2; tp.z += 1.4;
+                for (const r in l) for (let i = 0; i < l[r] && haveRes(r) > 0; i++) { if (IT2[r]) Items2.take(r, tp); else giveItemTo(r, tp); }
+                const S = D.S(); S.maxOut = cur() + 15; S.expandPaid = 0; S.expandCost = Math.ceil((S.expandCost | 0) * 2);
+                if (curCtx === localCtx()) showToast(D.toast(S.maxOut));
+            } }); });
+
     // ---------- PANEL ROZBUDOWA: co należy do którego zakładu ----------
     const FAC_UI = {
         sawmill: { t: 'PIŁA', it: ['x_hlp_sawmill', 'x_spd_sawmill', 'x_st_sawmill'], por: ['por_sawmill'] },
@@ -11962,9 +11981,9 @@ window.onerror = function(msg, src, line, col, err) {
         herb: { t: 'ZIOŁA', it: ['x_hlp_herb', 'x_spd_herb', 'x_st_herb'], por: ['por_herb', 'rq_karS'] },
         threshing: { t: 'MŁYN', it: ['x_hlp_threshing', 'x_spd_threshing', 'x_up_mill2', 'x_st_threshing'], por: ['por_threshing', 'rq_pieM'] },
         campfire: { t: 'OGNISKO', it: ['x_hlp_campfire', 'x_spd_campfire', 'x_st_campfire'], por: ['rq_ognF', 'rq_karO'] },
-        fishing: { t: 'RYBAK', it: ['x_hlp_fishing', 'x_fishx', 'x_st_fishing'], por: ['rq_karF', 'rq_ognF'] },
+        fishing: { t: 'RYBAK', it: ['x_hlp_fishing', 'x_fishx', 'x_fexp', 'x_st_fishing'], por: ['rq_karF', 'rq_ognF'] },
         wheat: { t: 'POLE', it: ['x_hlp_wheat', 'x_spd_wheat', 'x_up_fieldx', 'x_st_wheat'], por: ['por_threshing', 'rq_karZ', 'rq_polW', 'por_water'] },
-        mine: { t: 'KOPALNIA', it: ['x_spd_mine', 'x_cart', 'x_st_mine'], por: ['por_stone', 'rq_kam'] },
+        mine: { t: 'KOPALNIA', it: ['x_spd_mine', 'x_cart', 'x_sexp', 'x_st_mine'], por: ['por_stone', 'rq_kam'] },
         ws_mason: { t: 'KAMIENIARZ', it: ['x_hlp_ws_mason', 'x_spd_ws_mason', 'x_up_masonx', 'x_st_mason'], por: ['rq_kam', 'rq_sprK'] },
         ws2_huta: { t: 'HUTA SZKŁA', it: ['x_hlp_ws2_huta', 'x_spd_ws2_huta', 'x_wx_huta', 'x_st_huta'], por: ['rq_hutS', 'rq_hutW', 'rq_tloS'] },
         ws2_winery: { t: 'TŁOCZNIA WINA', it: ['x_hlp_ws2_winery', 'x_spd_ws2_winery', 'x_st_winery'], por: ['rq_tloG', 'rq_tloS', 'rq_karW'] },
@@ -12937,6 +12956,12 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         }
     };
     w2mod({ key: 'skupsync', render() { SkupSync.run(); } });
+
+    // v259: dawne ramki MAKS z oryginału (ryby, kamienie) – nie pokazują się i nie zbierają towaru na ziemi; kupno w menu Rozbudowa
+    Req.def('stoneExpand', { zone: () => worldObjects.stoneExpandZone, r: 2.3, lvl: () => state.stoneHelper.maxOut, vis: () => false, need: () => ({ planks: 12 }) });
+    Req.def('fishingExpand', { zone: () => worldObjects.fishingExpandZone, r: 2.0, lvl: () => state.fishing.maxOut, vis: () => false, need: () => ({ twine: Math.round(state.fishing.expandCost / 8) }) });
+    w2mod({ key: 'maksmenu', render() { const W = worldObjects, T = W.textPlanes || {};
+        [['fishingExpandZone', 'fishingExpand'], ['stoneExpandZone', 'stoneExpand']].forEach(([z, t]) => { if (W[z] && W[z].visible) W[z].visible = false; if (T[t] && T[t].mesh && T[t].mesh.visible) T[t].mesh.visible = false; }); } });
 
     // v256: BUDOWA KARCZMY – każda sztuka leci z wierzchu plecaka na plac budowy i tam znika
     // (wcześniej znikało po kilka naraz i plecak migał: znikało i wracało, a nic nie leciało)
@@ -13981,7 +14006,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             }
         }
 
-        if (state.stoneHelper.unlocked && worldObjects.stoneExpandZone) {
+        if (false) {   // v259: MAKS kamieni – w menu Rozbudowa
             let pStoneExpand = new THREE.Vector3(); worldObjects.stoneExpandZone.getWorldPosition(pStoneExpand);
             if (pos.distanceTo(pStoneExpand) < 3.0 && Req.coinOk('stoneExpand', state.stoneHelper.expandPaid, state.stoneHelper.expandCost) && state.player.coins > 0 && now > state.timers.nextDrop) {
                 state.timers.nextDrop = now + effectivePayCooldown; payForUpgrade('stoneExpand', pStoneExpand);
@@ -14013,7 +14038,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         }
 
         // Strefa rozbudowy wędkowania
-        if (state.fishing.unlocked && !state.fishing.expanded && worldObjects.fishingExpandZone && worldObjects.fishingExpandZone.visible) {
+        if (false) {   // v259: MAKS ryb – w menu Rozbudowa
             let pFE = new THREE.Vector3(); worldObjects.fishingExpandZone.getWorldPosition(pFE);
             if (pos.distanceTo(pFE) < 2.5 && Req.coinOk('fishingExpand', state.fishing.expandPaid, state.fishing.expandCost) && state.player.coins > 0 && now > state.timers.nextDrop) {
                 state.timers.nextDrop = now + effectivePayCooldown; payForUpgrade('fishingExpand', pFE);
