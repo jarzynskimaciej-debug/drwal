@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v257</title>
+    <title>Gra Idle Drwal v258</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -856,7 +856,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v257';
+    const GAME_VERSION = 'v258';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -7274,9 +7274,16 @@ window.onerror = function(msg, src, line, col, err) {
         },
         build() { W2.mods.forEach(m => { if (m.build) m.build(); }); },
         afterDeco() { W2.mods.forEach(m => { if (m.afterDeco) m.afterDeco(); }); },
-        playerStep(now, pos) { W2.mods.forEach(m => { if (m.playerStep) m.playerStep(now, pos); }); },
-        update(now) { W2.mods.forEach(m => { if (m.update) m.update(now); }); },
-        render(now) { FloatLab.begin(); W2.mods.forEach(m => { if (m.render) m.render(now); }); FloatLab.end(); },
+        // v258: błąd w jednej części gry nie zatrzymuje już całego świata (wcześniej stawał cały serwer); czerwony pasek – raz na część
+        safe(m, fn, a, b) {
+            try { return fn.call(m, a, b); } catch (e) {
+                const s = World2.errSeen || (World2.errSeen = {}); if (s[m.key]) return; s[m.key] = 1;
+                try { console.error('W2 ' + m.key, e); if (window.onerror) window.onerror((e && e.message || String(e)) + ' [' + m.key + ']', '', 0, 0, e); } catch (e2) {}
+            }
+        },
+        playerStep(now, pos) { W2.mods.forEach(m => { if (m.playerStep) World2.safe(m, m.playerStep, now, pos); }); },
+        update(now) { W2.mods.forEach(m => { if (m.update) World2.safe(m, m.update, now); }); },
+        render(now) { FloatLab.begin(); W2.mods.forEach(m => { if (m.render) World2.safe(m, m.render, now); }); FloatLab.end(); },
         serialize() { return JSON.parse(JSON.stringify(state.w2 || {})); },
         cmd(c) { W2.mods.forEach(m => { if (m.cmd2) m.cmd2(c); }); },
         hash() { const p = [JSON.stringify(state.w2 || {})]; W2.mods.forEach(m => { if (m.hash) p.push(m.hash()); }); return p.join('/'); }
@@ -7760,7 +7767,7 @@ window.onerror = function(msg, src, line, col, err) {
                 const S = this.S(); if (!S.own) return;
                 if (S.busy) {
                     if (now >= S.next) { S.busy = 0; S.out++; }
-                } else if (S.in >= d.inN && S.out < outCap('ws_' + k, d.capOut)) {
+                } else if (S.in >= d.inN && S.out < outCap(sk, d.capOut)) {   // v258: było 'ws_' + k – zła nazwa zatrzymywała cały świat, gdy kamieniarz ruszał
                     S.busy = 1; S.in -= d.inN; S.next = now + d.time / WK(sk);
                 }
             },
