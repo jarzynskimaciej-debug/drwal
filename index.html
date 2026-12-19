@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v248</title>
+    <title>Gra Idle Drwal v249</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -840,7 +840,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v248';
+    const GAME_VERSION = 'v249';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -3573,7 +3573,7 @@ window.onerror = function(msg, src, line, col, err) {
         BARMAN_COST: 800, BARMAN_HOME: [1.7, 5.25], BARMAN_REQ: { planks: 15, twine: 5 },
         WALLS_COST: 600, WALLS_REQ: { blocks: 30 },
         // v214: wino, rzadkie ryby, szlachta z portu
-        WINE_PRICE: 14, RARE_PRICE: 20, STEW_PRICE: 40, STEW: [-6.0, 2.0], ROAST_PRICE: 30, ROAST_CAP: 20, NOBLE_MULT: 3, NOBLE_FAME: 5, WINE_CAP: 30, RARE_CAP: 20, WINE: [3.4, 4.3], RARE: [-3.4, 1.9], DECK_Z1: 6, DECK_Z3: 16
+        WINE_PRICE: 14, RARE_PRICE: 20, STEW_PRICE: 40, STEW: [-6.0, 2.0], ROAST_PRICE: 30, ROAST_CAP: 20, NOBLE_MULT: 3, NOBLE_FAME: 5, WINE_CAP: 30, RARE_CAP: 20, WINE: [3.4, 4.3], RARE: [-3.4, 1.9], DECK_Z1: 6, DECK_Z3: 16, WX0: -35, EX1: 46
     };
 
     const Tavern = (() => {
@@ -3912,7 +3912,7 @@ window.onerror = function(msg, src, line, col, err) {
                 visible: () => T.level === 1 && levelTablesDone(1),
                 total: () => TAV.EXP_COST[1], paid: () => T.expPaid, add: () => { T.expPaid++; },
                 done: () => {
-                    T.level = 2; T.expPaid = 0; buildLevel2(); buildFence(R.grp); clearPlants(); maskDeco();
+                    T.level = 2; T.expPaid = 0; buildLevel2(); buildWings(); buildFence(R.grp); clearPlants(); maskDeco();
                     showToast('🏗️ Nowy taras! 4 stoliki, scena dla grajka i 3. kelner');
                 }
             });
@@ -4064,7 +4064,7 @@ window.onerror = function(msg, src, line, col, err) {
         function buildFence(grp) {
             grp.children.filter(c => c.userData.tfence).forEach(c => { grp.remove(c); if (c.geometry) c.geometry.dispose(); });
             if (T && T.level >= 4) terrRail(grp);   // v236
-            const xmin = -18, xmax = (T && T.level >= 2) ? 30 : 18, zmin = TAV.Z0, zmax = (T && T.level >= 3) ? TAV.DECK_Z3 : 6;
+            const xmin = TAV.WX0, xmax = (T && T.level >= 2) ? TAV.EX1 : 18, zmin = TAV.Z0, zmax = (T && T.level >= 3) ? TAV.DECK_Z3 : 6;   // v249: skrzydła – kuchnia i palenisko w karczmie
             const southGap = x => (T && T.level >= 4) ? (x > TAV.TERR_X[0] && x < TAV.TERR_X[1]) : ((T && T.level >= 3 || portGate()) && x > 3 && x < 6);
             const P = [], post = 0x8B6508, rail = 0x9C7A3C;
             const gaps = [[3, 6], [-12, -9]];
@@ -4201,7 +4201,7 @@ window.onerror = function(msg, src, line, col, err) {
             if (!R.grp || R.grp.children.some(c => c.userData.tlvl === 3)) return;
             const g = new THREE.Group(); g.userData.tlvl = 3;
             const plane = (pw, ph, x, y, z, hex) => { const gg = new THREE.PlaneGeometry(pw, ph); gg.rotateX(-Math.PI / 2); gg.translate(x, y, z); return cgeo(gg, hex); };
-            const z0 = 6, z1 = TAV.DECK_Z3, depth = z1 - z0, rows = Math.round(depth / 1.1), w = 48, cx = 6;
+            const z0 = 6, z1 = TAV.DECK_Z3, depth = z1 - z0, rows = Math.round(depth / 1.1), w = TAV.EX1 - TAV.WX0, cx = (TAV.WX0 + TAV.EX1) / 2;
             const cols = [0x8B4513, 0x9B5523, 0x7A3B0F, 0xA05228], p = [plane(w, depth, cx, 0.01, (z0 + z1) / 2, 0xA0522D)];
             for (let i = 0; i < rows; i++) { const zz = z0 + 0.55 + i * (depth / rows); p.push(plane(w, 0.95, cx, 0.02, zz, cols[i % cols.length])); p.push(plane(w, 0.05, cx, 0.03, zz + 0.48, 0x4A2800)); }
             const fl = new THREE.Mesh(mergeC(p), mats().vc); fl.receiveShadow = true; fl.userData.deck = true; g.add(fl);
@@ -4216,7 +4216,17 @@ window.onerror = function(msg, src, line, col, err) {
             q.push(box(0.2, 1.6, 4.0, -15.0, 0.8, 9.6, 0x5D3A1A), box(2.6, 0.12, 4.0, -13.6, 0.0, 9.6, 0x5D3A1A));
             g.add(vmesh(mergeC(q)));
             const sg = makeSign(2.2, 0.7); sg.userData.draw('WINIARNIA'); sg.position.set(-13.6, 2.3, 7.6); g.add(sg);
-            [-6, 9, 21].forEach(x => lantern(g, x, TAV.DECK_Z3 + 0.5));
+            [-28, -6, 9, 21, 38].forEach(x => lantern(g, x, TAV.DECK_Z3 + 0.5));
+            R.grp.add(g);
+        }
+        // v249: SKRZYDŁA KARCZMY – zachodnie (kuchnia polowa, gulasz) zawsze, wschodnie (palenisko, pieczeń) od KARCZMY III
+        function buildWings() {
+            if (!R.grp) return;
+            R.grp.children.filter(c => c.userData.twing).forEach(c => R.grp.remove(c));
+            const g = new THREE.Group(); g.userData.twing = true;
+            const wW = -18 - TAV.WX0; g.add(deckFloor(TAV.WX0 + wW / 2, wW));
+            [TAV.WX0 + 4, TAV.WX0 + 11].forEach(x => lantern(g, x, TAV.Z0 - 0.7));
+            if (T.level >= 2) { const eW = TAV.EX1 - 30; g.add(deckFloor(30 + eW / 2, eW)); [34.5, 42].forEach(x => lantern(g, x, TAV.Z0 - 0.7)); }
             R.grp.add(g);
         }
 
@@ -5019,7 +5029,7 @@ window.onerror = function(msg, src, line, col, err) {
         function onDeckBuilt(grp) {
             if (R.deck && R.grp === grp) return;
             R.grp = grp; R.deck = true;
-            buildGate(); buildKasaDesk(); buildZones();
+            buildGate(); buildWings(); buildKasaDesk(); buildZones();
             TAV.TABLES.forEach((t, i) => { if (T.tables[i]) buildTable(i, false); });
             if (T.level >= 1) buildLevel1();
             if (T.level >= 2) buildLevel2();
@@ -5047,7 +5057,7 @@ window.onerror = function(msg, src, line, col, err) {
             const tg = worldObjects.tavernGroup; if (!tg) return false;
             const dx = x - tg.position.x, dz = z - tg.position.z;
             if (T && T.level >= 4 && dx > TAV.TERR_X[0] - 1 && dx < TAV.TERR_X[1] + 1 && dz >= TAV.DECK_Z3 && dz < TAV.DECK_Z4 + 1) return true;   // v236: taras
-            return dx > -19 && dx < ((T && T.level >= 2) ? 31 : 19) && dz > TAV.Z0 - 1 && dz < ((T && T.level >= 3) ? TAV.DECK_Z3 + 1 : 7);
+            return dx > TAV.WX0 - 1 && dx < ((T && T.level >= 2) ? TAV.EX1 + 1 : 19) && dz > TAV.Z0 - 1 && dz < ((T && T.level >= 3) ? TAV.DECK_Z3 + 1 : 7);
         }
         function clearPlants() {
             worldObjects.harvestPlants.forEach(p => {
@@ -5062,9 +5072,9 @@ window.onerror = function(msg, src, line, col, err) {
             const rects = [];
             const tg = worldObjects.tavernGroup;
             if (tg && state.tavern && (state.tavern.built || state.tavern.landUnlocked)) {
-                const gp = tg.position, xmax = T.level >= 2 ? 30.6 : 18.6;
-                rects.push([gp.x - 18.6, gp.x + xmax, gp.z + TAV.Z0 - 0.6, gp.z + 6.6]);
-                if (T.level >= 3) rects.push([gp.x - 18.6, gp.x + 30.6, gp.z + 6, gp.z + TAV.DECK_Z3 + 0.6]);   // v236: podest i taras bez trawy
+                const gp = tg.position, xmax = T.level >= 2 ? TAV.EX1 + 0.6 : 18.6;
+                rects.push([gp.x + TAV.WX0 - 0.6, gp.x + xmax, gp.z + TAV.Z0 - 0.6, gp.z + 6.6]);
+                if (T.level >= 3) rects.push([gp.x + TAV.WX0 - 0.6, gp.x + TAV.EX1 + 0.6, gp.z + 6, gp.z + TAV.DECK_Z3 + 0.6]);   // v236: podest i taras bez trawy
                 if (T.level >= 4) rects.push([gp.x + TAV.TERR_X[0] - 0.6, gp.x + TAV.TERR_X[1] + 0.6, gp.z + TAV.DECK_Z3, gp.z + TAV.DECK_Z4 + 0.6]);
             }
             deco.inst.forEach(({ mesh, base }) => {
@@ -7879,7 +7889,7 @@ window.onerror = function(msg, src, line, col, err) {
             const r = [[-48, 48, -48, 48]];
             for (const k in AREAS) if (this.has(k)) r.push(AREAS[k].rect);
             if (this.has('south') && state.w2.port && state.w2.port.own) r.push([-2.45, 2.45, 78, 96]);   // pomost portu (v235: szerszy o 50%)
-            { const g = worldObjects.tavernGroup; if (g && Tavern.level && Tavern.level() >= 3) r.push([g.position.x - 18, g.position.x + 30, g.position.z, g.position.z + TAV.DECK_Z3]); }
+            { const g = worldObjects.tavernGroup; if (g && Tavern.level && Tavern.level() >= 3) r.push([g.position.x + TAV.WX0, g.position.x + TAV.EX1, g.position.z, g.position.z + TAV.DECK_Z3]); }
             { const g = worldObjects.tavernGroup; if (g && Tavern.level && Tavern.level() >= 4) r.push([g.position.x + TAV.TERR_X[0], g.position.x + TAV.TERR_X[1], g.position.z + TAV.DECK_Z3 - 1, g.position.z + TAV.DECK_Z4]); }   // v236: taras   // v234: sala karczmy w dół
             return r;
         },
@@ -11178,7 +11188,7 @@ window.onerror = function(msg, src, line, col, err) {
             return out;
         }
         const vframes = u => frames(u).filter(f => f.vis);
-        function tavRects() { const L = Tavern.level ? Tavern.level() : 0, r = [[-18, L >= 2 ? 30 : 18, TAV.Z0, 6]]; if (L >= 3) r.push([-18, 30, 5.9, TAV.DECK_Z3]); if (L >= 4) r.push([TAV.TERR_X[0], TAV.TERR_X[1], TAV.DECK_Z3 - 0.1, TAV.DECK_Z4]); return r; }
+        function tavRects() { const L = Tavern.level ? Tavern.level() : 0, r = [[TAV.WX0, L >= 2 ? TAV.EX1 : 18, TAV.Z0, 6]]; if (L >= 3) r.push([TAV.WX0, TAV.EX1, 5.9, TAV.DECK_Z3]); if (L >= 4) r.push([TAV.TERR_X[0], TAV.TERR_X[1], TAV.DECK_Z3 - 0.1, TAV.DECK_Z4]); return r; }
         function ok(u, dx, dz) {
             const fr = vframes(u); if (!fr.length) return false;
             if (u.lim && !u.lim(dx, dz)) return false;   // v243: np. ambona blisko zwierzyny
