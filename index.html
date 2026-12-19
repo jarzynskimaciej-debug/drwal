@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v260</title>
+    <title>Gra Idle Drwal v261</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -856,7 +856,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v260';
+    const GAME_VERSION = 'v261';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -11772,7 +11772,7 @@ window.onerror = function(msg, src, line, col, err) {
         campfire: { name: 'OGNISKO', src: 'camp', item: 'roastedFish', icon: 'rfish', ok: () => { const f = facilities.campfire; return !!(f && f.unlocked && f.helperUnlocked); }, d: [5, 0.5] },
         wheat: { name: 'POLE', src: 'field', item: 'wheat', icon: 'wheat', ok: () => !!(state.wheatField && state.wheatField.helperUnlocked), d: [6.5, 0.5] },
         mine: { name: 'KOPALNIA', src: 'mine', item: 'stone', icon: 'stone', ok: () => !!(state.stoneHelper && state.stoneHelper.unlocked), d: [-6.5, 0.5] },
-        mason: { name: 'KAMIENIARZ', src: 'masonOut', item: 'blocks', icon: 'block', ok: () => own2('ws_mason') && !!state.w2.ws_mason.hlp, lockText: 'najpierw pomocnik (domek kamieniarza)', d: [-2.8, -4.1], kas: [3.0, -1.7], home: 1 },   // v260: kupcy przy domku kamieniarza
+        mason: { name: 'KAMIENIARZ', src: 'masonOut', item: 'blocks', icon: 'block', ok: () => own2('ws_mason') && !!state.w2.ws_mason.hlp, lockText: 'najpierw pomocnik (domek kamieniarza)', d: [-2.3, -4.9], kas: [3.1, -1.9], home: 1 },   // v260: kupcy przy domku kamieniarza
         bakery: { name: 'PIEKARNIA', src: 'bakery', item: 'bread', icon: 'bread', ok: () => own2('bakery'), d: [5, 0.5] },
         sanddig: { name: 'KOPACZ PIASKU', src: 'sand', item: 'sand', icon: 'sand', ok: () => own2('sanddig'), d: [5, 2.5] },
         huta: { name: 'HUTA', src: 'huta', item: 'glass', icon: 'glass', ok: () => own2('ws2_huta'), d: [5, 0.5] },
@@ -12962,41 +12962,71 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // Gdy kupisz kupców (stragan kamieniarza), nad wejściem pojawia się pasiasta markiza z ladą
     // i mieszkańcy podchodzą tu kupować bloki prosto od kamieniarza.
     // =====================================================================
-    const MHOME = { DX: 1.4, DZ: -3.2 };
+    // v261: domek z bali (drewno i kamień z naszej kopalni – bez cegieł i farb), ok. 2× większy
+    const MHOME = { DX: 1.0, DZ: -4.6 };
     function masonHouseMesh() {
-        return bakeItem('masonHouse', () => {
+        return bakeItem('masonCabin', () => {
             const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
-            const wall = M(0xEFE2C4), beam = M(0x6D4C41), roofM = M(0xB5533C), stoneM = M(0x9E9A90), doorM = M(0x5D4037), glass = M(0x90CAF9), blk = M(0xB4B2A9);
-            const add = (g, m, x, y, z, rx, ry) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); if (rx) o.rotation.x = rx; if (ry) o.rotation.y = ry; r.add(o); return o; };
-            add(new THREE.BoxGeometry(2.3, 0.22, 1.9), stoneM, 0, 0.11, 0);
-            add(new THREE.BoxGeometry(2.1, 1.25, 1.7), wall, 0, 0.84, 0);
-            [[-1.06, 0.86], [1.06, 0.86], [-1.06, -0.86], [1.06, -0.86]].forEach(([x, z]) => add(new THREE.BoxGeometry(0.12, 1.3, 0.12), beam, x, 0.85, z));
-            add(new THREE.BoxGeometry(2.24, 0.1, 0.12), beam, 0, 1.47, 0.86); add(new THREE.BoxGeometry(2.24, 0.1, 0.12), beam, 0, 1.47, -0.86);
-            const tri = new THREE.Shape(); tri.moveTo(-0.86, 0); tri.lineTo(0.86, 0); tri.lineTo(0, 0.74); tri.lineTo(-0.86, 0);
-            const tg = new THREE.ExtrudeGeometry(tri, { depth: 0.08, bevelEnabled: false });
-            [-1.05, 0.97].forEach(x => { const o = new THREE.Mesh(tg, wall); o.rotation.y = Math.PI / 2; o.position.set(x, 1.47, 0); r.add(o); });
-            const th = Math.atan2(0.74, 0.86), L = Math.hypot(0.74, 0.86) + 0.22;
-            add(new THREE.BoxGeometry(2.5, 0.1, L), roofM, 0, 1.47 + 0.37 + 0.06, 0.43 + 0.04, th);
-            add(new THREE.BoxGeometry(2.5, 0.1, L), roofM, 0, 1.47 + 0.37 + 0.06, -0.43 - 0.04, -th);
-            add(new THREE.BoxGeometry(2.56, 0.08, 0.14), beam, 0, 2.24, 0);
-            add(new THREE.BoxGeometry(0.28, 0.6, 0.28), stoneM, 0.55, 2.15, -0.35);
-            add(new THREE.BoxGeometry(0.52, 1.0, 0.06), doorM, -0.48, 0.72, 0.88);
-            add(new THREE.BoxGeometry(0.06, 0.06, 0.04), M(0xFFD54F), -0.3, 0.72, 0.92);
-            add(new THREE.BoxGeometry(0.5, 0.45, 0.05), beam, 0.45, 0.98, 0.875); add(new THREE.BoxGeometry(0.38, 0.33, 0.06), glass, 0.45, 0.98, 0.88);
-            add(new THREE.BoxGeometry(0.5, 0.45, 0.05), beam, 1.075, 0.98, 0.1, 0, Math.PI / 2); add(new THREE.BoxGeometry(0.38, 0.33, 0.06), glass, 1.08, 0.98, 0.1, 0, Math.PI / 2);
-            add(new THREE.BoxGeometry(0.5, 0.2, 0.05), beam, -0.48, 1.33, 0.9); add(new THREE.BoxGeometry(0.16, 0.12, 0.08), blk, -0.48, 1.33, 0.94);
-            [[1.42, 0.15, 0.45], [1.42, 0.45, 0.4], [1.42, 0.15, -0.05]].forEach(([x, y, z]) => add(new THREE.BoxGeometry(0.45, 0.28, 0.34), blk, x, y, z));
+            const logA = M(0x8B5A2B), logB = M(0x7A4E25), endM = M(0xC9A06B), dark = M(0x4E342E), doorM = M(0x6B4423), hole = M(0x2B1D12),
+                  shut = M(0x7A4E25), gab = M(0x9C6B3C), roofM = M(0x5D4037), shing = M(0x795548), stoneM = M(0x9E9A90), stone2 = M(0x8E8A80), blk = M(0xB4B2A9);
+            const add = (g, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); r.add(o); return o; };
+            const W = 3.8, D = 3.0, R = 0.17, Y0 = 0.3, STEP = 0.32, ROWS = 7;
+            const logG = new THREE.CylinderGeometry(R, R, 1, 8), capG = new THREE.CylinderGeometry(R * 0.8, R * 0.8, 0.03, 8);
+            const log = (len, x, y, z, alongX, m) => {
+                const o = add(logG, m, x, y, z, alongX ? 0 : Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); o.scale.set(1, len, 1);
+                [-1, 1].forEach(sg => alongX ? add(capG, endM, x + sg * (len / 2 + 0.01), y, z, 0, 0, Math.PI / 2) : add(capG, endM, x, y, z + sg * (len / 2 + 0.01), Math.PI / 2, 0, 0));
+            };
+            add(new THREE.BoxGeometry(W + 0.6, Y0, D + 0.6), stoneM, 0, Y0 / 2, 0);
+            [[-1.9, 1.75], [-0.6, 1.8], [1.3, 1.78], [2.15, 0.4], [2.12, -1.0]].forEach(([x, z], i) => add(new THREE.BoxGeometry(0.34, 0.16, 0.26), stone2, x, Y0 + 0.02, z, 0, i * 0.7, 0));
+            for (let i = 0; i < ROWS; i++) {
+                const y = Y0 + R + i * STEP, m = i % 2 ? logB : logA;
+                log(W + 0.5, 0, y, D / 2, true, m); log(W + 0.5, 0, y, -D / 2, true, m);
+                log(D + 0.5, W / 2, y + STEP / 2, 0, false, i % 2 ? logA : logB); log(D + 0.5, -W / 2, y + STEP / 2, 0, false, i % 2 ? logA : logB);
+            }
+            const TOP = Y0 + R + (ROWS - 1) * STEP + STEP / 2 + R, RISE = 1.2, ZF = D / 2 + R;
+            // drzwi z desek
+            add(new THREE.BoxGeometry(0.92, 1.62, 0.08), doorM, -0.9, Y0 + 0.81, ZF + 0.03);
+            [-0.48, -0.15, 0.18].forEach(dx => add(new THREE.BoxGeometry(0.03, 1.55, 0.02), dark, -0.9 + dx + 0.15, Y0 + 0.81, ZF + 0.08));
+            add(new THREE.BoxGeometry(0.12, 1.75, 0.1), dark, -1.42, Y0 + 0.87, ZF + 0.04); add(new THREE.BoxGeometry(0.12, 1.75, 0.1), dark, -0.38, Y0 + 0.87, ZF + 0.04);
+            add(new THREE.BoxGeometry(1.16, 0.12, 0.1), dark, -0.9, Y0 + 1.7, ZF + 0.04); add(new THREE.BoxGeometry(0.08, 0.08, 0.06), dark, -0.6, Y0 + 0.8, ZF + 0.1);
+            // okno z okiennicami (bez szyby) – z przodu i z boku
+            const win = (x, z, ry) => {
+                const o = new THREE.Group(); o.position.set(x, Y0 + 1.25, z); o.rotation.y = ry; r.add(o);
+                const a = (g, m, px, py, pz) => { const q = new THREE.Mesh(g, m); q.position.set(px, py, pz); o.add(q); };
+                a(new THREE.BoxGeometry(0.8, 0.7, 0.06), hole, 0, 0, 0.02);
+                a(new THREE.BoxGeometry(0.96, 0.1, 0.1), dark, 0, 0.4, 0.04); a(new THREE.BoxGeometry(0.96, 0.1, 0.12), dark, 0, -0.4, 0.06);
+                a(new THREE.BoxGeometry(0.1, 0.8, 0.1), dark, -0.45, 0, 0.04); a(new THREE.BoxGeometry(0.1, 0.8, 0.1), dark, 0.45, 0, 0.04);
+                a(new THREE.BoxGeometry(0.42, 0.74, 0.05), shut, -0.72, 0, 0.05); a(new THREE.BoxGeometry(0.42, 0.74, 0.05), shut, 0.72, 0, 0.05);
+            };
+            win(0.9, ZF + 0.01, 0); win(W / 2 + R + 0.01, 0, Math.PI / 2);
+            // szczyty z desek
+            const tri = new THREE.Shape(); tri.moveTo(-D / 2 - 0.15, 0); tri.lineTo(D / 2 + 0.15, 0); tri.lineTo(0, RISE); tri.lineTo(-D / 2 - 0.15, 0);
+            const tg = new THREE.ExtrudeGeometry(tri, { depth: 0.1, bevelEnabled: false });
+            [-W / 2 - 0.12, W / 2 + 0.02].forEach(x => { const o = new THREE.Mesh(tg, gab); o.rotation.y = Math.PI / 2; o.position.set(x, TOP - 0.05, 0); r.add(o); });
+            [-1.05, -0.35, 0.35, 1.05].forEach(z => { const h = RISE * (1 - Math.abs(z) / (D / 2 + 0.15)); add(new THREE.BoxGeometry(0.04, h, 0.06), dark, W / 2 + 0.14, TOP - 0.05 + h / 2, z); });
+            // dach z gontów
+            const RUN = D / 2 + 0.45, DROP = RISE + 0.12, th = Math.atan2(DROP, RUN), L = Math.hypot(RUN, DROP) + 0.12, RY = TOP + RISE;
+            [1, -1].forEach(sg => {
+                add(new THREE.BoxGeometry(W + 0.9, 0.12, L), roofM, 0, RY - DROP / 2 + 0.05, sg * RUN / 2, sg * th, 0, 0);
+                [0.22, 0.44, 0.66, 0.88].forEach(t => add(new THREE.BoxGeometry(W + 0.92, 0.05, 0.1), shing, 0, RY - t * DROP + Math.cos(th) * 0.1, sg * (t * RUN + Math.sin(th) * 0.1), sg * th, 0, 0));
+            });
+            const ridge = add(logG, M(0x6D4C41), 0, RY + 0.06, 0, 0, 0, Math.PI / 2); ridge.scale.set(0.75, W + 1.0, 0.75);
+            // komin z kamienia z naszej kopalni
+            add(new THREE.BoxGeometry(0.55, 1.5, 0.55), stone2, 1.2, RY - 0.25, -0.75); add(new THREE.BoxGeometry(0.66, 0.12, 0.66), stoneM, 1.2, RY + 0.55, -0.75);
+            // gotowe bloki pod ścianą
+            [[2.55, 0.18, 0.95], [2.55, 0.5, 0.9], [2.55, 0.18, 0.5], [2.95, 0.18, 0.75]].forEach(([x, y, z]) => add(new THREE.BoxGeometry(0.46, 0.3, 0.34), blk, x, y, z));
             return r;
         });
     }
     function masonAwningMesh() {
-        return bakeItem('masonAwning', () => {
+        return bakeItem('masonCabinAwning', () => {
             const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c }), beam = M(0x6D4C41), wd = M(0x8B5A2B), blk = M(0xB4B2A9);
             const add = (g, m, x, y, z, rx) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); if (rx) o.rotation.x = rx; r.add(o); return o; };
-            for (let i = 0; i < 5; i++) { const c = M(i % 2 ? 0xFAFAFA : 0x2E7D32); add(new THREE.BoxGeometry(0.5, 0.05, 1.12), c, -1.0 + i * 0.5, 1.46, 1.42, 0.3); add(new THREE.BoxGeometry(0.5, 0.15, 0.04), c, -1.0 + i * 0.5, 1.22, 1.96); }
-            [-1.18, 1.18].forEach(x => add(new THREE.BoxGeometry(0.08, 1.32, 0.08), beam, x, 0.66, 1.95));
-            add(new THREE.BoxGeometry(1.3, 0.68, 0.4), wd, 0.45, 0.34, 1.52); add(new THREE.BoxGeometry(1.42, 0.06, 0.5), beam, 0.45, 0.71, 1.52);
-            add(new THREE.BoxGeometry(0.32, 0.2, 0.24), blk, 0.22, 0.84, 1.52); add(new THREE.BoxGeometry(0.32, 0.2, 0.24), blk, 0.66, 0.84, 1.5);
+            const n = 6, w = 3.9 / n, th = Math.atan2(0.35, 1.3);
+            for (let i = 0; i < n; i++) { const c = M(i % 2 ? 0xFAFAFA : 0x2E7D32), x = -1.95 + w / 2 + i * w; add(new THREE.BoxGeometry(w, 0.05, 1.36), c, x, 2.2, 2.42, th); add(new THREE.BoxGeometry(w, 0.18, 0.04), c, x, 1.94, 3.1); }
+            [-1.9, 1.9].forEach(x => add(new THREE.BoxGeometry(0.1, 2.0, 0.1), beam, x, 1.0, 3.05));
+            add(new THREE.BoxGeometry(1.5, 0.85, 0.5), wd, 0.9, 0.425, 2.2); add(new THREE.BoxGeometry(1.62, 0.07, 0.62), beam, 0.9, 0.885, 2.2);
+            [0.5, 0.9, 1.3].forEach(x => add(new THREE.BoxGeometry(0.34, 0.22, 0.26), blk, x, 1.03, 2.2));
             return r;
         });
     }
