@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v259</title>
+    <title>Gra Idle Drwal v260</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -856,7 +856,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v259';
+    const GAME_VERSION = 'v260';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -7777,18 +7777,13 @@ window.onerror = function(msg, src, line, col, err) {
                     const r = new THREE.Group();
                     const wood = new THREE.MeshLambertMaterial({ color: 0x7A5230 }), stone = new THREE.MeshLambertMaterial({ color: 0xB4B2A9 }), dark = new THREE.MeshLambertMaterial({ color: 0x5E5B55 });
                     const add = (geo, m, x, y, z, ry) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry || 0; r.add(o); return o; };
-                    // ława kamieniarza
-                    add(new THREE.BoxGeometry(2.4, 0.16, 1.1), wood, 0, 0.82, 0);
-                    [[-1.05, -0.42], [1.05, -0.42], [-1.05, 0.42], [1.05, 0.42]].forEach(([x, z]) => add(new THREE.BoxGeometry(0.14, 0.82, 0.14), wood, x, 0.41, z));
-                    // obrabiany blok i gotowe bloki
-                    add(new THREE.BoxGeometry(0.8, 0.5, 0.6), stone, -0.35, 1.15, 0);
-                    add(new THREE.BoxGeometry(0.5, 0.3, 0.36), stone, 0.7, 1.05, 0.15); add(new THREE.BoxGeometry(0.5, 0.3, 0.36), stone, 0.7, 1.35, 0.1);
-                    // dłuto i młotek
-                    add(new THREE.BoxGeometry(0.06, 0.06, 0.5), dark, 0.2, 0.95, -0.35, 0.4); add(new THREE.BoxGeometry(0.34, 0.16, 0.16), dark, 0.55, 0.96, -0.3);
-                    // skrzynia na odłamki i daszek
-                    add(new THREE.BoxGeometry(0.9, 0.45, 0.7), wood, -1.8, 0.22, 0.6);
-                    [[-1.5, -0.9], [1.5, -0.9], [-1.5, 0.9], [1.5, 0.9]].forEach(([x, z]) => add(new THREE.BoxGeometry(0.16, 2.6, 0.16), wood, x, 1.3, z));
-                    const roof = add(new THREE.BoxGeometry(3.6, 0.12, 2.5), new THREE.MeshLambertMaterial({ color: 0x8D6E63 }), 0, 2.65, 0); roof.rotation.x = 0.12;
+                    // v260: pieniek z obrabianym blokiem (bez budki z daszkiem – z pomocnikiem dochodzi domek)
+                    const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 0.62, 10), wood); stump.position.set(0, 0.31, 0); r.add(stump);
+                    add(new THREE.BoxGeometry(0.7, 0.42, 0.55), stone, 0, 0.83, 0, 0.2);
+                    add(new THREE.BoxGeometry(0.06, 0.06, 0.45), dark, 0.32, 1.08, 0.1, 0.5); add(new THREE.BoxGeometry(0.3, 0.14, 0.14), dark, -0.3, 1.1, 0.18, -0.3);
+                    // gotowe bloki obok i odłamki
+                    add(new THREE.BoxGeometry(0.5, 0.3, 0.36), stone, 0.95, 0.15, 0.2, 0.1); add(new THREE.BoxGeometry(0.5, 0.3, 0.36), stone, 0.95, 0.45, 0.15, -0.1);
+                    [[-0.8, 0.35], [-0.95, -0.1], [-0.6, -0.4]].forEach(([x, z], i) => add(new THREE.BoxGeometry(0.16 + i * 0.03, 0.1, 0.13), stone, x, 0.05, z, i));
                     return r;
                 });
                 g.position.set(d.X, 0, d.Z - 0.3); scene.add(g); this.R.model = g;
@@ -10869,7 +10864,7 @@ window.onerror = function(msg, src, line, col, err) {
         { key: 'palM', it: 'meat', src: 'hunt', dst: 'palIn', name: 'dziczyzna: myśliwy → palenisko', price: 400, shirt: 0x6D4C41, hat: 0xD84315, ok: () => own2('pal') && Areas.has('east'), lock: 'najpierw palenisko' },
         { key: 'sprC', it: 'bread', src: 'bakery', dst: 'skupBread', name: 'chleb: piekarnia → SPRZEDAJ', price: 400, shirt: 0xD7963F, hat: 0x5D4037, ok: () => own2('bakery'), lock: 'najpierw piekarnia' },
         { key: 'ognF', it: 'fish', src: 'fish', dst: 'campfire', name: 'ryby: rybak → ognisko', price: 400, shirt: 0x0277BD, hat: 0xFF7043, ok: () => !!(facilities.campfire && facilities.campfire.unlocked && state.fishing && state.fishing.unlocked), lock: 'najpierw ognisko i rybak' },
-        { key: 'sprK', it: 'blocks', src: 'masonOut', dst: 'skupBlocks', name: 'bloki: kamieniarz → SPRZEDAJ', price: 400, shirt: 0x9E9E9E, hat: 0x5D4037, ok: () => own2('ws_mason'), lock: 'najpierw kamieniarz' },
+        { key: 'sprK', it: 'blocks', src: 'masonOut', dst: 'skupBlocks', name: 'bloki: kamieniarz → SPRZEDAJ', price: 400, shirt: 0x9E9E9E, hat: 0x5D4037, ok: () => false, gone: 1, lock: 'zastąpiony markizą przy domku kamieniarza' },   // v260: zlikwidowany
         { key: 'karO', it: 'roastedFish', src: 'camp', dst: 'grillOut', name: 'pieczone ryby: ognisko → karczma', price: 400, shirt: 0xFF7043, hat: 0x212121, ok: () => tavOK() && !!(facilities.campfire && facilities.campfire.unlocked), lock: 'najpierw karczma z grillem i ognisko' },
         { key: 'polW', it: 'water', src: 'water', dst: 'wheatSeed', name: 'woda → pole (siew)', price: 400, shirt: 0x4FC3F7, hat: 0x33691E, ok: () => !!(state.wheatField && state.wheatField.hasBeenSeeded), lock: 'najpierw pierwszy zasiew pola' },
     ];
@@ -10896,7 +10891,10 @@ window.onerror = function(msg, src, line, col, err) {
             state.w2.rpx = o;
         },
         // v231 → v232: kupiony tragarz „zbiorczy” = po jednym tragarzu na każdą jego rzecz
-        update() { const A = state.w2.rpx; if (!A || !state.porters) return; RP.forEach(r => { const X = A[r.key]; if (X && !X.c && r.old && state.porters['rp_' + r.old]) X.c = 1; }); }
+        update() { const A = state.w2.rpx; if (!A || !state.porters) return; RP.forEach(r => { const X = A[r.key]; if (X && !X.c && r.old && state.porters['rp_' + r.old]) X.c = 1;
+            // v260: zlikwidowany tragarz – to, co za niego zapłacono, wraca do schowka w namiocie
+            if (X && r.gone && (X.c || X.s || X.k)) { const t = n => n * (n + 1) / 2, back = r.price * t(X.c | 0) + 250 * (t(X.s | 0) + t(X.k | 0)); state.bank = (state.bank | 0) + back; X.c = 0; X.s = 0; X.k = 0;
+                if (!curCtx || curCtx === localCtx()) showToast('🧺 Tragarz bloków na SPRZEDAJ zlikwidowany – ' + back + ' monet wróciło do schowka'); } }); }
     });
     w2mod({
         key: 'rp',
@@ -11717,7 +11715,7 @@ window.onerror = function(msg, src, line, col, err) {
     // ---------- CENY: surowe mięso 7, kryształy 25; dania i napoje karczmy na SPRZEDAJ – połowa tego, co płaci gość przy stoliku ----------
     const tableHalf = p => Math.max(1, Math.round(Math.max(1, Math.round(p * TAV.INC)) / 2));
     ['meat', 'crystal', 'stew', 'pieczen', 'bread', 'rareFish'].forEach(k => { if (IT2[k] && !PORT.PRICE[k]) PORT.PRICE[k] = IT2[k].price; });   // port płaci po staremu
-    IT2.meat.price = 7; IT2.crystal.price = 25;
+    IT2.meat.price = 3; IT2.crystal.price = 25;   // v260: dziczyzna na skupie po 3
     IT2.wine.price = Math.min(IT2.wine.price, tableHalf(TAV.WINE_PRICE));
     IT2.stew.price = Math.min(IT2.stew.price, tableHalf(TAV.STEW_PRICE));
     IT2.pieczen.price = Math.min(IT2.pieczen.price, tableHalf(TAV.ROAST_PRICE));
@@ -11774,7 +11772,7 @@ window.onerror = function(msg, src, line, col, err) {
         campfire: { name: 'OGNISKO', src: 'camp', item: 'roastedFish', icon: 'rfish', ok: () => { const f = facilities.campfire; return !!(f && f.unlocked && f.helperUnlocked); }, d: [5, 0.5] },
         wheat: { name: 'POLE', src: 'field', item: 'wheat', icon: 'wheat', ok: () => !!(state.wheatField && state.wheatField.helperUnlocked), d: [6.5, 0.5] },
         mine: { name: 'KOPALNIA', src: 'mine', item: 'stone', icon: 'stone', ok: () => !!(state.stoneHelper && state.stoneHelper.unlocked), d: [-6.5, 0.5] },
-        mason: { name: 'KAMIENIARZ', src: 'masonOut', item: 'blocks', icon: 'block', ok: () => own2('ws_mason'), d: [5, 0.5] },
+        mason: { name: 'KAMIENIARZ', src: 'masonOut', item: 'blocks', icon: 'block', ok: () => own2('ws_mason') && !!state.w2.ws_mason.hlp, lockText: 'najpierw pomocnik (domek kamieniarza)', d: [-2.8, -4.1], kas: [3.0, -1.7], home: 1 },   // v260: kupcy przy domku kamieniarza
         bakery: { name: 'PIEKARNIA', src: 'bakery', item: 'bread', icon: 'bread', ok: () => own2('bakery'), d: [5, 0.5] },
         sanddig: { name: 'KOPACZ PIASKU', src: 'sand', item: 'sand', icon: 'sand', ok: () => own2('sanddig'), d: [5, 2.5] },
         huta: { name: 'HUTA', src: 'huta', item: 'glass', icon: 'glass', ok: () => own2('ws2_huta'), d: [5, 0.5] },
@@ -11790,6 +11788,7 @@ window.onerror = function(msg, src, line, col, err) {
     Object.keys(ST2).forEach(k => { ST2[k].o = { X: 0, Z: 0 }; });
     const st2Price = k => Math.max(1, Math.round(skupPriceOf(ST2[k].item) * 1.5));
     const ST2_KASA = 2.9;
+    const kasX = k => (ST2[k] && ST2[k].kas) ? ST2[k].kas[0] : 0, kasZ = k => (ST2[k] && ST2[k].kas) ? ST2[k].kas[1] : ST2_KASA;   // v260: KASA może stać z boku
     const Stalls2 = w2mod({
         key: 'stalls2',
         defaults() { const o = {}; Object.keys(ST2).forEach(k => { o[k] = { own: 0, min: 5, cash: 0, next: 0, nx: 0, nz: 0, st: '', t: 0, k: 0, off: 0, ox: 0 }; }); return o; },
@@ -11806,10 +11805,10 @@ window.onerror = function(msg, src, line, col, err) {
             for (const k in ST2) {
                 const S = state.w2.stalls2[k]; if (!S.own || S.cash <= 0) continue;
                 const p = this.pos(k);
-                if (!p || !inRect(pos, p.x, p.z + ST2_KASA, 2.8, 2.6) || now <= state.timers.nextCollectOut) continue;
+                if (!p || !inRect(pos, p.x + kasX(k), p.z + kasZ(k), 2.8, 2.6) || now <= state.timers.nextCollectOut) continue;
                 state.timers.nextCollectOut = now + 0.05;
                 const n = Math.min(S.cash, 5); S.cash -= n; state.player.coins += n;
-                const m = new THREE.Mesh(geoCoin, matCoin), sp = new THREE.Vector3(p.x, 0.4, p.z + ST2_KASA), pg = playerGroup; scene.add(m); m.position.copy(sp);
+                const m = new THREE.Mesh(geoCoin, matCoin), sp = new THREE.Vector3(p.x + kasX(k), 0.4, p.z + kasZ(k)), pg = playerGroup; scene.add(m); m.position.copy(sp);
                 spawnJumpAnimation(m, sp, () => { const v = pg.position.clone(); v.y = 1.4; return v; }, 0.25, 1.2, () => scene.remove(m));
             }
         },
@@ -11849,9 +11848,10 @@ window.onerror = function(msg, src, line, col, err) {
                 const S = state.w2.stalls2[k], f = this.R.f[k]; if (!f) continue;
                 const p = S.own ? this.pos(k) : null;
                 f.vis = !!p; if (!p) { if (this.R.model[k]) this.R.model[k].visible = false; if (this.R.npc[k]) this.R.npc[k].visible = false; continue; }
-                if (f.x !== p.x || f.z !== p.z + ST2_KASA) { f.x = p.x; f.z = p.z + ST2_KASA; f.zone.position.set(f.x, 0.01, f.z); f.tp.mesh.position.set(f.x, 0.06, f.z); }
+                if (f.x !== p.x + kasX(k) || f.z !== p.z + kasZ(k)) { f.x = p.x + kasX(k); f.z = p.z + kasZ(k); f.zone.position.set(f.x, 0.01, f.z); f.tp.mesh.position.set(f.x, 0.06, f.z); }
                 f.tp.update(S.cash ? [] : (S.off ? ['KASA', 'wyłączony'] : ['KASA']), S.cash ? null : 'coin');
-                if (!this.R.model[k]) {
+                if (ST2[k].home) { if (this.R.model[k]) this.R.model[k].visible = false; }   // v260: kamieniarz – markiza na domku zamiast budki
+                else if (!this.R.model[k]) {
                     const g = bakeItem('fstall', () => {
                         const r = new THREE.Group(), wd = new THREE.MeshLambertMaterial({ color: 0x8B5A2B }), dk = new THREE.MeshLambertMaterial({ color: 0x5D3A1A });
                         const c = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.9, 1.0), wd); c.position.y = 0.45; r.add(c);
@@ -11861,9 +11861,9 @@ window.onerror = function(msg, src, line, col, err) {
                     });
                     scene.add(g); this.R.model[k] = g;
                 }
-                const g = this.R.model[k]; g.visible = true; g.position.set(p.x, 0, p.z);
-                Items2.pile(this.R.piles, 'coin' + k, p.x, p.z + ST2_KASA, Math.min(S.cash, 12), 12, 4);
-                if (S.cash > 0) FloatLab.show('st2c' + k, p.x, 1.8, p.z + ST2_KASA, 'coin', S.cash, 0.85);
+                const g = this.R.model[k]; if (g && !ST2[k].home) { g.visible = true; g.position.set(p.x, 0, p.z); }
+                Items2.pile(this.R.piles, 'coin' + k, p.x + kasX(k), p.z + kasZ(k), Math.min(S.cash, 12), 12, 4);
+                if (S.cash > 0) FloatLab.show('st2c' + k, p.x + kasX(k), 1.8, p.z + kasZ(k), 'coin', S.cash, 0.85);
                 let n = this.R.npc[k];
                 if (S.st) {
                     if (!n) { n = this.R.npc[k] = createVillagerMesh(VILLAGER_SHIRTS[(k.length * 5) % VILLAGER_SHIRTS.length], 0x8B5A2B); scene.add(n); }
@@ -11880,7 +11880,7 @@ window.onerror = function(msg, src, line, col, err) {
         { frames() { const f = Stalls2.R && Stalls2.R.f[k]; return f ? [f] : []; } }));
     Object.keys(ST2).forEach(k => {
         const d = ST2[k], S = () => state.w2.stalls2 && state.w2.stalls2[k];
-        SHOP_ITEMS.push({ k: 'x_st_' + k, ext: true, icon: d.icon, name: 'Stragan przy: ' + d.name,
+        SHOP_ITEMS.push({ k: 'x_st_' + k, ext: true, icon: d.icon, name: d.home ? 'Markiza: kupcy przy domku' : 'Stragan przy: ' + d.name,   // v260
             desc: () => { const s = S(); return s && s.own ? 'Wieśniacy kupują tu sami po ' + st2Price(k) + '. Zostawia min. ' + s.min + ' dla tragarzy.' : 'Wieśniacy przychodzą prosto do zakładu i płacą do kasy obok (po ' + st2Price(k) + ' za sztukę)'; },
             price: () => stallCost(k), status: () => { const s = S(); return !s ? 'lock' : s.own ? 'own' : d.ok() ? 'ok' : 'lock'; }, lockText: 'najpierw pomocnik',
             get ownText() { const s = S(); return s && s.off ? '⏸ wyłączony' : '✔ handluje'; },
@@ -11984,7 +11984,7 @@ window.onerror = function(msg, src, line, col, err) {
         fishing: { t: 'RYBAK', it: ['x_hlp_fishing', 'x_fishx', 'x_fexp', 'x_st_fishing'], por: ['rq_karF', 'rq_ognF'] },
         wheat: { t: 'POLE', it: ['x_hlp_wheat', 'x_spd_wheat', 'x_up_fieldx', 'x_st_wheat'], por: ['por_threshing', 'rq_karZ', 'rq_polW', 'por_water'] },
         mine: { t: 'KOPALNIA', it: ['x_spd_mine', 'x_cart', 'x_sexp', 'x_st_mine'], por: ['por_stone', 'rq_kam'] },
-        ws_mason: { t: 'KAMIENIARZ', it: ['x_hlp_ws_mason', 'x_spd_ws_mason', 'x_up_masonx', 'x_st_mason'], por: ['rq_kam', 'rq_sprK'] },
+        ws_mason: { t: 'KAMIENIARZ', it: ['x_hlp_ws_mason', 'x_spd_ws_mason', 'x_up_masonx', 'x_st_mason'], por: [] },
         ws2_huta: { t: 'HUTA SZKŁA', it: ['x_hlp_ws2_huta', 'x_spd_ws2_huta', 'x_wx_huta', 'x_st_huta'], por: ['rq_hutS', 'rq_hutW', 'rq_tloS'] },
         ws2_winery: { t: 'TŁOCZNIA WINA', it: ['x_hlp_ws2_winery', 'x_spd_ws2_winery', 'x_st_winery'], por: ['rq_tloG', 'rq_tloS', 'rq_karW'] },
         ws2_kuchnia: { t: 'KUCHNIA', it: ['x_hlp_ws2_kuchnia', 'x_spd_ws2_kuchnia', 'x_st_kuchnia'], por: ['rq_kucC', 'rq_kucM', 'rq_karG'] },
@@ -12956,6 +12956,65 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         }
     };
     w2mod({ key: 'skupsync', render() { SkupSync.run(); } });
+
+    // =====================================================================
+    // v260 – DOMEK KAMIENIARZA. Z pomocnikiem obok pieńka staje mały domek (na miarę ludzika).
+    // Gdy kupisz kupców (stragan kamieniarza), nad wejściem pojawia się pasiasta markiza z ladą
+    // i mieszkańcy podchodzą tu kupować bloki prosto od kamieniarza.
+    // =====================================================================
+    const MHOME = { DX: 1.4, DZ: -3.2 };
+    function masonHouseMesh() {
+        return bakeItem('masonHouse', () => {
+            const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
+            const wall = M(0xEFE2C4), beam = M(0x6D4C41), roofM = M(0xB5533C), stoneM = M(0x9E9A90), doorM = M(0x5D4037), glass = M(0x90CAF9), blk = M(0xB4B2A9);
+            const add = (g, m, x, y, z, rx, ry) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); if (rx) o.rotation.x = rx; if (ry) o.rotation.y = ry; r.add(o); return o; };
+            add(new THREE.BoxGeometry(2.3, 0.22, 1.9), stoneM, 0, 0.11, 0);
+            add(new THREE.BoxGeometry(2.1, 1.25, 1.7), wall, 0, 0.84, 0);
+            [[-1.06, 0.86], [1.06, 0.86], [-1.06, -0.86], [1.06, -0.86]].forEach(([x, z]) => add(new THREE.BoxGeometry(0.12, 1.3, 0.12), beam, x, 0.85, z));
+            add(new THREE.BoxGeometry(2.24, 0.1, 0.12), beam, 0, 1.47, 0.86); add(new THREE.BoxGeometry(2.24, 0.1, 0.12), beam, 0, 1.47, -0.86);
+            const tri = new THREE.Shape(); tri.moveTo(-0.86, 0); tri.lineTo(0.86, 0); tri.lineTo(0, 0.74); tri.lineTo(-0.86, 0);
+            const tg = new THREE.ExtrudeGeometry(tri, { depth: 0.08, bevelEnabled: false });
+            [-1.05, 0.97].forEach(x => { const o = new THREE.Mesh(tg, wall); o.rotation.y = Math.PI / 2; o.position.set(x, 1.47, 0); r.add(o); });
+            const th = Math.atan2(0.74, 0.86), L = Math.hypot(0.74, 0.86) + 0.22;
+            add(new THREE.BoxGeometry(2.5, 0.1, L), roofM, 0, 1.47 + 0.37 + 0.06, 0.43 + 0.04, th);
+            add(new THREE.BoxGeometry(2.5, 0.1, L), roofM, 0, 1.47 + 0.37 + 0.06, -0.43 - 0.04, -th);
+            add(new THREE.BoxGeometry(2.56, 0.08, 0.14), beam, 0, 2.24, 0);
+            add(new THREE.BoxGeometry(0.28, 0.6, 0.28), stoneM, 0.55, 2.15, -0.35);
+            add(new THREE.BoxGeometry(0.52, 1.0, 0.06), doorM, -0.48, 0.72, 0.88);
+            add(new THREE.BoxGeometry(0.06, 0.06, 0.04), M(0xFFD54F), -0.3, 0.72, 0.92);
+            add(new THREE.BoxGeometry(0.5, 0.45, 0.05), beam, 0.45, 0.98, 0.875); add(new THREE.BoxGeometry(0.38, 0.33, 0.06), glass, 0.45, 0.98, 0.88);
+            add(new THREE.BoxGeometry(0.5, 0.45, 0.05), beam, 1.075, 0.98, 0.1, 0, Math.PI / 2); add(new THREE.BoxGeometry(0.38, 0.33, 0.06), glass, 1.08, 0.98, 0.1, 0, Math.PI / 2);
+            add(new THREE.BoxGeometry(0.5, 0.2, 0.05), beam, -0.48, 1.33, 0.9); add(new THREE.BoxGeometry(0.16, 0.12, 0.08), blk, -0.48, 1.33, 0.94);
+            [[1.42, 0.15, 0.45], [1.42, 0.45, 0.4], [1.42, 0.15, -0.05]].forEach(([x, y, z]) => add(new THREE.BoxGeometry(0.45, 0.28, 0.34), blk, x, y, z));
+            return r;
+        });
+    }
+    function masonAwningMesh() {
+        return bakeItem('masonAwning', () => {
+            const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c }), beam = M(0x6D4C41), wd = M(0x8B5A2B), blk = M(0xB4B2A9);
+            const add = (g, m, x, y, z, rx) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); if (rx) o.rotation.x = rx; r.add(o); return o; };
+            for (let i = 0; i < 5; i++) { const c = M(i % 2 ? 0xFAFAFA : 0x2E7D32); add(new THREE.BoxGeometry(0.5, 0.05, 1.12), c, -1.0 + i * 0.5, 1.46, 1.42, 0.3); add(new THREE.BoxGeometry(0.5, 0.15, 0.04), c, -1.0 + i * 0.5, 1.22, 1.96); }
+            [-1.18, 1.18].forEach(x => add(new THREE.BoxGeometry(0.08, 1.32, 0.08), beam, x, 0.66, 1.95));
+            add(new THREE.BoxGeometry(1.3, 0.68, 0.4), wd, 0.45, 0.34, 1.52); add(new THREE.BoxGeometry(1.42, 0.06, 0.5), beam, 0.45, 0.71, 1.52);
+            add(new THREE.BoxGeometry(0.32, 0.2, 0.24), blk, 0.22, 0.84, 1.52); add(new THREE.BoxGeometry(0.32, 0.2, 0.24), blk, 0.66, 0.84, 1.5);
+            return r;
+        });
+    }
+    w2mod({
+        key: 'masonhome',
+        R: null,
+        reset() { this.R = { h: null, a: null }; },
+        render() {
+            const d = WSHOPS.mason, S = state.w2.ws_mason; if (!d || !S) return;
+            const st = state.w2.stalls2 && state.w2.stalls2.mason, stOwn = !!(st && st.own);
+            const show = !!S.own && d.vis() && (!!S.hlp || stOwn), R = this.R;
+            if (!show && !R.h) return;
+            if (!R.h) { R.h = masonHouseMesh(); scene.add(R.h); R.a = masonAwningMesh(); scene.add(R.a); }
+            const x = d.X + MHOME.DX, z = d.Z + MHOME.DZ;
+            R.h.visible = show; R.a.visible = show && stOwn;
+            R.h.position.set(x, 0, z); R.a.position.set(x, 0, z);
+        }
+    });
 
     // v259: dawne ramki MAKS z oryginału (ryby, kamienie) – nie pokazują się i nie zbierają towaru na ziemi; kupno w menu Rozbudowa
     Req.def('stoneExpand', { zone: () => worldObjects.stoneExpandZone, r: 2.3, lvl: () => state.stoneHelper.maxOut, vis: () => false, need: () => ({ planks: 12 }) });
