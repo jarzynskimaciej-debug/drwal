@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v255</title>
+    <title>Gra Idle Drwal v256</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -153,7 +153,8 @@
         .oc-row i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
         .oc-row span { flex: 1; max-width: 70px; overflow: hidden; text-overflow: ellipsis; }
         .oc-row b { color: #FFD54F; margin-left: 6px; }
-        .oc-row b::before { content: '💰'; font-size: 9px; margin-right: 1px; }
+        .oc-row b { display: flex; align-items: center; gap: 2px; }
+        .oc-row b .oc-coin { width: 11px; height: 11px; }
         .oc-gone { opacity: 0.45; }
         #oc-bank { color: #b9f6ca; font-size: 10px; border-top: 1px solid rgba(255,255,255,0.15); margin-top: 2px; padding-top: 1px; }
         #partner-arrows { position: fixed; inset: 0; pointer-events: none; z-index: 110; }
@@ -855,7 +856,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v255';
+    const GAME_VERSION = 'v256';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -3452,7 +3453,7 @@ window.onerror = function(msg, src, line, col, err) {
                     const box = this.el('oc-list');
                     if (box) box.innerHTML = rows.map(r => { const [q, n, c, g] = r.split('|'); const col = (PLAYER_LOOKS[q] || PLAYER_LOOKS[0]).label;
                         const ic = r.split('|')[4];
-                        return `<div class="oc-row${g === '1' ? ' oc-gone' : ''}"><i style="background:${col}"></i><span>${n}</span>${ic ? `<img src="${Icons.url(ic, 32)}">` : ''}<b>${c}</b></div>`; }).join('');
+                        return `<div class="oc-row${g === '1' ? ' oc-gone' : ''}"><i style="background:${col}"></i><span>${n}</span>${ic ? `<img src="${Icons.url(ic, 32)}">` : ''}<b>${Icons.has('coin') ? `<img class="oc-coin" src="${Icons.url('coin', 32)}">` : ''}${c}</b></div>`; }).join('');
                     const bk = this.el('oc-bank'); if (bk) bk.textContent = '⛺ ' + (state.bank | 0);
                 }
             }
@@ -4856,7 +4857,7 @@ window.onerror = function(msg, src, line, col, err) {
             if (!T.brew.own) return;
             // pszenica do browaru
             if ((state.player.wheat || 0) > 0 && T.brew.in < TAV.BREW_CAP_IN && now > state.timers.nextDrop && inZone(lx, lz, TAV.BREW_IN, 2.6, 2.6)) {
-                state.timers.nextDrop = now + config.dropCooldown / qtyK(state.player.wheat);
+                state.timers.nextDrop = now + config.dropCooldown / dropK(now);   // v256: przyspiesza z czasem stania
                 state.player.wheat--;
                 let m = worldObjects.playerBackpackWheat.pop(); const sp = new THREE.Vector3();
                 if (m) { m.getWorldPosition(sp); bpTop(worldObjects.playerBackpackWheat, sp); if (m.parent) m.parent.remove(m); } else { m = createWheatMesh(true); playerGroup.getWorldPosition(sp); sp.y += 1; }
@@ -11036,6 +11037,8 @@ window.onerror = function(msg, src, line, col, err) {
     const QF = {};
     // v237: odbiór na plecy przyspiesza z czasem stania (seria), a nie od razu od liczby w plecaku
     function pickK(now) { const T = state.timers; if (!(now - (T.pkT || 0) <= 1.2)) T.pkS = 0; T.pkS = (T.pkS | 0) + 1; T.pkT = now; const s = T.pkS; return s >= 150 ? 8 : s >= 90 ? 5 : s >= 50 ? 3 : s >= 20 ? 2 : 1; }
+    // v256: zrzucanie przyspiesza z czasem stania, jak odbiór – wcześniej szło na odwrót (szybko na początku, wolno na końcu)
+    function dropK(now) { const T = state.timers; if (!(now - (T.dkT || 0) <= 1.2)) T.dkS = 0; T.dkS = (T.dkS | 0) + 1; T.dkT = now; const s = T.dkS; return s >= 150 ? 8 : s >= 90 ? 5 : s >= 50 ? 3 : s >= 20 ? 2 : 1; }
     function qtyFast(tk, n, kk) {
         const k = kk || qtyK(n); if (k <= 1) return;
         const t = state.timers[tk]; if (!(t > simNow)) return;
@@ -11043,12 +11046,12 @@ window.onerror = function(msg, src, line, col, err) {
         const nt = simNow + (t - simNow) / k; state.timers[tk] = nt; QF[tk] = [simNow, nt];
     }
     const resCount = r => r === 'water' ? (state.water ? state.water.collected | 0 : 0) : r === 'plank' ? state.player.planks | 0 : r === 'herb' ? state.player.herbs | 0 : state.player[r] | 0;
-    { const _f = dropItemToSkup; dropItemToSkup = function (type) { const n = resCount(type); const r = _f.apply(this, arguments); qtyFast('nextDrop', n); return r; }; }
-    { const _f = dropToFacilityInput; dropToFacilityInput = function (key) { const f = facilities[key], n = f ? resCount(f.inType) : 0; const r = _f.apply(this, arguments); qtyFast('nextDrop', n); return r; }; }
+    { const _f = dropItemToSkup; dropItemToSkup = function (type) { const r = _f.apply(this, arguments); qtyFast('nextDrop', 0, dropK(simNow)); return r; }; }
+    { const _f = dropToFacilityInput; dropToFacilityInput = function (key) { const r = _f.apply(this, arguments); qtyFast('nextDrop', 0, dropK(simNow)); return r; }; }
     { const _f = collectFromFacilityOutput; collectFromFacilityOutput = function (key) { const r = _f.apply(this, arguments); qtyFast('nextCollectOut', 0, pickK(simNow)); return r; }; }
     if (0) { const _f = collectFromFacilityOutput; collectFromFacilityOutput = function (key) { const f = facilities[key], n0 = f ? f.output | 0 : 0; const r = _f.apply(this, arguments); qtyFast('nextCollectOut', Math.max(n0, f ? resCount(f.outType) : 0)); return r; }; }
-    { const _f = giveItemTo; giveItemTo = function (res) { const n = resCount(res); const r = _f.apply(this, arguments); qtyFast('nextDrop', n); return r; }; }
-    { const _t = Items2.take; Items2.take = function (key) { const n = state.player[key] | 0; const r = _t.apply(Items2, arguments); qtyFast('nextDrop', n); return r; }; }
+    { const _f = giveItemTo; giveItemTo = function (res) { const r = _f.apply(this, arguments); qtyFast('nextDrop', 0, dropK(simNow)); return r; }; }
+    { const _t = Items2.take; Items2.take = function (key) { const r = _t.apply(Items2, arguments); qtyFast('nextDrop', 0, dropK(simNow)); return r; }; }
     { const _g = Items2.give; Items2.give = function (key) { const r = _g.apply(Items2, arguments); const k = pickK(simNow); qtyFast('nextCollectOut', 0, k); qtyFast('nextChop', 0, k); return r; }; }
 
     // ---------- v234: LICZBA SZTUK nad każdą ramką GOTOWE (od 1 sztuki, jak przy winie) ----------
@@ -12542,9 +12545,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                     const m = new THREE.Mesh(geoCoin, matCoin), sp = new THREE.Vector3(g[0] + (j % 3 - 1) * 0.3, 0.8, g[1] + (j % 2 - 0.5) * 0.4); scene.add(m); m.position.copy(sp);
                     spawnJumpAnimation(m, sp, () => { const w = pg.position.clone(); w.y = 1.4; return w; }, 0.3 + j * 0.06, 2.2, () => scene.remove(m));
                 }
-                const mine = !curCtx || curCtx.slot === localSlot;
-                if (mine) showToast('🎁 Prezent! +' + v + ' monet · następny da ' + (v + XMAS.STEP));
-                else if (typeof Online !== 'undefined' && Online.active) showToast('🎁 ' + cleanName(Online.names[curCtx.slot] || 'Gracz') + ' znalazł prezent (+' + v + ')');
+                // v256: bez komunikatów o prezentach (zaśmiecały ekran) – wystarczą lecące monety
                 return;
             }
         },
@@ -12589,10 +12590,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 m.rotation.y = now * 1.2 + i;
                 FloatLab.show('xmas' + i, g[i][0], 2.3, g[i][1], 'coin', XMAS.BASE + XMAS.STEP * S.n, 0.9);
             }
-            if (R.seen >= 0 && g.length > R.seen) showToast(g[g.length - 1][2] ? '🎁 Pod choinką czeka prezent!' : '🎁 Na mapie pojawił się prezent – znajdź go w 3 minuty, potem zniknie!');
-            R.seen = g.length;
-            if (R.ex >= 0 && S.ex > R.ex) showToast('🎁 Prezent zniknął – nikt go nie znalazł na czas');
-            R.ex = S.ex | 0;
+            R.seen = g.length; R.ex = S.ex | 0;   // v256: bez komunikatów o prezentach
         }
     });
 
@@ -12928,6 +12926,19 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         }
     };
     w2mod({ key: 'skupsync', render() { SkupSync.run(); } });
+
+    // v256: BUDOWA KARCZMY – każda sztuka leci z wierzchu plecaka na plac budowy i tam znika
+    // (wcześniej znikało po kilka naraz i plecak migał: znikało i wracało, a nic nie leciało)
+    function tavDropFx(arr) {
+        const m = arr && arr.pop(); if (!m) return;
+        for (let i = animations.length - 1; i >= 0; i--) if (animations[i].mesh === m) animations.splice(i, 1);
+        const sp = new THREE.Vector3(); m.getWorldPosition(sp); bpTop(arr, sp);
+        if (m.parent) m.parent.remove(m);
+        m.position.copy(sp); scene.add(m);
+        const g = new THREE.Vector3(); worldObjects.tavernGroup.getWorldPosition(g);
+        const tg = new THREE.Vector3(g.x + (Math.random() - 0.5) * 8, 0.3, g.z + (Math.random() - 0.5) * 4);
+        spawnJumpAnimation(m, sp, () => tg, 0.35, 2, () => { if (m.parent) m.parent.remove(m); });
+    }
 
     // v254: KAMIEŃ – najwyżej 200 na plecach każdego gracza; kopanie i odbiór z kopalni bez rozpędzania
     const STONE_MAX = 200;
@@ -14172,12 +14183,11 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                     // BLOKADA: nie bierz więcej niż wymagane
                     if (state.tavern.resPaid[k] >= req) continue;
                     if (state.player[playerKey] > 0) {
-                        state.timers.nextDrop = now + config.dropCooldown;
-                        const nn = Math.max(1, Math.min(state.player[playerKey], req - state.tavern.resPaid[k], Math.ceil(req / 50)));
+                        state.timers.nextDrop = now + config.dropCooldown / dropK(now);
+                        const nn = 1;
                         for (let ii = 0; ii < nn; ii++) {
                             state.player[playerKey]--; state.tavern.resPaid[k]++;
-                            const m = (bpMap[k]||[]).pop();
-                            if (m) { for(let ai=animations.length-1;ai>=0;ai--){if(animations[ai].mesh===m)animations.splice(ai,1);} if(m.parent)m.parent.remove(m); scene.remove(m); }
+                            tavDropFx(bpMap[k]);
                         }
                         break;
                     }
