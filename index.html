@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v256</title>
+    <title>Gra Idle Drwal v257</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -856,7 +856,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v256';
+    const GAME_VERSION = 'v257';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -9940,8 +9940,12 @@ window.onerror = function(msg, src, line, col, err) {
     window.addEventListener('popstate', () => BackGuard.onPop());
     const FullScr = {
         want() { let v = null; try { v = localStorage.getItem('drwal_fs'); } catch (e) {} return v === null ? (('ontouchstart' in window) || navigator.maxTouchPoints > 0) : v === '1'; },
-        set(on) { try { localStorage.setItem('drwal_fs', on ? '1' : '0'); } catch (e) {} if (on) this.enter(); else this.exit(); },
-        enter() { const d = document.documentElement; if (document.fullscreenElement || !d.requestFullscreen) return; try { const p = d.requestFullscreen({ navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) {} },
+        // v257: z ikony na ekranie głównym gra już jest na pełnym ekranie – nie wołamy go drugi raz (Chrome pokazywał na dole „jak zamknąć pełny ekran”);
+        // w karcie przeglądarki – tylko raz po uruchomieniu, a nie po każdym powrocie do gry
+        app() { try { return matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } },
+        done: false,
+        set(on) { try { localStorage.setItem('drwal_fs', on ? '1' : '0'); } catch (e) {} if (on) { this.done = false; this.enter(); } else this.exit(); },
+        enter() { const d = document.documentElement; if (this.done || this.app() || document.fullscreenElement || !d.requestFullscreen) return; this.done = true; try { const p = d.requestFullscreen({ navigationUI: 'hide' }); if (p && p.catch) p.catch(() => { this.done = false; }); } catch (e) { this.done = false; } },
         exit() { try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {} }
     };
     ['pointerdown', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, () => {
