@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v262</title>
+    <title>Gra Idle Drwal v263</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -484,6 +484,9 @@
         #online-chip.oc-none { display: none !important; }
         #pickup-indicator { width: 50px; min-width: 0 !important; padding: 0 2px !important; box-sizing: border-box; overflow: hidden; gap: 2px !important; }
         #pickup-indicator img { width: 24px; height: 24px; display: block; }
+        /* v263: NAPRAW tylko w menu Rozbudowa (mały w rogu), nie na ekranie */
+        #fix-btn { display: none !important; }
+        #fac-panel #fp-fix { margin-left: auto; margin-right: 8px; font-size: 11px; padding: 4px 8px; background: #E65100; border-radius: 8px; font-weight: 800; white-space: nowrap; }
         </style>
 <style>/* Tailwind CSS 3.4 (MIT) */
 *,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.visible{visibility:visible}.collapse{visibility:collapse}.static{position:static}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.block{display:block}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.border-collapse{border-collapse:collapse}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.resize{resize:both}.flex-wrap{flex-wrap:wrap}.border{border-width:1px}.uppercase{text-transform:uppercase}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline{outline-style:solid}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}
@@ -856,7 +859,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v262';
+    const GAME_VERSION = 'v263';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -8514,16 +8517,18 @@ window.onerror = function(msg, src, line, col, err) {
         R: null,
         reset() { this.R = { f: {}, model: {}, npc: {}, piles: {} }; },
         grp(k) { return worldObjects[k + 'Group']; },
-        pos(k) { const g = this.grp(k), d = STALL_FAC[k]; return g ? { x: g.position.x + d.dx, z: g.position.z + d.dz } : null; },
+        pos(k) { const H = homeAt(k); if (H) return H.p; const g = this.grp(k), d = STALL_FAC[k]; return g ? { x: g.position.x + d.dx, z: g.position.z + d.dz } : null; },   // v263: przy domku pomocnika
+        kas(k) { const H = homeAt(k); return H ? H.kas : null; },
         ok(k) { const f = facilities[k]; return !!(f && f.unlocked && f.helperUnlocked); },
         build() { for (const k in STALL_FAC) { const p = this.pos(k); if (p) this.R.f[k] = mkFrame(p.x, p.z + 2.9, 2.8, 2.6, 0xFFD54F); } },
+        kpos(k, p) { const K = this.kas(k); return K ? { x: K.x, z: K.z } : { x: p.x, z: p.z + 2.9 }; },
         playerStep(now, pos) {
             for (const k in STALL_FAC) {
-                const S = state.w2.stalls[k], p = this.pos(k);
-                if (!S.own || !p || S.cash <= 0 || !inRect(pos, p.x, p.z + 2.9, 2.8, 2.6) || now <= state.timers.nextCollectOut) continue;
+                const S = state.w2.stalls[k], p = this.pos(k), kp = p ? this.kpos(k, p) : null;
+                if (!S.own || !p || S.cash <= 0 || !inRect(pos, kp.x, kp.z, 2.8, 2.6) || now <= state.timers.nextCollectOut) continue;
                 state.timers.nextCollectOut = now + 0.05;
                 const n = Math.min(S.cash, 5); S.cash -= n; state.player.coins += n;
-                const m = new THREE.Mesh(geoCoin, matCoin), sp = new THREE.Vector3(p.x, 0.4, p.z + 2.9), pg = playerGroup; scene.add(m); m.position.copy(sp);
+                const m = new THREE.Mesh(geoCoin, matCoin), sp = new THREE.Vector3(kp.x, 0.4, kp.z), pg = playerGroup; scene.add(m); m.position.copy(sp);
                 spawnJumpAnimation(m, sp, () => { const v = pg.position.clone(); v.y = 1.4; return v; }, 0.25, 1.2, () => scene.remove(m));
             }
         },
@@ -8532,6 +8537,7 @@ window.onerror = function(msg, src, line, col, err) {
             for (const k in STALL_FAC) {
                 const S = state.w2.stalls[k], p = this.pos(k), fac = facilities[k], d = STALL_FAC[k];
                 if (!S.own || !p || !fac) continue;
+                if (homeOf(k) && !homeOf(k).hired()) continue;   // v263: bez pomocnika nie ma domku – kupcy nie przychodzą
                 if (!S.st) {
                     if (now < S.next) continue;
                     S.next = now + 18 + rand() * 16;
@@ -8544,7 +8550,9 @@ window.onerror = function(msg, src, line, col, err) {
                 if (S.st === 'BUY') {
                     if (now >= S.t) {
                         const n = Math.max(0, Math.min(3, (fac.output | 0) - S.min));
+                        const from = buyFrom(fac.visualsOut, worldObjects[k + 'ZoneOut']);
                         for (let i = 0; i < n; i++) { fac.output--; const m = fac.visualsOut.pop(); if (m) { m.userData = m.userData || {}; m.userData.isDead = true; if (m.parent) m.parent.remove(m); } }
+                        if (n && from) buyFly(d.item, from, S.nx, S.nz, n);   // v263: towar leci z ramki do kupca
                         S.k = n; S.cash += n * d.price;
                         S.st = 'DOWN'; S.ox = p.x + (rand() < 0.5 ? -30 : 30);
                     }
@@ -8563,11 +8571,14 @@ window.onerror = function(msg, src, line, col, err) {
         render(now) {
             for (const k in STALL_FAC) {
                 const S = state.w2.stalls[k], p = this.pos(k), f = this.R.f[k]; if (!p || !f) continue;
-                if (f.x !== p.x || f.z !== p.z + 2.9) { f.x = p.x; f.z = p.z + 2.9; f.zone.position.set(f.x, 0.01, f.z); f.tp.mesh.position.set(f.x, 0.06, f.z); if (this.R.model[k]) this.R.model[k].position.set(p.x, 0, p.z); }
+                const kp = this.kpos(k, p), home = !!homeAt(k);
+                if (f.x !== kp.x || f.z !== kp.z) { f.x = kp.x; f.z = kp.z; f.zone.position.set(f.x, 0.01, f.z); f.tp.mesh.position.set(f.x, 0.06, f.z); if (this.R.model[k]) this.R.model[k].position.set(p.x, 0, p.z); }
+                if (home && this.R.model[k]) this.R.model[k].visible = false;
                 f.vis = !!S.own;
                 if (!S.own) continue;
                 f.tp.update(S.cash ? [] : (S.off ? ['KASA', 'wyłączony'] : ['KASA']), S.cash ? null : 'coin');
-                if (!this.R.model[k]) {
+                if (!home && this.R.model[k] && !this.R.model[k].visible) this.R.model[k].visible = true;
+                if (!home && !this.R.model[k]) {
                     const g = bakeItem('fstall', () => {
                         const r = new THREE.Group(), wd = new THREE.MeshLambertMaterial({ color: 0x8B5A2B }), dk = new THREE.MeshLambertMaterial({ color: 0x5D3A1A });
                         const c = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.9, 1.0), wd); c.position.y = 0.45; r.add(c);
@@ -8578,8 +8589,8 @@ window.onerror = function(msg, src, line, col, err) {
                     g.position.set(p.x, 0, p.z); scene.add(g); this.R.model[k] = g;
                 }
                 // monety w kasie (stos z liczby) i mini-ramka z liczbą
-                Items2.pile(this.R.piles, 'coin' + k, p.x, p.z + 2.9, Math.min(S.cash, 12), 12, 4);
-                if (S.cash > 0) FloatLab.show('stc' + k, p.x, 1.8, p.z + 2.9, 'coin', S.cash, 0.85);
+                Items2.pile(this.R.piles, 'coin' + k, kp.x, kp.z, Math.min(S.cash, 12), 12, 4);
+                if (S.cash > 0) FloatLab.show('stc' + k, kp.x, 1.8, kp.z, 'coin', S.cash, 0.85);
                 // wieśniak-kupiec
                 let n = this.R.npc[k];
                 if (S.st) {
@@ -11793,7 +11804,7 @@ window.onerror = function(msg, src, line, col, err) {
     Object.keys(ST2).forEach(k => { ST2[k].o = { X: 0, Z: 0 }; });
     const st2Price = k => Math.max(1, Math.round(skupPriceOf(ST2[k].item) * 1.5));
     const ST2_KASA = 2.9;
-    const kasX = k => (ST2[k] && ST2[k].kas) ? ST2[k].kas[0] : 0, kasZ = k => (ST2[k] && ST2[k].kas) ? ST2[k].kas[1] : ST2_KASA;   // v260: KASA może stać z boku
+    const kasX = k => { const H = homeAt(k); return H ? H.kas.x - H.p.x : (ST2[k] && ST2[k].kas) ? ST2[k].kas[0] : 0; }, kasZ = k => { const H = homeAt(k); return H ? H.kas.z - H.p.z : (ST2[k] && ST2[k].kas) ? ST2[k].kas[1] : ST2_KASA; };   // v260/v263: KASA może stać z boku (przy domku)
     const Stalls2 = w2mod({
         key: 'stalls2',
         defaults() { const o = {}; Object.keys(ST2).forEach(k => { o[k] = { own: 0, min: 5, cash: 0, next: 0, nx: 0, nz: 0, st: '', t: 0, k: 0, off: 0, ox: 0 }; }); return o; },
@@ -11804,7 +11815,7 @@ window.onerror = function(msg, src, line, col, err) {
         },
         R: null,
         reset() { this.R = { f: {}, model: {}, npc: {}, piles: {} }; },
-        pos(k) { const d = ST2[k], s = RP_SRC[d.src], a = s && s.pos(); return a ? { x: a.x + d.d[0] + d.o.X, z: a.z + d.d[1] + d.o.Z } : null; },
+        pos(k) { const H = homeAt(k); if (H) return H.p; const d = ST2[k], s = RP_SRC[d.src], a = s && s.pos(); return a ? { x: a.x + d.d[0] + d.o.X, z: a.z + d.d[1] + d.o.Z } : null; },   // v263: przy domku pomocnika
         build() { for (const k in ST2) { const f = mkFrame(0, 0, 2.8, 2.6, 0xFFD54F); f.vis = false; this.R.f[k] = f; } },
         playerStep(now, pos) {
             for (const k in ST2) {
@@ -11821,6 +11832,7 @@ window.onerror = function(msg, src, line, col, err) {
             for (const k in ST2) {
                 const S = state.w2.stalls2[k], d = ST2[k], src = RP_SRC[d.src]; if (!S.own || !src) continue;
                 if (d.home && !(state.w2.ws_mason && state.w2.ws_mason.hlp)) continue;   // v262: bez pomocnika nie ma domku – kupcy nie przychodzą
+                if (homeOf(k) && !homeOf(k).hired()) continue;
                 const p = this.pos(k); if (!p) continue;
                 if (!S.st) {
                     if (now < S.next) continue;
@@ -11831,8 +11843,9 @@ window.onerror = function(msg, src, line, col, err) {
                 }
                 if (S.st === 'BUY') {
                     if (now >= S.t) {
-                        const n = Math.max(0, Math.min(3, src.avail() - S.min));
+                        const n = Math.max(0, Math.min(3, src.avail() - S.min)), from = src.pos ? src.pos() : null;
                         for (let i = 0; i < n; i++) src.take();
+                        if (n && from) buyFly(d.item, from, S.nx, S.nz, n);   // v263: towar leci z ramki do kupca
                         S.k = n; S.cash += n * st2Price(k);
                         S.st = 'DOWN'; S.ox = p.x + (rand() < 0.5 ? -22 : 22);
                     }
@@ -11852,12 +11865,12 @@ window.onerror = function(msg, src, line, col, err) {
         render(now) {
             for (const k in ST2) {
                 const S = state.w2.stalls2[k], f = this.R.f[k]; if (!f) continue;
-                const act = !ST2[k].home || !!(state.w2.ws_mason && state.w2.ws_mason.hlp);
+                const act = (!ST2[k].home || !!(state.w2.ws_mason && state.w2.ws_mason.hlp)) && (!homeOf(k) || homeOf(k).hired());
                 const p = S.own && (act || S.cash > 0) ? this.pos(k) : null;
                 f.vis = !!p; if (!p) { if (this.R.model[k]) this.R.model[k].visible = false; if (this.R.npc[k]) this.R.npc[k].visible = false; continue; }
                 if (f.x !== p.x + kasX(k) || f.z !== p.z + kasZ(k)) { f.x = p.x + kasX(k); f.z = p.z + kasZ(k); f.zone.position.set(f.x, 0.01, f.z); f.tp.mesh.position.set(f.x, 0.06, f.z); }
                 f.tp.update(S.cash ? [] : (S.off ? ['KASA', 'wyłączony'] : ['KASA']), S.cash ? null : 'coin');
-                if (ST2[k].home) { if (this.R.model[k]) this.R.model[k].visible = false; }   // v260: kamieniarz – markiza na domku zamiast budki
+                if (ST2[k].home || homeAt(k)) { if (this.R.model[k]) this.R.model[k].visible = false; }   // v260/v263: markiza na domku zamiast budki
                 else if (!this.R.model[k]) {
                     const g = bakeItem('fstall', () => {
                         const r = new THREE.Group(), wd = new THREE.MeshLambertMaterial({ color: 0x8B5A2B }), dk = new THREE.MeshLambertMaterial({ color: 0x5D3A1A });
@@ -11868,7 +11881,7 @@ window.onerror = function(msg, src, line, col, err) {
                     });
                     scene.add(g); this.R.model[k] = g;
                 }
-                const g = this.R.model[k]; if (g && !ST2[k].home) { g.visible = true; g.position.set(p.x, 0, p.z); }
+                const g = this.R.model[k]; if (g && !ST2[k].home && !homeAt(k)) { g.visible = true; g.position.set(p.x, 0, p.z); }
                 Items2.pile(this.R.piles, 'coin' + k, p.x + kasX(k), p.z + kasZ(k), Math.min(S.cash, 12), 12, 4);
                 if (S.cash > 0) FloatLab.show('st2c' + k, p.x + kasX(k), 1.8, p.z + kasZ(k), 'coin', S.cash, 0.85);
                 let n = this.R.npc[k];
@@ -12065,10 +12078,12 @@ window.onerror = function(msg, src, line, col, err) {
         ensureDom() {
             if (document.getElementById('fac-panel')) return;
             const d = document.createElement('div'); d.id = 'fac-panel';
-            d.innerHTML = '<div class="ts-head"><span id="fp-title"></span><button id="fp-x">✖</button></div><div class="ts-money" id="fp-money"></div><table id="fp-tab"></table>'
+            d.innerHTML = '<div class="ts-head"><span id="fp-title"></span><button id="fp-fix" title="Napraw – gdy zakład stanął">🔧 Napraw</button><button id="fp-x">✖</button></div><div class="ts-money" id="fp-money"></div><table id="fp-tab"></table>'
                 + '<div class="ts-hint">Płaci schowek namiotu, a brakującą resztę – Ty. Deski, bloki i szkło na MAKS i POSZERZ biorę z Twojego plecaka.</div>';
             document.body.appendChild(d);
             d.querySelector('#fp-x').addEventListener('click', e => { e.stopPropagation(); this.show(false); });
+            // v263: NAPRAW – mały przycisk w rogu menu Rozbudowa (zamiast dużego przycisku na ekranie)
+            d.querySelector('#fp-fix').addEventListener('click', e => { e.stopPropagation(); if (!this.cur) return; Engine.queueCmd({ t: 'w2', k: 'facfix', f: this.cur.k }); showToast('🔧 Naprawiam: ' + this.cur.title); });
         },
         show(v) {
             this.ensureDom();
@@ -12971,8 +12986,9 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // =====================================================================
     // v261: domek z bali (drewno i kamień z naszej kopalni – bez cegieł i farb), ok. 2× większy
     const MHOME = { DX: 1.0, DZ: -4.6 };
-    function masonHouseMesh() {
-        return bakeItem('masonCabin2', () => {
+    function masonHouseMesh(kind) {
+        kind = kind || 'mason';
+        return bakeItem('cabin3_' + kind, () => {
             const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
             const logA = M(0x8B5A2B), logB = M(0x7A4E25), endM = M(0xC9A06B), dark = M(0x4E342E), doorM = M(0x6B4423), hole = M(0x2B1D12),
                   shut = M(0x7A4E25), gab = M(0x9C6B3C), roofM = M(0x5D4037), shing = M(0x795548), stoneM = M(0x9E9A90), stone2 = M(0x8E8A80), blk = M(0xB4B2A9);
@@ -13019,8 +13035,14 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 [0.22, 0.44, 0.66, 0.88].forEach(t => add(new THREE.BoxGeometry(W + 0.92, 0.05, 0.1), shing, 0, RY - t * DROP + Math.cos(th) * 0.1, sg * (t * RUN + Math.sin(th) * 0.1), sg * th, 0, 0));
             });
             const ridge = add(logG, M(0x6D4C41), 0, RY + 0.06, 0, 0, 0, Math.PI / 2); ridge.scale.set(0.75, W + 1.0, 0.75);
-            // gotowe bloki pod ścianą
-            [[2.55, 0.18, 0.95], [2.55, 0.5, 0.9], [2.55, 0.18, 0.5], [2.95, 0.18, 0.75]].forEach(([x, y, z]) => add(new THREE.BoxGeometry(0.46, 0.3, 0.34), blk, x, y, z));
+            // pod ścianą to, czym się zajmuje mieszkaniec (v263)
+            if (kind === 'mason') [[2.55, 0.18, 0.95], [2.55, 0.5, 0.9], [2.55, 0.18, 0.5], [2.95, 0.18, 0.75]].forEach(([x, y, z]) => add(new THREE.BoxGeometry(0.46, 0.3, 0.34), blk, x, y, z));
+            else if (kind === 'sawmill') { const pl = M(0xD7B07A); for (let i = 0; i < 4; i++) add(new THREE.BoxGeometry(0.5, 0.1, 1.6), pl, 2.6 + (i % 2) * 0.05, 0.08 + i * 0.11, 0.6, 0, (i % 2) * 0.08, 0); }
+            else if (kind === 'sickle') { const tw = M(0xC8A97E); [[2.55, 0.17, 0.95], [2.55, 0.17, 0.45], [2.55, 0.47, 0.7]].forEach(([x, y, z]) => add(new THREE.CylinderGeometry(0.22, 0.22, 0.3, 12), tw, x, y, z, Math.PI / 2, 0, 0)); }
+            else if (kind === 'herb') { const hg = M(0x5E8C3A), st = M(0x8D6E63); [[2.5, 0.95], [2.75, 0.55], [2.45, 0.2]].forEach(([x, z]) => { add(new THREE.CylinderGeometry(0.05, 0.05, 0.4, 6), st, x, 0.2, z); add(new THREE.ConeGeometry(0.22, 0.5, 8), hg, x, 0.62, z); }); }
+            else if (kind === 'fishing') { const bar = add(new THREE.CylinderGeometry(0.34, 0.3, 0.75, 12), M(0x6D4C41), 2.6, 0.38, 0.7); bar.castShadow = true; add(new THREE.CylinderGeometry(0.35, 0.35, 0.05, 12), dark, 2.6, 0.62, 0.7); add(new THREE.CylinderGeometry(0.35, 0.35, 0.05, 12), dark, 2.6, 0.18, 0.7); const f = add(new THREE.SphereGeometry(0.18, 8, 6), M(0x78909C), 2.6, 0.84, 0.7); f.scale.set(1.8, 0.6, 0.7); }
+            else if (kind === 'wheat') { const sk = M(0xD8C49A); [[2.55, 0.3, 0.95], [2.6, 0.3, 0.35], [2.58, 0.75, 0.65]].forEach(([x, y, z]) => { const o = add(new THREE.SphereGeometry(0.32, 8, 6), sk, x, y, z); o.scale.set(1, 1.15, 0.9); }); }
+            else if (kind === 'hunt') { const an = M(0x8D6E63); add(new THREE.BoxGeometry(0.3, 0.22, 0.08), an, -0.9, Y0 + 2.05, ZF + 0.05); [-1, 1].forEach(sg => { add(new THREE.BoxGeometry(0.06, 0.5, 0.06), an, -0.9 + sg * 0.22, Y0 + 2.3, ZF + 0.06, 0, 0, sg * -0.5); add(new THREE.BoxGeometry(0.05, 0.22, 0.05), an, -0.9 + sg * 0.38, Y0 + 2.42, ZF + 0.06, 0, 0, sg * 0.6); }); }
             return r;
         });
     }
@@ -13049,6 +13071,62 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             const x = d.X + MHOME.DX, z = d.Z + MHOME.DZ;
             R.h.visible = show; R.a.visible = show && stOwn;
             R.h.position.set(x, 0, z); R.a.position.set(x, 0, z);
+        }
+    });
+
+    // =====================================================================
+    // v263 – DOMKI POMOCNIKÓW (jak u kamieniarza): PIŁA, SIERP (dratwa), ZIOŁA, RYBAK, POLE, MYŚLIWY.
+    // Domek staje razem z pomocnikiem; z markizą, gdy masz stragan – wtedy kupcy podchodzą do domku,
+    // a kupiony towar leci z ramki do kupca. Miejsca dobrane tak, żeby nie wchodziły na ramki, drzewa ani drogę.
+    // =====================================================================
+    var HOMES = null;
+    function homeOf(k) { return HOMES ? HOMES[k] || null : null; }
+    function homeAt(k) {
+        const H = homeOf(k); if (!H) return null; const b = H.base(); if (!b) return null;
+        const cx = b.x + H.off[0], cz = b.z + H.off[1];
+        return { c: { x: cx, z: cz }, p: { x: cx + 0.9, z: cz + 1.9 }, kas: { x: cx + H.kas[0], z: cz + H.kas[1] } };
+    }
+    function buyFrom(vis, zone) {
+        const v = new THREE.Vector3(), m = vis && vis.length ? vis[vis.length - 1] : null;
+        if (m && m.getWorldPosition) { m.getWorldPosition(v); return { x: v.x, z: v.z }; }
+        const z = zone && (zone.getWorldPosition ? zone : zone.mesh); if (z && z.getWorldPosition) { z.getWorldPosition(v); return { x: v.x, z: v.z }; }
+        return null;
+    }
+    function flyItemMesh(item) { try { if (IT2[item]) return Items2.mesh(item); return meshForItem(item === 'planks' ? 'plank' : item === 'herbs' ? 'herb' : item); } catch (e) { return null; } }
+    function buyFly(item, from, tx, tz, n) {
+        for (let i = 0; i < Math.min(n, 3); i++) {
+            const m = flyItemMesh(item); if (!m) return;
+            const sp = new THREE.Vector3(from.x + (Math.random() - 0.5) * 0.6, 0.45, from.z + (Math.random() - 0.5) * 0.6); m.position.copy(sp); scene.add(m);
+            const tg = new THREE.Vector3(tx, 1.25, tz);
+            spawnJumpAnimation(m, sp, () => tg, 0.45 + i * 0.12, 1.6, () => { if (m.parent) m.parent.remove(m); });
+        }
+    }
+    {
+        const grp = n => { const g = worldObjects[n]; return g ? { x: g.position.x, z: g.position.z } : null; };
+        const zp = z => { const p = z ? wpos(z) : null; return p ? { x: p.x, z: p.z } : null; };
+        const fh = k => !!(facilities[k] && facilities[k].helperUnlocked);
+        HOMES = {
+            sawmill: { base: () => grp('sawmillGroup'), off: [3.5, -6.0], kas: [4.1, 0], hired: () => fh('sawmill'), vis: () => !!(worldObjects.sawmillGroup && worldObjects.sawmillGroup.visible), stall: () => state.w2.stalls && state.w2.stalls.sawmill },
+            sickle: { base: () => grp('sickleGroup'), off: [-8.0, -1.0], kas: [-4.1, 0], hired: () => fh('sickle'), vis: () => !!(worldObjects.sickleGroup && worldObjects.sickleGroup.visible), stall: () => state.w2.stalls && state.w2.stalls.sickle },
+            herb: { base: () => grp('herbGroup'), off: [0, 4.5], kas: [4.1, 0], hired: () => fh('herb'), vis: () => !!(worldObjects.herbGroup && worldObjects.herbGroup.visible), stall: () => state.w2.stalls && state.w2.stalls.herb },
+            fishing: { base: () => zp(worldObjects.fishingHelperZone), off: [1.0, 4.5], kas: [4.1, 0], hired: () => !!(state.fishing && state.fishing.helperUnlocked), vis: () => !!(state.fishing && state.fishing.unlocked), stall: () => state.w2.stalls2 && state.w2.stalls2.fishing },
+            wheat: { base: () => zp(worldObjects.wheatHelperZone), off: [-4.5, -7.0], kas: [-4.1, 0], hired: () => !!(state.wheatField && state.wheatField.helperUnlocked), vis: () => !!(worldObjects.wheatFieldGroup && worldObjects.wheatFieldGroup.visible), stall: () => state.w2.stalls2 && state.w2.stalls2.wheat },
+            hunt: { base: () => ({ x: HUNT.BX, z: HUNT.BZ }), off: [-2.0, 9.5], kas: [4.1, 0], hired: () => !!(state.w2.hunt && state.w2.hunt.helper), vis: () => Areas.has('east'), stall: () => state.w2.stalls2 && state.w2.stalls2.hunt }
+        };
+    }
+    w2mod({
+        key: 'homes',
+        R: null,
+        reset() { this.R = {}; },
+        render() {
+            for (const k in HOMES) {
+                const H = HOMES[k], A = homeAt(k), show = !!A && H.hired() && H.vis(); let o = this.R[k];
+                if (!show && !o) continue;
+                if (!o) { o = this.R[k] = { h: masonHouseMesh(k), a: masonAwningMesh() }; scene.add(o.h); scene.add(o.a); }
+                const st = H.stall(), aw = show && !!(st && st.own);
+                o.h.visible = show; o.a.visible = aw;
+                if (A) { o.h.position.set(A.c.x, 0, A.c.z); o.a.position.set(A.c.x, 0, A.c.z); }
+            }
         }
     });
 
