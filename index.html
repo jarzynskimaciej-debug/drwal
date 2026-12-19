@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v244</title>
+    <title>Gra Idle Drwal v245</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -438,6 +438,12 @@
         #fp-tab td.fp-h { font-weight: 900; font-size: 14px; color: #C5E1A5; padding-top: 12px; }
         /* v242: licznik monet w rogu rośnie z liczbą (20 000 i więcej się mieści) */
         #stats { width: auto; min-width: 48px; padding: 0 8px; box-sizing: border-box; white-space: nowrap; }
+        #wl-menu .wl-emo { font-size: 30px; width: 44px; text-align: center; flex: none; }
+        #exit-scr { position: fixed; inset: 0; z-index: 3000; display: none; align-items: center; justify-content: center; background: rgba(10,20,10,0.82); }
+        #exit-scr > div { background: #1d2b1d; border: 3px solid #8BC34A; border-radius: 18px; padding: 26px 22px; width: min(320px, 86vw); text-align: center; color: #fff; display: flex; flex-direction: column; gap: 14px; font-family: inherit; }
+        #exit-scr b { font-size: 24px; }
+        #exit-scr span { font-size: 16px; color: #dfe8d8; line-height: 1.4; }
+        #exit-scr button { font-size: 20px; font-weight: 800; padding: 14px; border-radius: 12px; border: 0; background: #43A047; color: #fff; }
         </style>
 <style>/* Tailwind CSS 3.4 (MIT) */
 *,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.visible{visibility:visible}.collapse{visibility:collapse}.static{position:static}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.block{display:block}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.border-collapse{border-collapse:collapse}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.resize{resize:both}.flex-wrap{flex-wrap:wrap}.border{border-width:1px}.uppercase{text-transform:uppercase}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline{outline-style:solid}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}
@@ -809,7 +815,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v244';
+    const GAME_VERSION = 'v245';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -2646,6 +2652,34 @@ window.onerror = function(msg, src, line, col, err) {
         return n || 'Gracz';
     }
     const MAXP = 6, JOIN_ZERO = 150;   // do 6 graczy; nowy gracz przez 2,5 s stoi (czas na start)
+    // v245: duże wiadomości (świat przy dołączaniu, wysyłka świata na serwer) dzielone na kawałki –
+    // PeerJS (JSON) nie przepuszcza wiadomości ≥ 16300 bajtów, a przekaźnik woli małe paczki
+    const NetPart = {
+        MAX: 14000, seq: 0, te: new TextEncoder(),
+        size(o) { return this.te.encode(typeof o === 'string' ? o : JSON.stringify(o)).length; },
+        out(c, o) {
+            const s = JSON.stringify(o);
+            if (s.length < 6000 || this.size(s) < this.MAX) { c.send(o); return; }
+            const id = (++this.seq) + '-' + Math.floor(Math.random() * 1e9), parts = [];
+            let i = 0;
+            while (i < s.length) {
+                let len = Math.min(6000, s.length - i);
+                while (len > 300 && this.size({ k: 'part', id, i: 999, n: 999, d: s.slice(i, i + len) }) >= this.MAX) len = Math.floor(len / 2);
+                parts.push(s.slice(i, i + len)); i += len;
+            }
+            parts.forEach((d, j) => c.send({ k: 'part', id, i: j, n: parts.length, d }));
+        },
+        inp(c, d) {
+            if (!d || d.k !== 'part') return d;
+            const n = d.n | 0, j = d.i | 0;
+            if (n < 1 || n > 2000 || j < 0 || j >= n || typeof d.d !== 'string') return null;
+            let b = c.__parts; if (!b || b.id !== d.id) b = c.__parts = { id: d.id, n, got: 0, a: new Array(n) };
+            if (b.a[j] === undefined) { b.a[j] = d.d; b.got++; }
+            if (b.got < b.n) return null;
+            c.__parts = null;
+            try { return JSON.parse(b.a.join('')); } catch (e) { console.warn('part', e); return null; }
+        }
+    };
     const Online = {
         peer: null, conn: null, role: null, active: false, starting: false,
         slot: 0, slots: 2, D: 6, D0: 6, peers: [], firstRec: null,
@@ -2767,20 +2801,21 @@ window.onerror = function(msg, src, line, col, err) {
             const rec = { conn, gid: null, name: '', slot: -1, state: 'new', lastT: 0 };
             this.peers.push(rec);
             conn.on('open', () => { if (this.role === 'host' && !this.active && !this.starting) this.status('Ktoś się łączy…'); });
-            conn.on('data', (d) => this.onHostData(rec, d));
+            conn.on('data', (raw) => { if (raw && raw.k === 'part') rec.lastAt = this.lastMsgAt = performance.now(); const d = NetPart.inp(conn, raw); if (d) this.onHostData(rec, d); });
             conn.on('close', () => this.onPeerClose(rec));
             conn.on('error', (e) => console.warn('conn error', e));
         },
-        sendTo(rec, o) { const c = rec && rec.conn; if (c && c.open) { try { c.send(o); } catch (e) { console.warn(e); } } },
+        sendTo(rec, o) { const c = rec && rec.conn; if (c && c.open) { try { NetPart.out(c, o); } catch (e) { console.warn(e); } } },
         live() { return this.peers.filter(r => r.state === 'live'); },
         // do wszystkich gości (gospodarz) albo do gospodarza (gość)
         send(o, except) {
             if (this.role === 'host') { for (const r of this.peers) if (r.state === 'live' && r !== except) this.sendTo(r, o); return; }
-            const c = this.conn; if (c && c.open) { try { c.send(o); } catch (e) { console.warn(e); } }
+            const c = this.conn; if (c && c.open) { try { NetPart.out(c, o); } catch (e) { console.warn(e); } }
         },
         onHostData(rec, d) {
             if (!d || typeof d !== 'object') return;
             rec.lastAt = this.lastMsgAt = performance.now();
+            if (d.k !== 'hello') rec.heard = true;
             if (d.k === 'ping') { this.sendTo(rec, { k: 'pong', id: d.id }); return; }
             if (d.k === 'hello') { this.onHello(rec, d); return; }
             if (d.k === 'pong') { if (rec === this.firstRec) this.onPong(d); return; }
@@ -2904,9 +2939,11 @@ window.onerror = function(msg, src, line, col, err) {
                 if (this.role !== 'guest' || this.active || (this.conn && this.conn !== conn) || !this.cands.includes(conn)) { clearInterval(iv); return; }
                 if (conn.open) hello();
             }, 2500);
-            conn.on('data', (d) => {
+            conn.on('data', (raw) => {
                 if (!this.conn) this.commit(conn);
-                if (this.conn === conn) this.onMsg(d);
+                if (this.conn !== conn) return;
+                if (raw && raw.k === 'part') this.lastMsgAt = performance.now();
+                const d = NetPart.inp(conn, raw); if (d) this.onMsg(d);
             });
             conn.on('close', () => { const i = this.cands.indexOf(conn); if (i >= 0) this.cands.splice(i, 1); if (this.conn === conn) this.onConnClose(conn); });
             conn.on('error', (e) => console.warn('conn error', e));
@@ -2983,8 +3020,10 @@ window.onerror = function(msg, src, line, col, err) {
             const gid = d.gid || null;
             // druga droga od tego samego gościa – odpowiada tylko pierwsza
             const twin = this.peers.find(r => r !== rec && r.gid && r.gid === gid && r.state !== 'gone' && r.conn && r.conn.open);
-            if (twin) { if (twin.state === 'live' && twin.startMsg) this.sendTo(twin, twin.startMsg); return; }
-            if (rec.state === 'live') { if (rec.startMsg) this.sendTo(rec, rec.startMsg); return; }
+            // v245: gość wciąż się wita, choć dostał start = start zginął po drodze → dołącz go od nowa
+            const lost = r => r.state === 'live' && !r.startMsg && r.startAt && !r.heard && performance.now() - r.startAt > 5000;
+            if (twin) { if (twin.state === 'live' && twin.startMsg) { this.sendTo(twin, twin.startMsg); return; } if (!lost(twin)) return; this.markGone(twin, true); }
+            if (rec.state === 'live') { if (rec.startMsg) { this.sendTo(rec, rec.startMsg); return; } if (!lost(rec)) return; this.markGone(rec, true); rec.state = 'new'; }
             if (rec.state === 'joining' || rec.state === 'ping') return;
             rec.gid = gid; rec.name = cleanName(d.name);
             rec.pid = typeof d.pid === 'string' ? d.pid.replace(/[^a-z0-9]/gi, '').slice(0, 20) : '';
@@ -3112,7 +3151,7 @@ window.onerror = function(msg, src, line, col, err) {
             const msg = { k: 'start', join: true, srv: this.srv ? 1 : 0, ver: GAME_VERSION, seed: cmd.seed, save: cmd.save, slot: s, slots: this.slots, names: this.names, D: this.D, T,
                           rtt: Math.round(this.rtt), zero: this.zeroUntil.slice(0, MAXP), gone: this.goneFrom.slice(0, MAXP).map(g => isFinite(g) ? g : null), inputs,
                           afk: this.afkR.map(r => r.filter(x => x[1] >= T)) };
-            rec.state = 'live'; rec.lastT = T; rec.startMsg = null;
+            rec.state = 'live'; rec.lastT = T; rec.startMsg = null; rec.startAt = performance.now(); rec.heard = false;
             this.sendTo(rec, msg);
         },
         beginSession(msg, slot) {
@@ -5258,7 +5297,7 @@ window.onerror = function(msg, src, line, col, err) {
             send(o) {
                 if (!c.open) return;
                 q.push(o);
-                if (o && (o.k === 'bye' || o.k === 'start')) { c.flush(); return; }
+                if (o && (o.k === 'bye' || o.k === 'start' || o.k === 'part')) { c.flush(); return; }
                 if (pending) return;
                 pending = true;
                 const wait = 45 - (performance.now() - last);
@@ -6843,6 +6882,7 @@ window.onerror = function(msg, src, line, col, err) {
                   ${btn('world', 'globe', 'Nowy świat', 'online – załóż pokój dla kolegów')}
                   ${btn('join', 'friends', 'Dołącz', 'wpisz kod pokoju od kolegi')}
                   ${btn('opts', 'gear', 'Opcje', 'imię, grafika, plik zapisu')}
+                  <button data-a="exit"><b class="wl-emo">🚪</b><span>Wyjdź z gry<small>zapisuje i zamyka grę</small></span></button>
                 </div>
                 <div id="wl-card"></div>
                 <div id="wl-load"><img src="${Icons.url('axe', 64)}" alt=""><span>Przygotowuję świat…</span></div>
@@ -7017,6 +7057,7 @@ window.onerror = function(msg, src, line, col, err) {
         },
         action(a, btn) {
             if (a === 'back') { this.close(); return; }
+            if (a === 'exit') { this.close(); GameExit.run(); return; }
             if (a === 'opts' || a === 'world' || a === 'join') { this.card(a); return; }
             if (a === 'load' && !this.hasSave()) { showToast('Brak zapisu – zacznij Nową grę'); return; }
             if (this.fromGame && !this.confirm(btn)) return;
@@ -8345,6 +8386,12 @@ window.onerror = function(msg, src, line, col, err) {
         threshing: { name: 'MŁYN', item: 'wheatBags', price: 6, dx: 8.4, dz: 0, icon: 'wbag' }
     };
     const STALL_COST = 1500, STALL_MINS = [0, 5, 10, 20];
+    const STALL_AT = 0.9;   // v245: gdzie stoi kupiec – tuż przed ladą, pod daszkiem
+    function stallFace(n, S, p, tx, tz) {
+        if (S.st === 'UP' || S.st === 'BUY') { n.rotation.y = Math.PI; return; }   // twarzą do lady
+        if (S.st === 'DOWN') { n.rotation.y = 0; return; }
+        const dx = tx - S.nx, dz = tz - S.nz; if (dx * dx + dz * dz > 1e-4) n.rotation.y = Math.atan2(dx, dz);
+    }
     // v242: stragan przy każdym zakładzie – każdy kolejny (w kolejności zakładów w grze) o 250 droższy
     const STALL_ORDER = ['sawmill', 'sickle', 'herb', 'fishing', 'campfire', 'wheat', 'threshing', 'mine', 'mason', 'bakery', 'sanddig', 'huta', 'vine', 'winery', 'hunt', 'pal', 'carrot', 'kuchnia'];
     function stallCost(k) { return STALL_COST + 250 * Math.max(0, STALL_ORDER.indexOf(k)); }
@@ -8384,20 +8431,23 @@ window.onerror = function(msg, src, line, col, err) {
                     S.st = 'IN'; S.nx = p.x + (rand() < 0.5 ? -26 : 26); S.nz = 25; S.k = 0;
                     continue;
                 }
-                const tx = S.st === 'OUT' ? S.ox : p.x, tz = S.st === 'OUT' ? 25 : p.z + 1.6;
+                // v245: kupiec staje pod daszkiem straganu (przy ladzie), nie na ramce KASY
+                const tx = S.st === 'OUT' ? S.ox : p.x, tz = S.st === 'OUT' ? 25 : S.st === 'UP' ? p.z + STALL_AT : p.z + 1.6;
                 if (S.st === 'BUY') {
                     if (now >= S.t) {
                         const n = Math.max(0, Math.min(3, (fac.output | 0) - S.min));
                         for (let i = 0; i < n; i++) { fac.output--; const m = fac.visualsOut.pop(); if (m) { m.userData = m.userData || {}; m.userData.isDead = true; if (m.parent) m.parent.remove(m); } }
                         S.k = n; S.cash += n * d.price;
-                        S.st = 'OUT'; S.ox = p.x + (rand() < 0.5 ? -30 : 30);
+                        S.st = 'DOWN'; S.ox = p.x + (rand() < 0.5 ? -30 : 30);
                     }
                     continue;
                 }
                 const dx = tx - S.nx, dz = tz - S.nz, dist = Math.sqrt(dx * dx + dz * dz), step = 3.6 * DT;
                 if (dist <= step) {
                     S.nx = tx; S.nz = tz;
-                    if (S.st === 'IN') { S.st = 'BUY'; S.t = now + 1.4; }
+                    if (S.st === 'IN') S.st = 'UP';
+                    else if (S.st === 'UP') { S.st = 'BUY'; S.t = now + 1.4; }
+                    else if (S.st === 'DOWN') S.st = 'OUT';
                     else { S.st = ''; S.k = 0; }
                 } else { S.nx += dx / dist * step; S.nz += dz / dist * step; }
             }
@@ -8428,8 +8478,9 @@ window.onerror = function(msg, src, line, col, err) {
                     if (!n) { n = this.R.npc[k] = createVillagerMesh(VILLAGER_SHIRTS[(k.length * 3) % VILLAGER_SHIRTS.length], 0x8B5A2B); scene.add(n); }
                     if (n.parent !== scene) scene.add(n);
                     n.visible = true;
-                    const walking = S.st === 'IN' || S.st === 'OUT';
+                    const walking = S.st !== 'BUY';
                     n.position.set(S.nx, 0.75 + (walking ? Math.abs(Math.sin(now * 10)) * 0.1 : 0), S.nz);
+                    stallFace(n, S, p, S.st === 'OUT' ? S.ox : p.x, S.st === 'OUT' ? 25 : p.z + 1.6);
                 } else if (n) n.visible = false;
             }
         }
@@ -11560,15 +11611,17 @@ window.onerror = function(msg, src, line, col, err) {
                         const n = Math.max(0, Math.min(3, src.avail() - S.min));
                         for (let i = 0; i < n; i++) src.take();
                         S.k = n; S.cash += n * st2Price(k);
-                        S.st = 'OUT'; S.ox = p.x + (rand() < 0.5 ? -22 : 22);
+                        S.st = 'DOWN'; S.ox = p.x + (rand() < 0.5 ? -22 : 22);
                     }
                     continue;
                 }
-                const tx = S.st === 'OUT' ? S.ox : p.x, tz = p.z + 1.6;
+                const tx = S.st === 'OUT' ? S.ox : p.x, tz = S.st === 'UP' ? p.z + STALL_AT : p.z + 1.6;   // v245: pod daszkiem
                 const dx = tx - S.nx, dz = tz - S.nz, dist = Math.sqrt(dx * dx + dz * dz), step = 3.6 * DT;
                 if (dist <= step) {
                     S.nx = tx; S.nz = tz;
-                    if (S.st === 'IN') { S.st = 'BUY'; S.t = now + 1.4; }
+                    if (S.st === 'IN') S.st = 'UP';
+                    else if (S.st === 'UP') { S.st = 'BUY'; S.t = now + 1.4; }
+                    else if (S.st === 'DOWN') S.st = 'OUT';
                     else { S.st = ''; S.k = 0; }
                 } else { S.nx += dx / dist * step; S.nz += dz / dist * step; }
             }
@@ -11598,9 +11651,9 @@ window.onerror = function(msg, src, line, col, err) {
                     if (!n) { n = this.R.npc[k] = createVillagerMesh(VILLAGER_SHIRTS[(k.length * 5) % VILLAGER_SHIRTS.length], 0x8B5A2B); scene.add(n); }
                     if (n.parent !== scene) scene.add(n);
                     n.visible = true;
-                    const walking = S.st === 'IN' || S.st === 'OUT';
+                    const walking = S.st !== 'BUY';
                     n.position.set(S.nx, 0.75 + (walking ? Math.abs(Math.sin(now * 10)) * 0.1 : 0), S.nz);
-                    n.rotation.y = S.st === 'OUT' ? (S.ox > S.nx ? Math.PI / 2 : -Math.PI / 2) : (p.x > S.nx ? Math.PI / 2 : -Math.PI / 2);
+                    stallFace(n, S, p, S.st === 'OUT' ? S.ox : p.x, p.z + 1.6);
                 } else if (n) n.visible = false;
             }
         }
@@ -12191,6 +12244,122 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         const P = state.w2.pal; if (P && P.own) lab('palo', P.out | 0, 24, PAL.X + 4.2, PAL.Z, 'pieczen');
         const D = state.w2.sanddig; if (D && D.own && Areas.has('south')) lab('sando', D.out | 0, 12, SANDPIT.X + SANDD.DX, SANDPIT.Z, 'sand');
     } });
+    // =====================================================================
+    // v245 – ŚWIĄTECZNE PREZENTY (do końca 10 stycznia 2027). Co 5–10 min gry w losowym
+    // miejscu mapy pojawia się prezent. Kto go weźmie, dostaje 30 monet, a każdy kolejny
+    // prezent w tym świecie daje o 5 więcej (bez limitu; licznik i czas zostają w zapisie).
+    // =====================================================================
+    const XMAS = { END: new Date(2027, 0, 11, 0, 0, 0).getTime(), MAX: 3, BASE: 30, STEP: 5, R: 1.5, MIN: 300, VAR: 300 };
+    const xmasOn = () => Date.now() < XMAS.END;
+    function xmasSpot() {
+        const rs = Areas.rects().filter(r => r[1] - r[0] >= 10 && r[3] - r[2] >= 10).map(r => [r[0] + 3, r[1] - 3, r[2] + 3, Math.min(r[3] - 3, SEA.SHORE - 8)]).filter(r => r[3] > r[2] + 2);
+        if (!rs.length) return null;
+        const tot = rs.reduce((a, r) => a + (r[1] - r[0]) * (r[3] - r[2]), 0);
+        const gs = ['skupGroup', 'sawmillGroup', 'sickleGroup', 'herbGroup', 'fishingGroup', 'campfireGroup', 'threshingGroup', 'tentGroup', 'wheatFieldGroup', 'tavernGroup'].map(k => worldObjects[k]).filter(Boolean);
+        let p = null;
+        for (let t = 0; t < 16; t++) {
+            let u = rand() * tot, r = rs[rs.length - 1];
+            for (const q of rs) { const a = (q[1] - q[0]) * (q[3] - q[2]); if (u < a) { r = q; break; } u -= a; }
+            p = [Math.round((r[0] + rand() * (r[1] - r[0])) * 10) / 10, Math.round((r[2] + rand() * (r[3] - r[2])) * 10) / 10];
+            if (!gs.some(g => { const dx = g.position.x - p[0], dz = g.position.z - p[1]; return dx * dx + dz * dz < 49; })) break;
+        }
+        return p;
+    }
+    const Xmas = w2mod({
+        key: 'xmas',
+        defaults() { return { on: xmasOn() ? 1 : 0, n: 0, left: 0, g: [] }; },
+        restore(v) {
+            const o = this.defaults();
+            if (v && typeof v === 'object') {
+                o.n = Math.max(0, v.n | 0); o.left = Math.max(0, Math.min(XMAS.MIN + XMAS.VAR, +v.left || 0));
+                if (Array.isArray(v.g)) o.g = v.g.filter(a => Array.isArray(a) && isFinite(a[0]) && isFinite(a[1])).slice(0, XMAS.MAX).map(a => [+a[0], +a[1]]);
+            }
+            o.on = xmasOn() ? 1 : 0;
+            if (!o.on) o.g = [];
+            state.w2.xmas = o;
+        },
+        R: null,
+        reset() { this.R = { m: [], seen: -1, off: false }; },
+        update(now) {
+            const S = state.w2.xmas; if (!S || !S.on) return;
+            if (!(S.left > 0)) S.left = (S.n || S.g.length) ? XMAS.MIN + rand() * XMAS.VAR : 60 + rand() * 60;   // pierwszy prezent szybciej
+            S.left -= DT;
+            if (S.left > 0) return;
+            S.left = XMAS.MIN + rand() * XMAS.VAR;
+            if (S.g.length >= XMAS.MAX) return;
+            const p = xmasSpot(); if (p) S.g.push(p);
+        },
+        playerStep(now, pos) {
+            const S = state.w2.xmas; if (!S || !S.on || !S.g.length) return;
+            for (let i = 0; i < S.g.length; i++) {
+                const g = S.g[i], dx = pos.x - g[0], dz = pos.z - g[1];
+                if (dx * dx + dz * dz > XMAS.R * XMAS.R) continue;
+                const v = XMAS.BASE + XMAS.STEP * S.n;
+                S.n++; S.g.splice(i, 1); state.player.coins += v;
+                const pg = playerGroup;
+                for (let j = 0; j < 6; j++) {
+                    const m = new THREE.Mesh(geoCoin, matCoin), sp = new THREE.Vector3(g[0] + (j % 3 - 1) * 0.3, 0.8, g[1] + (j % 2 - 0.5) * 0.4); scene.add(m); m.position.copy(sp);
+                    spawnJumpAnimation(m, sp, () => { const w = pg.position.clone(); w.y = 1.4; return w; }, 0.3 + j * 0.06, 2.2, () => scene.remove(m));
+                }
+                const mine = !curCtx || curCtx.slot === localSlot;
+                if (mine) showToast('🎁 Prezent! +' + v + ' monet · następny da ' + (v + XMAS.STEP));
+                else if (typeof Online !== 'undefined' && Online.active) showToast('🎁 ' + cleanName(Online.names[curCtx.slot] || 'Gracz') + ' znalazł prezent (+' + v + ')');
+                return;
+            }
+        },
+        cmd2(c) { if (c && c.k === 'xmasoff') { const S = state.w2.xmas; if (S) { S.on = 0; S.g = []; } } },
+        mesh(i) {
+            const cols = [[0xD32F2F, 0xFFD54F], [0x2E7D32, 0xFFFFFF], [0x1565C0, 0xFFD54F]], c = cols[i % 3];
+            return bakeItem('xmasgift' + (i % 3), () => {
+                const r = new THREE.Group(), mb = new THREE.MeshLambertMaterial({ color: c[0] }), mr = new THREE.MeshLambertMaterial({ color: c[1] });
+                const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.75, 0.9), mb); b.position.y = 0.375; r.add(b);
+                const lid = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.16, 1.0), mb); lid.position.y = 0.8; r.add(lid);
+                const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.92, 1.03), mr); s1.position.y = 0.45; r.add(s1);
+                const s2 = new THREE.Mesh(new THREE.BoxGeometry(1.03, 0.92, 0.2), mr); s2.position.y = 0.45; r.add(s2);
+                [-1, 1].forEach(sg => { const l = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.06, 6, 12), mr); l.position.set(sg * 0.16, 1.02, 0); l.rotation.y = Math.PI / 2; l.rotation.x = sg * 0.5; r.add(l); });
+                return r;
+            });
+        },
+        render(now) {
+            const S = state.w2.xmas, R = this.R; if (!S || !R) return;
+            // koniec świąt: decyduje gospodarz (albo gracz sam) – komenda idzie do wszystkich w tym samym ticku
+            if (S.on && !R.off && Date.now() >= XMAS.END && (typeof Online === 'undefined' || !Online.active || Online.role === 'host')) { R.off = true; Engine.queueCmd({ t: 'w2', k: 'xmasoff' }); }
+            const g = S.on ? S.g : [];
+            while (R.m.length > g.length) { const m = R.m.pop(); if (m.parent) m.parent.remove(m); }
+            for (let i = 0; i < g.length; i++) {
+                let m = R.m[i];
+                if (!m || m.userData.xk !== g[i][0] + ',' + g[i][1]) {
+                    if (m && m.parent) m.parent.remove(m);
+                    m = R.m[i] = this.mesh(Math.round(Math.abs(g[i][0] * 7 + g[i][1] * 3))); m.userData.xk = g[i][0] + ',' + g[i][1]; scene.add(m);
+                }
+                if (m.parent !== scene) scene.add(m);
+                m.position.set(g[i][0], 0.1 + Math.abs(Math.sin(now * 2.6 + i)) * 0.35, g[i][1]);
+                m.rotation.y = now * 1.2 + i;
+                FloatLab.show('xmas' + i, g[i][0], 2.3, g[i][1], 'coin', XMAS.BASE + XMAS.STEP * S.n, 0.9);
+            }
+            if (R.seen >= 0 && g.length > R.seen) showToast('🎁 Na mapie pojawił się świąteczny prezent – znajdź go!');
+            R.seen = g.length;
+        }
+    });
+
+    // v245: WYJDŹ Z GRY (menu) – rozłącza grę online, zapisuje i próbuje zamknąć kartę;
+    // gdy przeglądarka nie pozwala zamknąć, zostaje ekran „Gra zapisana”
+    const GameExit = {
+        run() {
+            try { if (Online.active) { Online.autoRejoin = null; Online.send({ k: 'bye' }); Online.endSession(''); } else if (Online.role) Online.cleanup(); } catch (e) { console.warn(e); }
+            try { if (!Server.on) window.saveGame(); } catch (e) { console.warn(e); }
+            let d = document.getElementById('exit-scr');
+            if (!d) {
+                d = document.createElement('div'); d.id = 'exit-scr';
+                d.innerHTML = '<div><b>🌲 Gra zapisana</b><span>Możesz zamknąć kartę albo aplikację.<br>Wszystko poczeka na Ciebie.</span><button>▶ Graj dalej</button></div>';
+                document.body.appendChild(d);
+                ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'click'].forEach(ev => d.addEventListener(ev, e => e.stopPropagation()));
+                d.querySelector('button').addEventListener('click', e => { e.stopPropagation(); d.style.display = 'none'; });
+            }
+            d.style.display = 'flex';
+            setTimeout(() => { try { window.close(); } catch (e) {} }, 200);
+        }
+    };
 
     init();
 
