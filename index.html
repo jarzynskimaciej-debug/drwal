@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v254</title>
+    <title>Gra Idle Drwal v255</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -855,7 +855,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v254';
+    const GAME_VERSION = 'v255';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -3302,7 +3302,7 @@ window.onerror = function(msg, src, line, col, err) {
             if (now - (this.visAt || 0) < 4000) return;   // tuż po powrocie: najpierw dojdą zaległe wiadomości
             const stuckBack = this.afk && this.backAt && now - this.backAt > 6000;
             if (silent > 9000 || stuckBack) {
-                this.backAt = 0; this.autoRejoin = { code: this.code, at: now };
+                this.backAt = 0; this.autoRejoin = { code: this.code, at: now, srv: this.srv ? 1 : 0 };
                 try { this.send({ k: 'bye' }); } catch (e) {}
                 this.endSession('Połączenie zerwało się w tle – wracam do gry…');
                 setTimeout(() => this.tryRejoin(), 1000);
@@ -3516,7 +3516,7 @@ window.onerror = function(msg, src, line, col, err) {
             this.autoRejoin = null;
             if (performance.now() - a.at > 20 * 60 * 1000) return;
             const ci = this.el('op-code'); if (ci) ci.value = a.code;
-            showToast('🔄 Wracam do gry kolegi…');
+            showToast(a.srv || /^DRWAL\d?$/.test(a.code || '') ? '🔄 Wracam na serwer…' : '🔄 Wracam do gry kolegi…');
             this.join();
         },
         leave() {
@@ -5559,7 +5559,8 @@ window.onerror = function(msg, src, line, col, err) {
                     } else if (m.userData.trim) { m.visible = true; m.userData.trim = 0; }
                 }
             };
-            this.ZONE.forEach(k => cut(worldObjects[k], this.ZONE_CAP, 'z' + k));
+            // v255: na skupie licznik pokazuje, ile naprawdę leży (nie ile kamyków narysowano); monety mają swój napis
+            this.ZONE.forEach(k => { const dz = SKUP_DZ[k]; cut(worldObjects[k], this.ZONE_CAP, 'z' + k, dz ? () => state.dropZone[dz] | 0 : k === 'visualCoinStack' ? () => 0 : undefined); });
             Object.keys(worldObjects).forEach(k => { if (k.indexOf('skupIt2_') === 0) cut(worldObjects[k], this.ZONE_CAP, 'z' + k, () => state.dropZone[k.slice(8)] | 0); });
             Object.keys(facilities).forEach(k => { const f = facilities[k]; cut(f.visualsIn, this.FAC_CAP, 'i' + k); cut(f.visualsOut, this.FAC_CAP, 'o' + k); });
             players.forEach(c => BP_KEYS.forEach(k => cut(c === curCtx ? worldObjects[k] : c.bp[k], k === 'playerBackpackCoins' ? 1e9 : this.BP_CAP, 'b' + c.slot + k, () => bpRealOf(c, k))));
@@ -12902,6 +12903,32 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // v253 – GÓRNY PASEK. Plakietka „gdzie gram” (łącze i schowek ⛺) stoi między monetami
     // a słońcem, obok węższego okienka plecaka (ikona + liczba). Lista innych graczy – pod nią.
     // =====================================================================
+    // v255: SKUP – stos na ramce zawsze pokazuje to, co naprawdę leży. Po wczytaniu rysowało się najwyżej
+    // 120 sztuk, kupcy je zabierali i ramka wyglądała na pustą, choć towaru było jeszcze dużo. Teraz
+    // brakujące kamyki dokładają się same (do 36 widocznych), a licznik ×N pokazuje prawdziwą liczbę.
+    const SKUP_ROWS = [['wood', 'wood', 'visualWoodStack'], ['plank', 'planks', 'visualPlankDropStack'], ['twine', 'twine', 'visualTwineDropStack'],
+        ['herb', 'herbs', 'visualHerbDropStack'], ['stone', 'stone', 'visualStoneStack'], ['fish', 'fish', 'visualFishDropStack'],
+        ['roastedFish', 'roastedFish', 'visualRoastedFishDropStack'], ['wheat', 'wheat', 'visualWheatSkupStack'],
+        ['wheatBags', 'wheatBags', 'visualWheatBagStack'], ['water', 'water', 'visualWaterStack'], ['snopki', 'snopki', 'visualSnopkiSkupStack'], ['gems', 'gems', 'visualGemDropStack']];
+    const SKUP_DZ = {}; SKUP_ROWS.forEach(r => { SKUP_DZ[r[2]] = r[1]; });
+    const SkupSync = {
+        n: 0,
+        // pozycja na stosie bez ruszania stanu gry (getSkupPileLocal porządkuje sloty – tu tylko podglądamy)
+        pos(i, type) { const sl = state.skup.slots; if (sl.indexOf(type) === -1) return null; const sv = sl.slice(); let p = null; try { p = getSkupPileLocal(i, type); } catch (e) {} for (let j = 0; j < sv.length; j++) sl[j] = sv[j]; sl.length = sv.length; return p; },
+        fill(st, cnt, type, mk) {
+            const want = Math.min(cnt, PileTrim.ZONE_CAP);
+            for (let g = 0; st.length < want && g < 40; g++) { const lp = this.pos(st.length, type); if (!lp) break; const m = mk(); if (!m) break; m.position.copy(lp); worldObjects.skupGroup.add(m); st.push(m); }
+        },
+        run() {
+            if (++this.n % 15) return;
+            const wo = worldObjects; if (!wo.skupGroup || !state.dropZone || !state.skup) return;
+            SKUP_ROWS.forEach(([type, dz, key]) => { const c = state.dropZone[dz] | 0; if (c > (wo[key] ? wo[key].length : 0)) this.fill(wo[key] || (wo[key] = []), c, type, () => meshForItem(type)); });
+            IT2_KEYS().forEach(k => { const c = state.dropZone[k] | 0, sk = 'skupIt2_' + k; if (c > (wo[sk] ? wo[sk].length : 0)) this.fill(wo[sk] || (wo[sk] = []), c, k, () => Items2.mesh(k)); });
+            { const c = state.dropZone.beer | 0; if (c > (wo.skupIt2_beer ? wo.skupIt2_beer.length : 0)) this.fill(wo.skupIt2_beer || (wo.skupIt2_beer = []), c, 'beer', () => Tavern.beerMesh()); }
+        }
+    };
+    w2mod({ key: 'skupsync', render() { SkupSync.run(); } });
+
     // v254: KAMIEŃ – najwyżej 200 na plecach każdego gracza; kopanie i odbiór z kopalni bez rozpędzania
     const STONE_MAX = 200;
     function stoneRoom() {
