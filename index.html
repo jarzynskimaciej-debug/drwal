@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v253</title>
+    <title>Gra Idle Drwal v254</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -855,7 +855,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v253';
+    const GAME_VERSION = 'v254';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -6364,7 +6364,7 @@ window.onerror = function(msg, src, line, col, err) {
                 const v = k === 'water' ? (L.water ? L.water.collected : 0) : (p[k] || 0);
                 const key = v + (bl[k] ? 'x' : '');
                 if (this.vals[k] === key) return; this.vals[k] = key;
-                const b = document.getElementById('sp-' + k); if (b) b.textContent = v;
+                const b = document.getElementById('sp-' + k); if (b) b.textContent = k === 'stone' ? v + ' / ' + STONE_MAX : v;   // v254: kamień – ile na plecach z 200
                 const l = document.getElementById('sp-l-' + k); if (l) l.textContent = bl[k] ? '🚫' : '';
                 const row = b && b.parentNode; if (row) { row.classList.toggle('sp-off', !!bl[k]); row.classList.toggle('sp-zero', !v && !bl[k]); }
             });
@@ -6710,7 +6710,7 @@ window.onerror = function(msg, src, line, col, err) {
                 const startPos = new THREE.Vector3(D.x + (k % 3 - 1) * 0.3, 0.9 + Math.floor(k / 3) * 0.12, D.z + Math.floor(k / 3) * 0.18);
                 sMesh.position.copy(startPos); scene.add(sMesh);
                 const pileIndex = worldObjects.visualStoneOutStack.length; worldObjects.visualStoneOutStack.push(sMesh);
-                const cols = 3, perLayer = 9, layer = Math.floor(pileIndex / perLayer), idx = pileIndex % perLayer, col = idx % cols, row = Math.floor(idx / cols);
+                const pi2 = Math.min(pileIndex, 35), cols = 3, perLayer = 9, layer = Math.floor(pi2 / perLayer), idx = pi2 % perLayer, col = idx % cols, row = Math.floor(idx / cols);   // v254: ponad widoczny stos – na górę, dalej liczy licznik
                 const tgt = () => { const gp = worldObjects.stoneOutGroup.position; return new THREE.Vector3(gp.x + (col - 1) * 0.65, layer * 0.35 + 0.1, gp.z + (row - 1) * 0.65); };
                 spawnJumpAnimation(sMesh, startPos, tgt, 0.4, 1.4, () => { sMesh.position.copy(tgt()); });
                 if ((sh.lvl | 0) >= 2) {
@@ -12902,12 +12902,19 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // v253 – GÓRNY PASEK. Plakietka „gdzie gram” (łącze i schowek ⛺) stoi między monetami
     // a słońcem, obok węższego okienka plecaka (ikona + liczba). Lista innych graczy – pod nią.
     // =====================================================================
+    // v254: KAMIEŃ – najwyżej 200 na plecach każdego gracza; kopanie i odbiór z kopalni bez rozpędzania
+    const STONE_MAX = 200;
+    function stoneRoom() {
+        if ((state.player.stone | 0) < STONE_MAX) return true;
+        if (!curCtx || curCtx === localCtx()) { const t = performance.now(); if (t > (stoneRoom.t || 0)) { stoneRoom.t = t + 6000; showToast('🎒 Masz już ' + STONE_MAX + ' kamieni na plecach – więcej nie uniesiesz'); } }
+        return false;
+    }
     const TOPI = { PICKW: 50, GAP: 5, MAXW: 250 };
     function pickHTML(c) {
-        const k = c.key, v = c.val | 0, fs = v >= 10000 ? 12 : v >= 1000 ? 14 : 16;
+        const k = c.key, v = c.val | 0, st = k === 'stone', fs = st ? (v >= 1000 ? 9 : 10) : v >= 10000 ? 12 : v >= 1000 ? 14 : 16;
         const ic = RES_ICON[k] || (k === 'roastedFish' ? 'rfish' : k === 'wheatBags' ? 'wbag' : k === 'snopki' ? 'snop' : k);
         const img = Icons.has(ic) ? `<img src="${Icons.url(ic, 48)}" alt="">` : `<span style="font-size:8px;opacity:0.8">${c.label}</span>`;
-        return img + `<span style="font-size:${fs}px;font-weight:900;line-height:1">${v}</span>`;
+        return img + `<span style="font-size:${fs}px;font-weight:900;line-height:1">${v}${st ? '/' + STONE_MAX : ''}</span>`;
     }
     const TopInfo = {
         bw: 0, next: 0,
@@ -13697,6 +13704,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     function getSkupPileLocal(index, type) {
         let slotIdx = getOrAllocateSkupSlot(type);
         if (slotIdx === -1) return null;
+        index = Math.min(index | 0, 35);   // v254: ponad widoczny stos – ląduje na górze, resztę pokazuje licznik
         
         // Each slot is 4 units wide, centred within its slot
         const slotCenter = slotIdx * 4;
@@ -13722,12 +13730,14 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     }
 
     function getCoinPileLocal(index) {
+        index = Math.min(index | 0, 35);   // v254
         const cols = 4, rows = 4; const perLayer = cols * rows; const layer = Math.floor(index / perLayer); const idx = index % perLayer;
         const xOffset = (idx % cols) * 0.6 - 0.9; const zOffset = Math.floor(idx / cols) * 0.6 - 0.9;
         { const cz = worldObjects.coinZone ? worldObjects.coinZone.position : { x: 0, z: -3 }; return new THREE.Vector3(cz.x + xOffset, layer * 0.12 + 0.05, cz.z + zOffset); }
     }
 
     function getFacilityPileLocal(index, isOutput, facKey) {
+        index = Math.min(index | 0, 23);   // v254
         if (facKey === 'kominek') {
             const col = index % 3, row = Math.floor(index / 3) % 2;
             if (isOutput) {
@@ -13828,8 +13838,8 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         } 
         
         if (state.activeTool === 'pickaxe' && state.pickaxe.unlocked) {
-            if (worldObjects.rockZone && Mine.near(pos) && !PB('stone') && totalItems < config.maxPlayerItems && now > state.timers.nextChop) {
-                state.timers.nextChop = now + config.chopCooldown * Skills.k('kilof') / qtyK(state.player.stone);
+            if (worldObjects.rockZone && Mine.near(pos) && !PB('stone') && totalItems < config.maxPlayerItems && now > state.timers.nextChop && stoneRoom()) {
+                state.timers.nextChop = now + config.chopCooldown * Skills.k('kilof');   // v254: bez rozpędzania
                 state.player.isMining = true; pickaxeToolMesh.visible = true;
                 mineRock();
             }
@@ -14190,8 +14200,8 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         const effectiveDropCooldown = config.dropCooldown / resourceMult;
         const effectiveChopCooldown = config.chopCooldown / resourceMult;
         let rockOutPos = new THREE.Vector3(); worldObjects.rockOutZone.getWorldPosition(rockOutPos); rockOutPos.y = 0;
-        if (pos.distanceTo(rockOutPos) < 3.5 && !PB('stone') && worldObjects.visualStoneOutStack.length > 0 && totalItems < config.maxPlayerItems && now > state.timers.nextCollectOut) {
-            state.timers.nextCollectOut = now + 0.15 / qtyK(Math.max(worldObjects.visualStoneOutStack.length, state.player.stone | 0));
+        if (pos.distanceTo(rockOutPos) < 3.5 && !PB('stone') && worldObjects.visualStoneOutStack.length > 0 && totalItems < config.maxPlayerItems && now > state.timers.nextCollectOut && stoneRoom()) {
+            state.timers.nextCollectOut = now + 0.15;   // v254: bez rozpędzania
             state.player.stone++;
             let sMesh = worldObjects.visualStoneOutStack.pop();
             let startPos = new THREE.Vector3(); sMesh.getWorldPosition(startPos);
