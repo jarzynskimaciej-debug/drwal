@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v247</title>
+    <title>Gra Idle Drwal v248</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -461,6 +461,13 @@
         .gd-ok { color: #9CCC65; font-size: 18px !important; }
         .gd-next { background: #FFD54F; color: #3E2A10; border-radius: 8px; padding: 2px 7px; }
         .gd-lock { opacity: 0.8; }
+        #online-panel .op-slots { display: flex; gap: 6px; align-items: center; margin: 4px 0 8px; flex-wrap: wrap; }
+        #online-panel .op-slots span { font-size: 13px; color: #cfd8c8; font-weight: 700; }
+        #online-panel .op-slots button { flex: 1; padding: 10px 6px; border-radius: 10px; border: 2px solid #8BC34A; background: #2E5E2A; color: #fff; font-weight: 800; font-size: 14px; }
+        .wc-seg.three button { font-weight: 900; }
+        #srv-panel .sp-st { margin: 6px 0; padding: 6px 9px; border-radius: 9px; font-weight: 800; font-size: 13px; }
+        #srv-panel .sp-st.p { background: rgba(255,193,7,0.18); color: #FFE082; }
+        #srv-panel .sp-st.g { background: rgba(124,179,66,0.22); color: #C5E1A5; }
         </style>
 <style>/* Tailwind CSS 3.4 (MIT) */
 *,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.visible{visibility:visible}.collapse{visibility:collapse}.static{position:static}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.block{display:block}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.border-collapse{border-collapse:collapse}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.resize{resize:both}.flex-wrap{flex-wrap:wrap}.border{border-width:1px}.uppercase{text-transform:uppercase}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline{outline-style:solid}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}
@@ -556,6 +563,7 @@ window.onerror = function(msg, src, line, col, err) {
             <button class="op-btn" onclick="Online.host('mine')">🌲 Zagrajmy w moim świecie <small>(na moim telefonie)</small></button>
             <div class="op-sep">— albo dołącz do serwera lub kolegi —</div>
             <label>Kod serwera (np. DRWAL) albo kod od kolegi</label>
+            <div class="op-slots"><span>Serwer:</span><button onclick="Online.slotJoin(1)">🌲 Świat 1</button><button onclick="Online.slotJoin(2)">🌲 Świat 2</button><button onclick="Online.slotJoin(3)">🌲 Świat 3</button></div>
             <input id="op-code" maxlength="6" placeholder="KOD" autocomplete="off" autocapitalize="characters">
             <button class="op-btn alt" onclick="Online.join()">🤝 Dołącz</button>
         </div>
@@ -832,7 +840,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v247';
+    const GAME_VERSION = 'v248';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -2085,6 +2093,7 @@ window.onerror = function(msg, src, line, col, err) {
         step1(bg) {
             let inputs;
             if (this.mode === 'online') {
+                if (typeof Server !== 'undefined' && Server.on && Server.idle()) return false;   // v248: świat na serwerze czeka, gdy nikt nie gra
                 inputs = Online.nextInputs();
                 if (!inputs) return false;
             } else {
@@ -5973,6 +5982,10 @@ window.onerror = function(msg, src, line, col, err) {
         D.eggs = c => { ell(c, -13, 6, 21, 27, -0.25); fillOl(c, '#FFF8E7', 4); ell(c, 15, 12, 18, 23, 0.3); fillOl(c, '#E7C08F', 4);
             c.fillStyle = 'rgba(255,255,255,0.75)'; ell(c, -20, -6, 5, 8, -0.3); c.fill(); ell(c, 9, 2, 4, 6, 0.3); c.fill(); };
         D.egg = D.eggs;
+        D.xtree = c => { [[-38, 6, 38, 30, '#2E7D32'], [-30, -18, 30, 10, '#388E3C'], [-22, -40, 22, -10, '#43A047']].forEach(([x0, y0, x1, y1, col]) => { c.beginPath(); c.moveTo(x0, y1); c.lineTo(0, y0 - 22); c.lineTo(x1, y1); c.closePath(); fillOl(c, col, 4); });
+            rr(c, -7, 30, 14, 14, 2); fillOl(c, '#795548', 3);
+            [[-18, 22, '#E53935'], [14, 20, '#FFD54F'], [-6, 2, '#42A5F5'], [12, -4, '#E53935'], [-10, -24, '#FFD54F']].forEach(([x, y, col]) => { ell(c, x, y, 5, 5); fillOl(c, col, 2); });
+            c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 6 : 14; c.lineTo(Math.cos(a) * r, -58 + Math.sin(a) * r); } c.closePath(); fillOl(c, '#FFC107', 3); };
         D.milk = c => { rr(c, -22, -12, 44, 54, 10); fillOl(c, '#FAFAFA', 4); rr(c, -10, -34, 20, 26, 5); fillOl(c, '#FAFAFA', 4);
             rr(c, -13, -44, 26, 12, 4); fillOl(c, '#1E88E5', 3.5); rr(c, -22, 4, 44, 18, 3); fillOl(c, '#64B5F6', 3);
             c.fillStyle = '#fff'; ell(c, 0, 13, 9, 5); c.fill(); };
@@ -7126,6 +7139,7 @@ window.onerror = function(msg, src, line, col, err) {
                 h = Guide.html(this.fromGame);
             } else if (kind === 'join') {
                 h = head('friends', 'Dołącz do kolegi') + nameRow +
+                    `<label class="wc-lab">Wybierz świat na serwerze</label><div class="wc-seg three"><button data-slot="1">🌲 Świat 1</button><button data-slot="2">🌲 Świat 2</button><button data-slot="3">🌲 Świat 3</button></div>` +
                     `<label class="wc-lab">Kod serwera (np. DRWAL) albo kod od kolegi</label><input id="wc-code" maxlength="6" placeholder="KOD" autocomplete="off" autocapitalize="characters" value="${Online.lastCode()}">` +
                     `<button class="wc-btn" data-w="join">🤝 Dołącz</button><div id="wc-msg" class="wc-hint"></div>`;
             } else {
@@ -7142,6 +7156,7 @@ window.onerror = function(msg, src, line, col, err) {
             const ni = this.el('wc-name'); if (ni) ni.addEventListener('input', () => this.syncName());
             c.querySelector('.wc-back').addEventListener('click', e => { e.stopPropagation(); this.syncName(); this.card(null); });
             c.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); this.cardAction(b.dataset.w); }));
+            c.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const ci = this.el('wc-code'); if (ci) ci.value = slotCode(+b.dataset.slot); this.cardAction('join'); }));
             c.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); Quality.setLevel(b.dataset.q === 'auto' ? null : +b.dataset.q); this.markQ(); }));
             c.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); this.fileAction(b.dataset.f); }));
             const fsMark = () => c.querySelectorAll('[data-fs]').forEach(b => b.classList.toggle('on', (b.dataset.fs === '1') === FullScr.want()));
@@ -9428,8 +9443,16 @@ window.onerror = function(msg, src, line, col, err) {
         on: false, KEY: 'drwal_srv_v1', data: null, fr: 0, t0: 0, saveT: 0, saveTimer: null, uiTimer: null,
         wl: null, worker: null, viewQ: -1, viewAt: 0, stopped: false, lastUp: 0, _c: null,
         wanted() { return /[?&]serwer\b/.test(location.search) || window.DRWAL_SERVER === true; },
+        // v248: SLOTY – każdy świat w osobnym oknie (?serwer&slot=2 → kod DRWAL2); świat stoi, gdy nikt w nim nie gra
+        slot: 1,
+        slotOf() { const n = +((location.search.match(/[?&]slot=(\d)/) || [])[1] || 1); return Math.max(1, Math.min(9, n || 1)); },
+        idle() { return this.on && !Online.peers.some(r => r.state === 'live' || r.state === 'joining' || r.state === 'ping'); },
+        tabId() { try { let t = sessionStorage.getItem('drwal_tab'); if (!t) { t = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('drwal_tab', t); } return t; } catch (e) { return 'x'; } },
+        hbKey() { return 'drwal_srv_hb_' + this.slot; },
+        beat() { try { localStorage.setItem(this.hbKey(), JSON.stringify({ t: Date.now(), id: this.tabId() })); } catch (e) {} },
+        dupe() { try { const h = JSON.parse(localStorage.getItem(this.hbKey()) || 'null'); return !!(h && h.id !== this.tabId() && Date.now() - h.t < 12000); } catch (e) { return false; } },
         // laptop nie musi rysować 60 klatek – wystarczy co czwarta (mniej prądu i hałasu)
-        renderOk() { if (!this.on) return true; this.fr = (this.fr + 1) % 4; return this.fr === 0; },
+        renderOk() { if (!this.on) return true; this.fr = (this.fr + 1) % (this.idle() ? 30 : 4); return this.fr === 0; },
         clone(o) { return JSON.parse(JSON.stringify(o)); },
         load() { try { const d = JSON.parse(Storage.get(this.KEY) || 'null'); return (d && typeof d === 'object') ? d : null; } catch (e) { return null; } },
         store() { try { return !!Storage.set(this.KEY, JSON.stringify(this.data)); } catch (e) { return false; } },
@@ -9474,6 +9497,10 @@ window.onerror = function(msg, src, line, col, err) {
         // ---------- start ----------
         start() {
             if (this.on) return;
+            this.slot = this.slotOf();
+            if (this.slot > 1) this.KEY = 'drwal_srv_v1_s' + this.slot;
+            // ten sam świat już działa w innym oknie – to okno się zamyka
+            if (this.dupe()) { showToast('🖥️ Świat ' + this.slot + ' już działa w innym oknie'); document.title = 'Świat ' + this.slot + ' – już działa'; setTimeout(() => { try { window.close(); } catch (e) {} }, 1500); return; }
             try {
                 if (Online.active || Online.role) { Online.autoRejoin = null; if (Online.active) Online.endSession(''); else Online.cleanup(); }
                 if (Welcome.open) Welcome.close();
@@ -9481,10 +9508,10 @@ window.onerror = function(msg, src, line, col, err) {
                 let d = this.load();
                 if (!d || typeof d.code !== 'string' || d.code.length < 4) {
                     const want = (location.search.match(/[?&]kod=([A-Za-z0-9]{4,6})/) || [])[1];
-                    d = { v: 1, code: want ? want.toUpperCase() : Online.genCode(), world: null, archive: {}, created: Date.now() };
+                    d = { v: 1, code: want ? want.toUpperCase() : (this.slot > 1 ? 'DRWAL' + this.slot : Online.genCode()), world: null, archive: {}, created: Date.now() };
                     this.data = d;
-                    // pierwszy raz: świat z zapisu tego komputera (jeśli jest), postać właściciela trafia do archiwum
-                    try { const raw = Welcome.rawSave(); if (raw) { const s = JSON.parse(raw); if (s && s.dropZone) { this.adopt(s, this.ownerName(), true); d.world = s; } } } catch (e) {}
+                    // pierwszy raz: świat z zapisu tego komputera (jeśli jest), postać właściciela trafia do archiwum (kolejne sloty: nowy świat)
+                    if (this.slot === 1) try { const raw = Welcome.rawSave(); if (raw) { const s = JSON.parse(raw); if (s && s.dropZone) { this.adopt(s, this.ownerName(), true); d.world = s; } } } catch (e) {}
                 }
                 if (!d.archive || typeof d.archive !== 'object') d.archive = {};
                 this.data = d;
@@ -9498,6 +9525,8 @@ window.onerror = function(msg, src, line, col, err) {
                 if (!players[0].ghost) withCtx(players[0], () => applyPlayerData(this.ghost()));
                 Online.beginServer(d.code);
                 this.on = true; this.stopped = false; this.t0 = Date.now();
+                this.beat(); clearInterval(this.hbTimer); this.hbTimer = setInterval(() => { if (this.on) this.beat(); }, 3000);
+                document.title = 'Serwer Drwala – Świat ' + this.slot;
                 document.body.classList.add('srv-mode');
                 this.panel();
                 this.save();
@@ -9621,6 +9650,7 @@ window.onerror = function(msg, src, line, col, err) {
         stop() {
             if (!this.on) return;
             this.save();
+            clearInterval(this.hbTimer); try { localStorage.removeItem(this.hbKey()); } catch (e) {}
             Online.autoRejoin = null;
             Online.leave();                   // wszyscy dostają „bye” → grają dalej sami
         },
@@ -9643,7 +9673,7 @@ window.onerror = function(msg, src, line, col, err) {
                 this.save();
                 showToast('🔄 Nowa wersja gry ' + nv + ' – serwer przechodzi na nią…');
                 Online.send({ k: 'srvmsg', m: 'Serwer przechodzi na nową wersję gry (' + nv + ') – za chwilę wrócisz sam.' });
-                setTimeout(() => { location.href = location.pathname + '?serwer&v=' + encodeURIComponent(nv); }, 2500);
+                setTimeout(() => { location.href = location.pathname + '?serwer' + (this.slot > 1 ? '&slot=' + this.slot : '') + '&v=' + encodeURIComponent(nv); }, 2500);
             }).catch(() => {});
         },
         // ---------- laptop nie zasypia, gra liczy się też w tle ----------
@@ -9702,14 +9732,15 @@ window.onerror = function(msg, src, line, col, err) {
             const inArch = Object.keys(this.data.archive).filter(n => !Online.names.some((m, q) => q > 0 && m === n && !isFinite(Online.goneFrom[q])));
             const d = Online.diag || {};
             const net = (d.p2p === 'gotowe' ? 'gotowe' : (d.p2p || '-')) + ' · przekaźnik: ' + Relay.summary();
-            const key = [rows.join(''), inArch.join(','), net, Online.stallsMin(), Math.floor((Date.now() - this.t0) / 60000), Math.floor((Date.now() - this.saveT) / 10000), !!this.data.backup].join('|');
+            const key = [this.idle() ? 'p' : 'g', rows.join(''), inArch.join(','), net, Online.stallsMin(), Math.floor((Date.now() - this.t0) / 60000), Math.floor((Date.now() - this.saveT) / 10000), !!this.data.backup].join('|');
             if (key === this._key && !force) return; this._key = key;
             const bk = this.data.backup ? `<button data-s="undo">↩ Cofnij zmianę świata (${this.data.backupBy || ''})</button>` : '';
-            p.innerHTML = `<div class="sp-head">🖥️ SERWER DRWALA <small>${GAME_VERSION}</small></div>
+            p.innerHTML = `<div class="sp-head">🖥️ SERWER · ŚWIAT ${this.slot} <small>${GAME_VERSION}</small></div>
+                <div class="sp-st ${this.idle() ? 'p' : 'g'}">${this.idle() ? '⏸ Świat czeka – nikt nie gra. Ruszy, gdy ktoś dołączy.' : '▶ Gra trwa'}</div>
                 <div class="sp-lab">Kod pokoju</div><div class="sp-code">${this.data.code}</div>
                 <div class="sp-hint">Na telefonie: <b>Dołącz</b> → wpisz ten kod. Każdy wraca do swojej postaci po imieniu.</div>
                 <div class="sp-stat">Działa od ${this.ago(Date.now() - this.t0)} · zapis ${this.saveT ? this.ago(Date.now() - this.saveT) + ' temu' : '—'} · sieć: ${net} · przestoje serwera: ${Online.stallsMin()}/min</div>
-                <div class="sp-list">${rows.join('') || '<div class="sp-none">Nikt jeszcze nie dołączył – świat i tak działa.</div>'}</div>
+                <div class="sp-list">${rows.join('') || '<div class="sp-none">Nikt jeszcze nie dołączył.</div>'}</div>
                 ${inArch.length ? `<div class="sp-arch">Postacie czekające na powrót: ${inArch.slice(0, 12).join(', ')}${inArch.length > 12 ? '…' : ''}</div>` : ''}
                 <div class="sp-btns"><button data-s="exp">${arrowSvg(false)} Kopia do pliku</button><button data-s="imp">${arrowSvg(true)} Wczytaj z pliku</button>${bk}<button data-s="new">🆕 Nowy świat</button><button data-s="stop">⏹ Zatrzymaj</button></div>
                 <div class="sp-own">Imię gracza z wczytywanego zapisu: <input id="sp-owner" maxlength="12" value="${this.ownerName()}" placeholder="np. Maciek"></div>
@@ -10616,6 +10647,8 @@ window.onerror = function(msg, src, line, col, err) {
             if (R.fh.vis) R.fh.tp.update(buyLines('POMOCNIK', null, w.cost() - S.hpaid), 'helper');
             if (R.worker) R.worker.visible = vis && !!S.hlp;
             else if (vis && S.hlp && !R.hw) { const v = createVillagerMesh(0x8D6E63, 0x5D4037); v.position.set(w.X + 1.7, 0.75, w.Z + 1.3); v.rotation.y = Math.PI; scene.add(v); R.hw = v; }
+            // v248: pomocnik pracuje – kiwa się i obraca przy robocie
+            if (R.hw) { const b = !!S.busy && vis; R.hw.position.set(w.X + 1.7, 0.75 + (b ? Math.abs(Math.sin(now * 7)) * 0.12 : 0), w.Z + 1.3); R.hw.rotation.y = Math.PI + (b ? Math.sin(now * 3.5) * 0.5 : 0); }
             if (R.hw) { R.hw.visible = vis && !!S.hlp; R.hw.position.y = 0.75 + (S.busy ? Math.abs(Math.sin(now * 9)) * 0.08 : 0); }
         };
     });
@@ -12368,7 +12401,9 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // miejscu mapy pojawia się prezent. Kto go weźmie, dostaje 30 monet, a każdy kolejny
     // prezent w tym świecie daje o 5 więcej (bez limitu; licznik i czas zostają w zapisie).
     // =====================================================================
-    const XMAS = { END: new Date(2027, 0, 11, 0, 0, 0).getTime(), MAX: 3, BASE: 30, STEP: 5, R: 1.5, MIN: 300, VAR: 300 };
+    const XMAS = { END: new Date(2027, 0, 11, 0, 0, 0).getTime(), MAX: 3, BASE: 30, STEP: 5, R: 1.5, MIN: 300, VAR: 300,
+        // v248: CHOINKA za 1000 – pod nią co 10–15 min prezent (najwyżej 3 naraz)
+        TX: 0, TZ: 10.5, TCOST: 1000, TMIN: 600, TVAR: 300, TMAXG: 3, SLOTS: [[1.8, 1.4], [-1.7, 1.5], [0.1, 2.3]] };
     const xmasOn = () => Date.now() < XMAS.END;
     function xmasSpot() {
         const rs = Areas.rects().filter(r => r[1] - r[0] >= 10 && r[3] - r[2] >= 10).map(r => [r[0] + 3, r[1] - 3, r[2] + 3, Math.min(r[3] - 3, SEA.SHORE - 8)]).filter(r => r[3] > r[2] + 2);
@@ -12386,30 +12421,54 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     }
     const Xmas = w2mod({
         key: 'xmas',
-        defaults() { return { on: xmasOn() ? 1 : 0, n: 0, left: 0, g: [] }; },
+        defaults() { return { on: xmasOn() ? 1 : 0, n: 0, left: 0, g: [], t: 0, tp: 0, tl: 0 }; },
         restore(v) {
             const o = this.defaults();
             if (v && typeof v === 'object') {
                 o.n = Math.max(0, v.n | 0); o.left = Math.max(0, Math.min(XMAS.MIN + XMAS.VAR, +v.left || 0));
-                if (Array.isArray(v.g)) o.g = v.g.filter(a => Array.isArray(a) && isFinite(a[0]) && isFinite(a[1])).slice(0, XMAS.MAX).map(a => [+a[0], +a[1]]);
+                if (Array.isArray(v.g)) o.g = v.g.filter(a => Array.isArray(a) && isFinite(a[0]) && isFinite(a[1])).slice(0, XMAS.MAX + XMAS.TMAXG).map(a => [+a[0], +a[1], a[2] ? 1 : 0]);
+                o.t = v.t ? 1 : 0; o.tp = Math.max(0, Math.min(XMAS.TCOST, v.tp | 0)); o.tl = Math.max(0, Math.min(XMAS.TMIN + XMAS.TVAR, +v.tl || 0));
             }
             o.on = xmasOn() ? 1 : 0;
             if (!o.on) o.g = [];
             state.w2.xmas = o;
         },
         R: null,
-        reset() { this.R = { m: [], seen: -1, off: false }; },
+        reset() { this.R = { m: [], seen: -1, off: false, f: null, tree: null, star: null }; },
+        build() { this.R.f = mkFrame(XMAS.TX, XMAS.TZ, 3.4, 3.4, 0x66BB6A); this.R.f.vis = false; },
+        treeMesh() {
+            return bakeItem('xmastree', () => {
+                const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
+                const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.8, 8), M(0x6D4C41)); tr.position.y = 0.4; r.add(tr);
+                [[1.9, 1.7, 1.4], [1.55, 1.5, 2.45], [1.15, 1.3, 3.4], [0.75, 1.1, 4.25]].forEach(([rad, h, y]) => { const c = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 10), M(0x2E7D32)); c.position.y = y; r.add(c); });
+                const cols = [0xE53935, 0xFFD54F, 0x42A5F5, 0xAB47BC, 0xFFFFFF];
+                for (let i = 0; i < 26; i++) { const t = i / 26, y = 1.0 + t * 3.6, rad = 1.75 - t * 1.35, a = i * 2.39; const b = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 5), M(cols[i % cols.length])); b.position.set(Math.cos(a) * rad, y, Math.sin(a) * rad); r.add(b); }
+                return r;
+            });
+        },
         update(now) {
             const S = state.w2.xmas; if (!S || !S.on) return;
             if (!(S.left > 0)) S.left = (S.n || S.g.length) ? XMAS.MIN + rand() * XMAS.VAR : 60 + rand() * 60;   // pierwszy prezent szybciej
+            // prezenty pod choinką
+            if (S.t) {
+                S.tl -= DT;
+                if (S.tl <= 0) {
+                    S.tl = XMAS.TMIN + rand() * XMAS.TVAR;
+                    const used = S.g.filter(a => a[2]).map(a => a[0] + ',' + a[1]), fr = XMAS.SLOTS.map(([dx, dz]) => [XMAS.TX + dx, XMAS.TZ + dz]).filter(p => used.indexOf(p[0] + ',' + p[1]) < 0);
+                    if (fr.length) S.g.push([fr[0][0], fr[0][1], 1]);
+                }
+            }
             S.left -= DT;
             if (S.left > 0) return;
             S.left = XMAS.MIN + rand() * XMAS.VAR;
-            if (S.g.length >= XMAS.MAX) return;
-            const p = xmasSpot(); if (p) S.g.push(p);
+            if (S.g.filter(a => !a[2]).length >= XMAS.MAX) return;
+            const p = xmasSpot(); if (p) S.g.push([p[0], p[1], 0]);
         },
         playerStep(now, pos) {
-            const S = state.w2.xmas; if (!S || !S.on || !S.g.length) return;
+            const S = state.w2.xmas; if (!S || !S.on) return;
+            if (!S.t && buyStep({ x: XMAS.TX, z: XMAS.TZ, w: 3.4, h: 3.4 }, now, pos, { rk: null, paid: () => S.tp, cost: () => XMAS.TCOST, done: () => !!S.t, add: () => { S.tp++; },
+                finish: () => { S.t = 1; S.tp = 0; S.tl = 60; showToast('🎄 Choinka stoi! Pod nią co 10–15 minut pojawi się prezent.'); } })) return;
+            if (!S.g.length) return;
             for (let i = 0; i < S.g.length; i++) {
                 const g = S.g[i], dx = pos.x - g[0], dz = pos.z - g[1];
                 if (dx * dx + dz * dz > XMAS.R * XMAS.R) continue;
@@ -12443,6 +12502,16 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             const S = state.w2.xmas, R = this.R; if (!S || !R) return;
             // koniec świąt: decyduje gospodarz (albo gracz sam) – komenda idzie do wszystkich w tym samym ticku
             if (S.on && !R.off && Date.now() >= XMAS.END && (typeof Online === 'undefined' || !Online.active || Online.role === 'host')) { R.off = true; Engine.queueCmd({ t: 'w2', k: 'xmasoff' }); }
+            // choinka: ramka do kupienia, potem drzewko z gwiazdą
+            if (R.f) { R.f.vis = !!S.on && !S.t; if (R.f.vis) R.f.tp.update(buyLines('CHOINKA', null, XMAS.TCOST - S.tp), 'xtree'); }
+            const showT = !!(S.on && S.t);
+            if (showT && !R.tree) {
+                R.tree = this.treeMesh(); R.tree.position.set(XMAS.TX, 0, XMAS.TZ); scene.add(R.tree);
+                const sg = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 0.17 : 0.42; if (i) sg.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); else sg.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+                R.star = new THREE.Mesh(new THREE.ExtrudeGeometry(sg, { depth: 0.1, bevelEnabled: false }), new THREE.MeshLambertMaterial({ color: 0xFFC107, emissive: 0xB28704 })); scene.add(R.star);
+            }
+            if (R.tree) { if (R.tree.parent !== scene) scene.add(R.tree); R.tree.visible = showT; }
+            if (R.star) { if (R.star.parent !== scene) scene.add(R.star); R.star.visible = showT; R.star.position.set(XMAS.TX, 5.05, XMAS.TZ); R.star.rotation.y = now * 1.5; const k = 1 + Math.sin(now * 4) * 0.08; R.star.scale.set(k, k, k); }
             const g = S.on ? S.g : [];
             while (R.m.length > g.length) { const m = R.m.pop(); if (m.parent) m.parent.remove(m); }
             for (let i = 0; i < g.length; i++) {
@@ -12517,7 +12586,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 return `<div class="gd-row${fromGame && s.ok ? ' done' : ''}">${ic(s.i)}<span><b>${s.t}</b><small>${s.d}</small></span>${b}</div>`;
             }).join('');
             const done = st.filter(s => s.ok).length;
-            const xm = Date.now() < XMAS.END ? `<div class="gd-box xm"><b>🎁 Święta (do 10 stycznia)</b>Co 5–10 minut gry gdzieś na mapie pojawia się prezent. Kto go weźmie, dostaje 30 monet, a każdy kolejny prezent daje o 5 więcej.</div>` : '';
+            const xm = Date.now() < XMAS.END ? `<div class="gd-box xm"><b>🎁 Święta (do 10 stycznia)</b>Co 5–10 minut gry gdzieś na mapie pojawia się prezent. Kto go weźmie, dostaje 30 monet, a każdy kolejny prezent daje o 5 więcej. Kup <b>choinkę</b> (1000 monet, na środku wioski) – pod nią co 10–15 minut leży prezent.</div>` : '';
             return `<div class="wc-head">📖 Poradnik</div>
                 <div class="gd-box"><b>Jak grać</b>
                   • Chodzisz joystickiem. Wejdź na ramkę, żeby oddać albo zabrać towar.<br>
@@ -12632,6 +12701,48 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                     m.position.set(a.x, id === 'kur' && a.wait <= 0 ? Math.abs(Math.sin(t * 14 + a.ph)) * 0.06 : 0, a.z);
                 });
             }
+        }
+    });
+
+    // v248: sloty serwera – kod świata i szybkie dołączanie
+    function slotCode(n) { return 'DRWAL' + (n > 1 ? n : ''); }
+    Online.slotJoin = function (n) { const ci = document.getElementById('op-code'); if (ci) ci.value = slotCode(n); this.join(); };
+
+    // v248: DYM przy pracy – smażenie, pieczenie, huta, ognisko (tylko obraz)
+    w2mod({
+        key: 'workfx',
+        R: null,
+        reset() { this.R = { pool: [], t: 0, next: 0 }; },
+        src() {
+            const out = [], o2 = k => state.w2[k] && state.w2[k].own, busy = k => !!(state.w2[k] && state.w2[k].busy);
+            if (o2('ws2_huta') && busy('ws2_huta')) out.push([WS2.huta.X, 3.6, WS2.huta.Z - 0.2, 0x9E9E9E]);
+            if (o2('ws2_kuchnia') && busy('ws2_kuchnia')) out.push([WS2.kuchnia.X, 1.6, WS2.kuchnia.Z - 0.2, 0xEEEEEE]);
+            if (o2('bakery') && busy('bakery')) out.push([BAKERY.X, 3.0, BAKERY.Z, 0xBDBDBD]);
+            if (o2('pal') && busy('pal')) out.push([PAL.X, 1.8, PAL.Z, 0x9E9E9E]);
+            const cf = facilities.campfire, cg = worldObjects.campfireGroup; if (cf && cf.unlocked && (cf.input | 0) > 0 && cg && cg.visible) out.push([cg.position.x, 1.4, cg.position.z, 0xBDBDBD]);
+            const kf = facilities.kominek, kz = worldObjects.kominekZoneIn; if (kf && kf.unlocked && (kf.input | 0) > 0 && kz) { const v = wpos(kz); if (v) out.push([v.x, 2.2, v.z - 2.4, 0xEEEEEE]); }
+            return out;
+        },
+        render(now) {
+            const R = this.R; if (!R) return;
+            const t = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, t - (R.t || t))); R.t = t;
+            if (t >= R.next) {
+                R.next = t + 0.35;
+                this.src().forEach(([x, y, z, col]) => {
+                    let p = R.pool.find(q => !q.live);
+                    if (!p) { if (R.pool.length >= 48) return; const m = new THREE.Mesh(new THREE.SphereGeometry(0.3, 7, 5), new THREE.MeshLambertMaterial({ color: col, transparent: true, opacity: 0.6, depthWrite: false })); scene.add(m); p = { m, live: false }; R.pool.push(p); }
+                    p.live = true; p.age = 0; p.life = 2.2 + Math.random(); p.m.material.color.setHex(col);
+                    p.m.position.set(x + (Math.random() - 0.5) * 0.4, y, z + (Math.random() - 0.5) * 0.4); p.vx = (Math.random() - 0.5) * 0.25; p.vz = (Math.random() - 0.5) * 0.25;
+                    if (p.m.parent !== scene) scene.add(p.m);
+                });
+            }
+            R.pool.forEach(p => {
+                if (!p.live) { p.m.visible = false; return; }
+                p.age += dt; const k = p.age / p.life;
+                if (k >= 1) { p.live = false; p.m.visible = false; return; }
+                p.m.visible = true; p.m.position.x += p.vx * dt; p.m.position.z += p.vz * dt; p.m.position.y += dt * 0.9;
+                const s = 0.6 + k * 1.6; p.m.scale.set(s, s, s); p.m.material.opacity = 0.55 * (1 - k);
+            });
         }
     });
 
