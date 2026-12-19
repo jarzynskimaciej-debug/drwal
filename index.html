@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v251</title>
+    <title>Gra Idle Drwal v252</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -843,7 +843,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v251';
+    const GAME_VERSION = 'v252';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -3071,6 +3071,9 @@ window.onerror = function(msg, src, line, col, err) {
             }
             // gra trwa – kolejny gracz: wolne miejsce (ten sam gracz wraca do swojej postaci)
             if (this.peers.some(r => r.state === 'joining')) { this.sendTo(rec, { k: 'wait' }); return; }
+            // v252: wraca gracz, którego stare połączenie jeszcze „wisi” (w tle albo milczy) – zwolnij jego miejsce, bez drugiej postaci
+            { const old = this.peers.find(r => r !== rec && r.state === 'live' && r.name && r.name === rec.name && (r.afk || performance.now() - (r.lastAt || 0) > 4000));
+              if (old) this.markGone(old, true); }
             // v219: ten sam telefon wraca, a jego stare połączenie jeszcze „wisi” – zamknij stare, miejsce wraca do niego
             // (tylko gdy stare połączenie milczy – dwie aktywne karty na jednym urządzeniu to dwóch graczy)
             if (rec.pid) this.peers.filter(r => r !== rec && r.pid === rec.pid && r.state === 'live' && performance.now() - (r.lastAt || 0) > 2500).forEach(r => this.markGone(r, true));
@@ -3276,7 +3279,20 @@ window.onerror = function(msg, src, line, col, err) {
         backAfk() {
             if (!this.active || !this.afk) return;
             if (this.role === 'host') this.unAfk(this.slot);
-            else this.send({ k: 'back' });
+            else { this.send({ k: 'back' }); this.backAt = performance.now(); }
+        },
+        // v252: gość wrócił z tła, a gospodarz milczy (zerwane połączenie w tle) – po chwili sam dołącza od nowa
+        watchdog() {
+            if (!this.active || this.role !== 'guest' || document.visibilityState === 'hidden' || !this.code) return;
+            const now = performance.now(), silent = now - (this.lastMsgAt || now);
+            if (now - (this.visAt || 0) < 4000) return;   // tuż po powrocie: najpierw dojdą zaległe wiadomości
+            const stuckBack = this.afk && this.backAt && now - this.backAt > 6000;
+            if (silent > 9000 || stuckBack) {
+                this.backAt = 0; this.autoRejoin = { code: this.code, at: now };
+                try { this.send({ k: 'bye' }); } catch (e) {}
+                this.endSession('Połączenie zerwało się w tle – wracam do gry…');
+                setTimeout(() => this.tryRejoin(), 1000);
+            }
         },
         // gospodarz: gość poszedł w tło – od ticku g jego ruchy to „zero” u wszystkich
         hostAfk(rec, g) {
@@ -3426,6 +3442,7 @@ window.onerror = function(msg, src, line, col, err) {
                     const bk = this.el('oc-bank'); if (bk) bk.textContent = '⛺ ' + (state.bank | 0);
                 }
             }
+            this.watchdog();
             const wait = this.el('online-wait');
             if (this.active && this.stallStart && performance.now() - this.stallStart > 1200) {
                 const silent = performance.now() - this.lastMsgAt, who = this.names[this.waitFor] || 'kolega';
@@ -3519,7 +3536,7 @@ window.onerror = function(msg, src, line, col, err) {
                 if (pr && pr.disconnected && !pr.destroyed) { try { pr.reconnect(); } catch (e) {} }
             };
             document.addEventListener('visibilitychange', wake);
-            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.goAfk(); else this.backAfk(); });
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.goAfk(); else { this.visAt = performance.now(); this.backAfk(); } });
             window.addEventListener('pagehide', () => this.goAfk());
             window.addEventListener('pageshow', wake);
             window.addEventListener('focus', wake);
@@ -12802,6 +12819,8 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         const W = state.wheatField; if (W) { W.seedCost = Math.max(W.seedCost | 0, 200); if (!W.helperUnlocked) W.helperCost = Math.max(W.helperCost | 0, 400); }
         const SH = state.stoneHelper; if (SH && !SH.unlocked) SH.cost = Math.max(SH.cost | 0, 300);
         const HG = state.hireGate; if (HG && !HG.unlocked && typeof HG.cost === 'number') HG.cost = Math.max(HG.cost, 200);
+        // v252: budowa karczmy – drewno 300, deski 250, kamień 200, dratwa 200
+        const TV = state.tavern; if (TV && !TV.built && TV.resRequired) { const NR = { wood: 300, planks: 250, stone: 200, twine: 200 }; for (const k in NR) TV.resRequired[k] = Math.max(TV.resRequired[k] | 0, NR[k]); }
     }
     // ceny z zapisu (stare, niskie) poprawiam raz po wczytaniu świata – w symulacji, u wszystkich tak samo
     w2mod({ key: 'bal250', R: null, reset() { this.R = { done: false }; }, update() { if (this.R && !this.R.done) { this.R.done = true; balApply(); } } });
@@ -14045,9 +14064,12 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                     if (state.tavern.resPaid[k] >= req) continue;
                     if (state.player[playerKey] > 0) {
                         state.timers.nextDrop = now + config.dropCooldown;
-                        state.player[playerKey]--; state.tavern.resPaid[k]++;
-                        const m = (bpMap[k]||[]).pop();
-                        if (m) { for(let ai=animations.length-1;ai>=0;ai--){if(animations[ai].mesh===m)animations.splice(ai,1);} if(m.parent)m.parent.remove(m); scene.remove(m); }
+                        const nn = Math.max(1, Math.min(state.player[playerKey], req - state.tavern.resPaid[k], Math.ceil(req / 50)));
+                        for (let ii = 0; ii < nn; ii++) {
+                            state.player[playerKey]--; state.tavern.resPaid[k]++;
+                            const m = (bpMap[k]||[]).pop();
+                            if (m) { for(let ai=animations.length-1;ai>=0;ai--){if(animations[ai].mesh===m)animations.splice(ai,1);} if(m.parent)m.parent.remove(m); scene.remove(m); }
+                        }
                         break;
                     }
                 }
