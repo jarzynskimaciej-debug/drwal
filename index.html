@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v267</title>
+    <title>Gra Idle Drwal v268</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -862,7 +862,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v267';
+    const GAME_VERSION = 'v268';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -13349,6 +13349,11 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
       // napisy w namiocie odświeżają się też po oddaniu materiałów
       const _rf = Shop.refresh; let ex = '';
       Shop.refresh = function () { const k = JSON.stringify([state.req && state.req.hutx, state.w2 && state.w2.hut, state.w2 && state.w2.hutx, ['wood', 'planks', 'blocks', 'glass', 'crystal', 'gems'].map(r => haveRes(r))]); if (k !== ex) { ex = k; this.last = ''; } return _rf.apply(this, arguments); }; }
+
+    // v268: MENU liczy się dla TWOJEGO plecaka i monet. Na serwerze miejsce 0 to niewidoczny „duch” serwera –
+    // przez to menu sprawdzało jego pusty plecak i pisało „przynieś na plecach”, choć towar był u Ciebie.
+    { const f0 = FacUp.refresh; FacUp.refresh = function () { const a = arguments; return withCtx(localCtx(), () => f0.apply(this, a)); };
+      const s0 = Shop.refresh; Shop.refresh = function () { const a = arguments; return withCtx(localCtx(), () => s0.apply(this, a)); }; }
 
     init();
 
