@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v285</title>
+    <title>Gra Idle Drwal v286</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v285';
+    const GAME_VERSION = 'v286';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -3637,6 +3637,19 @@ window.onerror = function(msg, src, line, col, err) {
         WINE_PRICE: 14, RARE_PRICE: 20, STEW_PRICE: 40, STEW: [-6.0, 2.0], ROAST_PRICE: 30, ROAST_CAP: 20, NOBLE_MULT: 3, NOBLE_FAME: 5, WINE_CAP: 30, RARE_CAP: 20, WINE: [3.4, 4.3], RARE: [-3.4, 1.9], EX0: 25, DECK_Z1: 6, DECK_Z3: 16, WX0: -35, EX1: 46, INC: 0.6
     };
 
+    // v286: karczma działa tylko, gdy ktoś gra – na pustym serwerze jest zamknięta (brak menadżera): goście nie przychodzą, kelnerzy stoją.
+    // Liczone z tych samych danych co wejścia graczy (wyjście, tło) – u wszystkich tak samo.
+    function tavOpenNow() {
+        if (typeof Online === 'undefined' || !Online.active || Engine.mode !== 'online') return true;
+        const n = simTick;
+        for (let q = 0; q < (Online.slots | 0); q++) {
+            if (!Online.isPlayer(q)) continue;
+            if (n > Online.goneFrom[q]) continue;
+            if (Online.inAfk && Online.inAfk(q, n)) continue;
+            return true;
+        }
+        return false;
+    }
     const Tavern = (() => {
         let T = null, R = null;
         const SKIN = 0xFFE0BD, DARK = 0x3A2A1A;
@@ -4390,7 +4403,7 @@ window.onerror = function(msg, src, line, col, err) {
             // v236: danie wg zapasów – czego leży więcej, to częściej zamawiają (gulasz i pieczeń nie stoją)
             let stew = false, roast = false;
             if (!rare && nf > 0) {
-                const fs = facilities.kominek ? (facilities.kominek.output | 0) : 0, ss = T.stew | 0, rs = T.roast | 0;
+                const fs = facilities.kominek ? (facilities.kominek.output | 0) : 0, ss = stewN(), rs = T.roast | 0;
                 if (noble && (ss > 0 || rs > 0)) { if (ss >= rs) stew = true; else roast = true; }
                 else if (ss + rs > 0) { const x = rand() * (fs + ss * 2 + rs * 2); stew = x < ss * 2; roast = !stew && x < ss * 2 + rs * 2; }
             }
@@ -4496,7 +4509,7 @@ window.onerror = function(msg, src, line, col, err) {
                         // skończyło się wino / rzadkie ryby – gość weźmie zwykłe
                         if (g.wine && !(T.wine | 0) && g.gb < g.nb) { g.wine = false; setBubble(g, bubbleKindFor(g)); }
                         if (g.rare && !(T.rare | 0) && g.gf < g.nf) { g.rare = false; setBubble(g, bubbleKindFor(g)); }
-                        if (g.stew && !(T.stew | 0) && g.gf < g.nf) { g.stew = false; setBubble(g, bubbleKindFor(g)); }
+                        if (g.stew && !stewN() && g.gf < g.nf) { g.stew = false; setBubble(g, bubbleKindFor(g)); }
                         if (g.roast && !(T.roast | 0) && g.gf < g.nf) { g.roast = false; setBubble(g, bubbleKindFor(g)); }
                         g.pat -= DT;
                         if (g.pat <= 0) leaveAngry(g);
@@ -4527,10 +4540,16 @@ window.onerror = function(msg, src, line, col, err) {
         function barK(w) { return w && w.bar ? 1 + 0.2 * ((state.w2 && state.w2.barx && state.w2.barx.lvl) | 0) : 1; }
         function wspd(w) { return TAV.WSPEED * (1 + 0.1 * (state.wage | 0)) * barK(w); }
         // v236: gulasz i pieczeń kelnerzy biorą z ich ramek (jak wino), ryby – z grilla
-        function stockPick(k) { const d = (typeof TAVSTOCK !== 'undefined') && TAVSTOCK[k]; return d ? [d.lx, (d.lz !== undefined ? d.lz : TAV.FZ) + 2.3] : null; }
+        function kitchenS() { const S = state.w2 && state.w2.ws2_kuchnia; return S && S.own && typeof WS2 !== 'undefined' && WS2.kuchnia ? S : null; }
+        function stewN() { const K = kitchenS(); return (T.stew | 0) + (K ? (K.out | 0) : 0); }
+        function stewTake() { if ((T.stew | 0) > 0) T.stew--; else { const K = kitchenS(); if (K && (K.out | 0) > 0) K.out--; } }
+        function stewBack() { const K = kitchenS(); if (K) K.out = (K.out | 0) + 1; else T.stew = (T.stew | 0) + 1; }
+        function stockPick(k) {
+            if (k === 'stew' && kitchenS() && R.grp) return [WS2.kuchnia.X + 4.4 - R.grp.position.x, WS2.kuchnia.Z + 2.3 - R.grp.position.z];   // v286: odbiór w kuchni
+            const d = (typeof TAVSTOCK !== 'undefined') && TAVSTOCK[k]; return d ? [d.lx, (d.lz !== undefined ? d.lz : TAV.FZ) + 2.3] : null; }
         function pickPoint(item, g) { if (item === 'b') return (g && g.wine) ? winePick() : TAV.BAR_PICK; if (g && g.stew) return stockPick('stew') || TAV.PICKUP; if (g && g.roast) return stockPick('meat') || TAV.PICKUP; return TAV.PICKUP; }
         function stock(item) { return item === 'b' ? T.brew.out : (facilities.kominek ? facilities.kominek.output : 0); }
-        function stockFor(item, g) { return (item === 'b' && g && g.wine) ? (T.wine | 0) : (item !== 'b' && g && g.rare) ? (T.rare | 0) : (item !== 'b' && g && g.stew) ? (T.stew | 0) : (item !== 'b' && g && g.roast) ? (T.roast | 0) : stock(item); }
+        function stockFor(item, g) { return (item === 'b' && g && g.wine) ? (T.wine | 0) : (item !== 'b' && g && g.rare) ? (T.rare | 0) : (item !== 'b' && g && g.stew) ? stewN() : (item !== 'b' && g && g.roast) ? (T.roast | 0) : stock(item); }
         function takeItem(w) {
             let m = null; const sp = new THREE.Vector3();
             w.cw = null;
@@ -4539,7 +4558,7 @@ window.onerror = function(msg, src, line, col, err) {
             } else if (w.item !== 'b' && w.guest && w.guest.rare) {
                 T.rare--; w.cw = 'r'; m = Items2.mesh('rareFish'); sp.set(R.grp.position.x + TAV.RARE[0], 0.5, R.grp.position.z + TAV.RARE[1]);
             } else if (w.item !== 'b' && w.guest && w.guest.stew) {
-                T.stew--; w.cw = 's'; m = Items2.mesh('stew'); if (m) m.userData.upright = true; { const q = stockPick('stew') || TAV.STEW; sp.set(R.grp.position.x + q[0], 0.6, R.grp.position.z + q[1] - 2.3); }
+                stewTake(); w.cw = 's'; m = Items2.mesh('stew'); if (m) m.userData.upright = true; { const q = stockPick('stew') || TAV.STEW; sp.set(R.grp.position.x + q[0], 0.6, R.grp.position.z + q[1] - 2.3); }
             } else if (w.item !== 'b' && w.guest && w.guest.roast) {
                 T.roast--; w.cw = 'm'; m = plated(Items2.mesh('pieczen') || Items2.mesh('meat')); { const q = stockPick('meat'); if (q) sp.set(R.grp.position.x + q[0], 0.6, R.grp.position.z + q[1] - 2.3); else sp.set(R.grp.position.x - 5, 1.0, R.grp.position.z + 0.6); }
             } else if (w.item === 'b') {
@@ -4566,7 +4585,7 @@ window.onerror = function(msg, src, line, col, err) {
             const m = w.carry; w.carry = null;
             if (!m) return;
             const sp = new THREE.Vector3(); m.getWorldPosition(sp); if (m.parent) m.parent.remove(m); scene.add(m); m.position.copy(sp);
-            if (w.cw) { if (w.cw === 'w') T.wine++; else if (w.cw === 's') T.stew++; else if (w.cw === 'm') T.roast++; else T.rare++; w.cw = null; scene.remove(m); return; }
+            if (w.cw) { if (w.cw === 'w') T.wine++; else if (w.cw === 's') stewBack(); else if (w.cw === 'm') T.roast++; else T.rare++; w.cw = null; scene.remove(m); return; }
             if (w.item === 'b') { T.brew.out++; addBeerVisual(m, sp); return; }
             const fac = facilities.kominek;
             fac.output++;
@@ -4700,11 +4719,15 @@ window.onerror = function(msg, src, line, col, err) {
         }
         // v234: ramki karczmy można przestawiać – po zmianie pozycji (tablice TAV) poprawia meshe i stosy
         const MOVE_ARR = { brewIn: 'BREW_IN', brewWater: 'BREW_WIN', brewOut: 'BREW_OUT', spice: 'SPICE', kasa: 'KASA' };
+        const ZOFF = {};   // v286: przesunięcia pozostałych ramek (rozbudowy, kelner, barman, murki, grajek…)
+        function zoneArr(k) { if (MOVE_ARR[k]) return TAV[MOVE_ARR[k]]; if (/^t\d+$/.test(k)) return TAV.TABLES[+k.slice(1)] || null; return null; }
         function applyLayout() {
             if (!R.grp || !R.zones) return;
             TAV.BAR_PICK[0] = TAV.BREW_OUT[0] + 2.1; TAV.BAR_PICK[1] = TAV.BREW_OUT[1];
             TAV.BREW_DROP[0] = TAV.BREW_IN[0] - 1.8; TAV.BREW_DROP[1] = TAV.BREW_IN[1];
-            R.zones.forEach(z => { const a = MOVE_ARR[z.key] && TAV[MOVE_ARR[z.key]]; if (!a) return; z.x = a[0]; z.z = a[1]; z.mesh.position.x = a[0]; z.mesh.position.z = a[1]; z.tp.mesh.position.x = a[0]; z.tp.mesh.position.z = a[1]; });
+            R.zones.forEach(z => { const a = zoneArr(z.key); let x, zz;
+                if (a) { x = a[0]; zz = a[1]; } else { if (z.bx === undefined) { z.bx = z.x; z.bz = z.z; } const o = ZOFF[z.key]; x = z.bx + (o ? o.X : 0); zz = z.bz + (o ? o.Z : 0); }
+                z.x = x; z.z = zz; z.mesh.position.x = x; z.mesh.position.z = zz; z.tp.mesh.position.x = x; z.tp.mesh.position.z = zz; });
             R.brewIn.forEach((m, i) => { if (m.parent === R.grp) m.position.copy(brewInPos(i)); });
             R.brewOut.forEach((m, i) => { if (m.parent === R.grp) m.position.copy(brewOutPos(i)); });
             R.kasaStack.forEach((m, i) => { if (m.parent === R.grp) m.position.copy(kasaPos(i)); });
@@ -4934,7 +4957,7 @@ window.onerror = function(msg, src, line, col, err) {
             if (!R.deck || !R.grp || !state.tavern || !state.tavern.built) return;
             const gp = R.grp.position, pp = playerGroup.position;
             const lx = pp.x - gp.x, lz = pp.z - gp.z;
-            if (lx < -22 || lx > 34 || lz < TAV.Z0 - 3 || lz > 10) return;
+            if (lx < TAV.WX0 - 3 || lx > TAV.EX1 + 3 || lz < TAV.Z0 - 3 || lz > (TAV.DECK_Z4 || 28) + 3) return;   // v286: ramki można postawić w całej karczmie
             if (now > state.timers.nextDrop) {
                 for (const z of R.zones) {
                     if (!z.vis || !z.pay) continue;
@@ -4979,7 +5002,8 @@ window.onerror = function(msg, src, line, col, err) {
         function update(now) {
             if (!R.deck || !R.grp) return;
             syncZones();
-            if (state.tavern && state.tavern.kominekBuilt && now >= T.nextGuest) {
+            const open = tavOpenNow();   // v286: bez gracza na serwerze karczma zamknięta
+            if (open && state.tavern && state.tavern.kominekBuilt && now >= T.nextGuest) {
                 T.nextGuest = now + (60 / wantPerMin()) * (0.7 + rand() * 0.6);
                 if (R.guests.length < 30 && tablesOwned() > 0) {
                     spawnGuest();
@@ -4990,7 +5014,8 @@ window.onerror = function(msg, src, line, col, err) {
                 }
             }
             updateBrewery(now);
-            updateGuests(now); updateWaiters(now); updatePorter();
+            if (open) { updateGuests(now); updateWaiters(now); }
+            updatePorter();
             visuals(now);
         }
 
@@ -5245,7 +5270,7 @@ window.onerror = function(msg, src, line, col, err) {
 
         return {
             reset, restore, serialize, hash, onDeckBuilt, onGrillBuilt, buildFence, playerStep, update, updateTexts,
-            grillCap, grillOutCap, brewPut, spiceCap, applyLayout, level: () => (T ? T.level | 0 : 0), waitersInfo: () => (R.waiters || []).map(w => ({ bar: !!w.bar, st: w.state, item: w.item, cw: w.cw, up: !!(w.carry && w.carry.userData && w.carry.userData.upright), pk: w.pk })), zoneRects: () => (R.zones || []).filter(z => z.vis).map(z => ({ key: z.key, x: z.x, z: z.z, w: z.w, h: z.h })), maskDeco, afterDeco, underDeck, onMoved, beerMesh: () => beerMesh(), deckFloor: (cx, w) => deckFloor(cx, w), spiceOk, useSpice,
+            grillCap, grillOutCap, brewPut, spiceCap, applyLayout, ZOFF, level: () => (T ? T.level | 0 : 0), waitersInfo: () => (R.waiters || []).map(w => ({ bar: !!w.bar, st: w.state, item: w.item, cw: w.cw, up: !!(w.carry && w.carry.userData && w.carry.userData.upright), pk: w.pk })), zoneRects: () => (R.zones || []).filter(z => z.vis).map(z => ({ key: z.key, x: z.x, z: z.z, w: z.w, h: z.h })), maskDeco, afterDeco, underDeck, onMoved, beerMesh: () => beerMesh(), deckFloor: (cx, w) => deckFloor(cx, w), spiceOk, useSpice,
             makeLabel: (w, h) => tavText(w, h),
             brewTeamPos: () => (T && T.brew.own && T.brew.busy && T.brew.in > 0 && brewTeam() >= 2) ? new THREE.Vector3(R.grp.position.x + (TAV.BREW_IN[0] + TAV.BREW_OUT[0]) / 2, 0, R.grp.position.z + TAV.BREW_IN[1]) : null,
             wantPerMin: () => wantPerMin(), groupMax: () => groupMax(), spawnNoble, buildLevel3: () => buildLevel3(),
@@ -14320,36 +14345,121 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         frames() { const T = Tavern.T; return T && T.brew && T.brew.own && state.tavern && state.tavern.built ? [{ x: BREWV.X, z: BREWV.Z, w: 5.6, h: 3.2, vis: true }] : []; } });
 
     // =====================================================================
-    // v285: GRILL do przestawienia (⚙️ przeciągnij) – piec, ramki ryb, pomocnik, szyld i okap idą razem;
-    // kelner i tragarz chodzą do nowego miejsca
+    // v285/v286: GRILL do przestawienia (⚙️ przeciągnij) – osobno: piec (z pomocnikiem, szyldem, okapem i rybami na ruszcie),
+    // ramka RYB (tragarz zrzuca tam) i ramka PIECZONYCH (kelner bierze stamtąd)
     // =====================================================================
-    const GRILLOFF = { X: 0, Z: 0 }, GRILL_BASE = { PICKUP: [TAV.PICKUP[0], TAV.PICKUP[1]], DROP: [TAV.PORTER_DROP[0], TAV.PORTER_DROP[1]] };
-    { const _gfp = getFacilityPileLocal; getFacilityPileLocal = function (index, isOutput, facKey) { const v = _gfp(index, isOutput, facKey); if (facKey === 'kominek' && v) { v.x += GRILLOFF.X; v.z += GRILLOFF.Z; } return v; }; }
+    const GRILLOFF = { X: 0, Z: 0 }, GIN = { X: 0, Z: 0 }, GOUT = { X: 0, Z: 0 };
+    const GRILL_BASE = { PICKUP: [TAV.PICKUP[0], TAV.PICKUP[1]], DROP: [TAV.PORTER_DROP[0], TAV.PORTER_DROP[1]] };
+    { const _gfp = getFacilityPileLocal; getFacilityPileLocal = function (index, isOutput, facKey) { const v = _gfp(index, isOutput, facKey); if (facKey === 'kominek' && v) { const o = isOutput ? GOUT : GRILLOFF; v.x += o.X; v.z += o.Z; } return v; }; }
     function grillObjs() {
         const tg = worldObjects.tavernGroup, wo = worldObjects, tp = wo.textPlanes || {}, out = []; if (!tg) return out;
-        tg.children.forEach(c => { if (c.userData && (c.userData.kp || c.userData.gdeco)) out.push(c); });
-        [wo.kominekInputZone, wo.kominekHelperZone, wo.kominekOutputZone, tp.kominekInput && tp.kominekInput.mesh, tp.kominekHelper && tp.kominekHelper.mesh, tp.kominekOutput && tp.kominekOutput.mesh, wo.helperFigs && wo.helperFigs.kominek]
-            .forEach(o => { if (o && o.parent === tg && out.indexOf(o) < 0) out.push(o); });
+        const put = (o, off) => { if (o && o.parent === tg && !out.some(q => q[0] === o)) out.push([o, off]); };
+        [wo.kominekInputZone, tp.kominekInput && tp.kominekInput.mesh].forEach(o => put(o, GIN));
+        [wo.kominekOutputZone, tp.kominekOutput && tp.kominekOutput.mesh].forEach(o => put(o, GOUT));
+        tg.children.forEach(c => { if (c.userData && (c.userData.kp || c.userData.gdeco)) put(c, GRILLOFF); });
+        [wo.kominekHelperZone, tp.kominekHelper && tp.kominekHelper.mesh, wo.helperFigs && wo.helperFigs.kominek].forEach(o => put(o, GRILLOFF));
         return out;
     }
     function grillOffApply(piles) {
-        grillObjs().forEach(o => { const u = o.userData; if (!u.gb) u.gb = [o.position.x, o.position.z]; o.position.x = u.gb[0] + GRILLOFF.X; o.position.z = u.gb[1] + GRILLOFF.Z; });
+        grillObjs().forEach(([o, off]) => { const u = o.userData; if (!u.gb) u.gb = [o.position.x, o.position.z]; o.position.x = u.gb[0] + off.X; o.position.z = u.gb[1] + off.Z; });
         if (!piles) return;
         const f = facilities.kominek, tg = worldObjects.tavernGroup; if (!f || !tg) return;
         (f.visualsIn || []).forEach((m, i) => { if (m && m.parent === tg) m.position.copy(getFacilityPileLocal(i, false, 'kominek')); });
         (f.visualsOut || []).forEach((m, i) => { if (m && m.parent === tg) m.position.copy(getFacilityPileLocal(i, true, 'kominek')); });
     }
-    MV.add('tv_grill', 'GRILL', [[GRILLOFF, ['X'], ['Z']]], [], { local: true, zone: 'grillc',
+    const grillOn = () => !!(state.tavern && state.tavern.built && state.tavern.kominekBuilt);
+    MV.add('tv_grill', 'GRILL (piec)', [[GRILLOFF, ['X'], ['Z']]], [], { local: true, zone: 'grillc',
         frames() {
-            if (!(state.tavern && state.tavern.built && state.tavern.kominekBuilt)) return [];
-            const X = GRILLOFF.X, Z = GRILLOFF.Z, hz = worldObjects.kominekHelperZone;
-            const r = [{ x: -9 + X, z: Z, w: 3, h: 3, vis: true }, { x: -5 + X, z: Z, w: 2.8, h: 2.6, vis: true }, { x: -1 + X, z: Z, w: 3, h: 3, vis: true }];
+            if (!grillOn()) return [];
+            const X = GRILLOFF.X, Z = GRILLOFF.Z, hz = worldObjects.kominekHelperZone, r = [{ x: -5 + X, z: Z, w: 2.8, h: 2.6, vis: true }];
             if (hz && hz.visible) r.push({ x: -5 + X, z: 2 + Z, w: 3, h: 3, vis: true });
             return r;
         },
-        onOff() { TAV.PICKUP[0] = GRILL_BASE.PICKUP[0] + GRILLOFF.X; TAV.PICKUP[1] = GRILL_BASE.PICKUP[1] + GRILLOFF.Z; TAV.PORTER_DROP[0] = GRILL_BASE.DROP[0] + GRILLOFF.X; TAV.PORTER_DROP[1] = GRILL_BASE.DROP[1] + GRILLOFF.Z; },
+        post() { grillOffApply(true); } });
+    MV.add('tv_grillIn', 'RYBY DO GRILLA', [[GIN, ['X'], ['Z']]], [], { local: true, zone: 'grillin',
+        frames() { return grillOn() ? [{ x: -9 + GIN.X, z: GIN.Z, w: 3, h: 3, vis: true }] : []; },
+        onOff() { TAV.PORTER_DROP[0] = GRILL_BASE.DROP[0] + GIN.X; TAV.PORTER_DROP[1] = GRILL_BASE.DROP[1] + GIN.Z; },
+        post() { grillOffApply(true); } });
+    MV.add('tv_grillOut', 'PIECZONE RYBY', [[GOUT, ['X'], ['Z']]], [], { local: true, zone: 'grillout',
+        frames() { return grillOn() ? [{ x: -1 + GOUT.X, z: GOUT.Z, w: 3, h: 3, vis: true }] : []; },
+        onOff() { TAV.PICKUP[0] = GRILL_BASE.PICKUP[0] + GOUT.X; TAV.PICKUP[1] = GRILL_BASE.PICKUP[1] + GOUT.Z; },
         post() { grillOffApply(true); } });
     w2mod({ key: 'grillmv', update() { grillOffApply(false); }, afterDeco() { grillOffApply(true); }, render() { grillOffApply(false); } });
+    // zapis z v285 (cały grill razem) – ramki ryb idą tam, gdzie piec
+    { const lm = W2.mods.find(m => m.key === 'layout'); if (lm && lm.restore) { const _r = lm.restore.bind(lm);
+        lm.restore = function (v) { if (v && typeof v === 'object' && Array.isArray(v.tv_grill) && !v.tv_grillIn && !v.tv_grillOut) v = Object.assign({}, v, { tv_grillIn: v.tv_grill.slice(), tv_grillOut: v.tv_grill.slice() }); return _r(v); }; } }
+
+    // =====================================================================
+    // v286: KAŻDA RAMKA W KARCZMIE DO PRZESTAWIENIA – stoliki do kupienia, rozbudowy, kelner, barman, murki, tragarz,
+    // grajek, kupno browaru, ulepszenia (okna, krzesła, dekoracje, żyrandol, kielichy, witraż)
+    // =====================================================================
+    { const ZN = { exp0: 'ROZBUDOWA', exp1: 'TARAS', grill: 'GRILL – ulepszenie', waiter: 'KELNER', exp2: 'KARCZMA III', expd: 'SALA W DÓŁ', exp3: 'TARAS II',
+                   barman: 'BARMAN', walls: 'MURKI', porter: 'TRAGARZ', music: 'GRAJEK', brew: 'BROWAR – kupno' };
+      const zf = k => () => (Tavern.zoneRects ? Tavern.zoneRects() : []).filter(z => z.key === k).map(z => ({ x: z.x, z: z.z, w: z.w, h: z.h, vis: true }));
+      const post = () => { if (Tavern.applyLayout) Tavern.applyLayout(); };
+      Object.keys(ZN).forEach(k => { const o = Tavern.ZOFF[k] = { X: 0, Z: 0 }; MV.add('tz_' + k, ZN[k], [[o, ['X'], ['Z']]], [], { local: true, zone: k, post, frames: zf(k) }); });
+      TAV.TABLES.forEach((t, i) => MV.add('tz_t' + i, 'STOLIK', [[t, [0], [1]]], [], { local: true, zone: 't' + i, post, frames: zf('t' + i) }));
+      const tu = W2.mods.find(m => m.key === 'tavup');
+      if (tu) {
+          Object.keys(TAVUP).forEach(k => { if (TAVUP[k].lz === undefined) TAVUP[k].lz = TAV.FZ; });
+          tu.pos = function (k) { const g = worldObjects.tavernGroup, d = TAVUP[k]; return g && d ? { x: g.position.x + d.lx, z: g.position.z + (d.lz !== undefined ? d.lz : TAV.FZ) } : null; };
+          Object.keys(TAVUP).forEach(k => MV.add('tu_' + k, TAVUP[k].title, [[TAVUP[k], ['lx'], ['lz']]], ['tavup'], { frames() { const m = W2.mods.find(q => q.key === 'tavup'); return m && m.R && m.R.f && m.R.f[k] ? [m.R.f[k]] : []; } }));
+      } }
+
+    // =====================================================================
+    // v286: NOWA RAMKA NIE STAJE NA STAREJ – gdy w karczmie pojawia się ramka (nowa rzecz, kolejny poziom),
+    // a jej miejsce jest zajęte, sama przesuwa się na najbliższe wolne miejsce (u wszystkich tak samo)
+    // =====================================================================
+    const TAVU = id => /^(tv_|tz_|ts_|tu_)/.test(id);
+    w2mod({ key: 'vvis', defaults() { return {}; },
+        restore(v) { const o = {}; if (v && typeof v === 'object') Object.keys(v).forEach(k => { if (v[k]) o[k] = 1; }); state.w2.vvis = o; },
+        update() {
+            if (!state.tavern || !state.tavern.built || !worldObjects.tavernGroup) return;
+            const V = state.w2.vvis || (state.w2.vvis = {}), L = state.w2.layout || {}, fresh = [];
+            MV.units().forEach(id => { if (!TAVU(id)) return; const vis = MV.frames(id).length > 0; if (vis && !V[id]) fresh.push(id); if (vis) V[id] = 1; else delete V[id]; });
+            if (!fresh.length) return;
+            fresh.sort((a, b) => (L[a] ? 1 : 0) - (L[b] ? 1 : 0));   // najpierw to, czego gracz nie ustawiał
+            fresh.forEach(id => MV.unstick(id, false));
+        } });
+
+    // =====================================================================
+    // v286: GULASZ – bez osobnej ramki w karczmie: kelnerzy biorą gulasz prosto z ODBIORU kuchni.
+    // Zapas z dawnej ramki trafia do kuchni, tragarz „gulasz: kuchnia → karczma” niepotrzebny – zwrot monet
+    // =====================================================================
+    { const tv = W2.mods.find(m => m.key === 'tavstock'); if (tv) { const v0 = tv.vis.bind(tv); tv.vis = function (k) { return k === 'stew' ? false : v0(k); }; } }
+    { const r = RP.find(q => q.key === 'karG'); if (r) r.ok = () => false; }
+    w2mod({ key: 'fix286', defaults() { return { stew: 0 }; }, restore(v) { state.w2.fix286 = { stew: v && v.stew ? 1 : 0 }; },
+        update() {
+            const F = state.w2.fix286, T = Tavern.T; if (!F || F.stew || !T) return; F.stew = 1;
+            const K = state.w2.ws2_kuchnia;
+            if ((T.stew | 0) > 0 && K && K.own) { K.out = (K.out | 0) + (T.stew | 0); T.stew = 0; }
+            const X = state.w2.rpx && state.w2.rpx.karG;
+            if (X && (X.c | 0) > 0) {
+                const tri = n => n * (n + 1) / 2, back = 400 * tri(X.c | 0) + 250 * tri(X.s | 0) + 250 * tri(X.k | 0);
+                state.bank = (state.bank || 0) + back; state.w2.rpx.karG = { c: 0, s: 0, k: 0 }; if (state.w2.rp) state.w2.rp.karG = [];
+                if (curCtx === localCtx()) showToast('🧺 Tragarz gulaszu już niepotrzebny (kelnerzy biorą z kuchni) – ' + back + ' monet do schowka w namiocie');
+            }
+        } });
+
+    // =====================================================================
+    // v286: KARCZMA ZAMKNIĘTA, gdy na serwerze nie ma żadnego gracza (brak menadżera) – napis nad bramą,
+    // a po powrocie gracza komunikat, że karczma znów działa
+    // =====================================================================
+    w2mod({ key: 'tavshut', defaults() { return { c: 0, at: 0 }; }, restore(v) { state.w2.tavshut = { c: v && v.c ? 1 : 0, at: 0 }; },
+        R: null, reset() { this.R = { shown: -1 }; },
+        update(now) {
+            const S = state.w2.tavshut; if (!S || !state.tavern || !state.tavern.built) return;
+            if (!tavOpenNow()) S.c = 1; else if (S.c) { S.c = 0; S.at = now; }
+        },
+        render() {
+            const S = state.w2.tavshut, tg = worldObjects.tavernGroup; if (!S || !tg || !state.tavern || !state.tavern.built) return;
+            if (!tavOpenNow()) FloatLab.show('tavshut', tg.position.x + 4.5, 3.4, tg.position.z + TAV.Z0, 'beer', 'ZAMKNIĘTE', 1.0);
+            if (S.at && this.R.shown !== S.at && simNow - S.at < 8) { this.R.shown = S.at; showToast('🍺 Karczma znów otwarta. Gdy na serwerze nie ma żadnego gracza, karczma jest zamknięta (brak menadżera) – goście nie przychodzą, kelnerzy nie pracują.'); }
+        } });
+
+    // v286: widoczność ramek wina i ulepszeń liczona w symulacji (nie tylko przy rysowaniu) – auto-miejsce i sprawdzanie tak samo u wszystkich
+    ['tavup', 'tavstock'].forEach(key => { const m = W2.mods.find(q => q.key === key); if (!m) return; const u0 = m.update;
+        m.update = function (now) { if (u0) u0.call(this, now); const R = this.R; if (R && R.f) for (const k in R.f) { const f = R.f[k]; if (f) f.vis = !!this.vis(k); } }; });
 
     // v285: raz po wczytaniu – ramki wina/gulaszu/pieczeni, które nachodzą na stoliki lub inne ramki, wracają na swoje miejsce
     // (karczma jest szersza); browar przy zakupie (i w starych zapisach) staje tam, gdzie jest wolne miejsce
