@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v272</title>
+    <title>Gra Idle Drwal v273</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v272';
+    const GAME_VERSION = 'v273';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -9109,6 +9109,7 @@ window.onerror = function(msg, src, line, col, err) {
         reset() { if (this.R && this.R.stars && this.R.stars.parent) this.R.stars.parent.remove(this.R.stars); this.R = { mesh: null, club: {} }; },
         S() { return state.w2.bandit; },
         clubs() { return (state.wage | 0) >= BANDIT.CLUB; },
+        guard(k) { const D = state.w2 && state.w2.bdef; return !!(D && D[k]); },   // v273: obrona kupiona w menu zakładu
         blocked(k) { const S = state.w2 && state.w2.bandit; return !!(S && S.block[k] && simNow < S.block[k]); },
         targets() { return ['sawmill', 'sickle', 'herb', 'threshing'].filter(k => facilities[k] && facilities[k].unlocked && facilities[k].helperUnlocked && worldObjects[k + 'Group'] && worldObjects[k + 'Group'].visible); },
         facPos(k) { const g = worldObjects[k + 'Group']; return g ? { x: g.position.x, z: g.position.z + 1.6 } : null; },
@@ -9124,7 +9125,7 @@ window.onerror = function(msg, src, line, col, err) {
                 const side = Math.floor(rand() * 4);
                 S.x = side === 0 ? -47 : side === 1 ? 47 : -40 + rand() * 80; S.z = side === 2 ? -47 : side === 3 ? 22 : -40 + rand() * 60;
                 S.on = 1; S.st = 'GO';
-                showToast('🦹 Rozbójnik idzie na pomocnika przy: ' + facilities[S.fac].title + '! Przegoń go (podejdź) albo daj podwyżki (od 3. – pałki)');
+                showToast(this.clubs() || this.guard(S.fac) ? '🦹 Łobuz idzie na: ' + facilities[S.fac].title + ' – pomocnik ma pałkę, przegoni go' : '🦹 Łobuz idzie na pomocnika przy: ' + facilities[S.fac].title + '! Przegoń go (podejdź) albo kup „Obronę przed łobuzem” w menu zakładu');
                 return;
             }
             const p = this.facPos(S.fac); if (!p) { S.on = 0; return; }
@@ -9140,7 +9141,7 @@ window.onerror = function(msg, src, line, col, err) {
             }
             if (S.st === 'GO') {
                 const dx = p.x - S.x, dz = p.z - S.z, d = Math.sqrt(dx * dx + dz * dz);
-                if (this.clubs() && d < BANDIT.SCARE) { S.st = 'RUN'; S.chased++; showToast('🏏 Pomocnicy z pałkami przegonili rozbójnika!'); return; }
+                if ((this.clubs() || this.guard(S.fac)) && d < BANDIT.SCARE) { S.st = 'RUN'; S.chased++; showToast('🏏 Pomocnik z pałką przegonił łobuza!'); return; }
                 if (d < 1.2) { S.st = 'BEAT'; S.t = now + 2.0; return; }
                 const st = BANDIT.SPEED * DT; S.x += dx / d * st; S.z += dz / d * st;
             } else if (S.st === 'BEAT') {
@@ -9190,10 +9191,10 @@ window.onerror = function(msg, src, line, col, err) {
                 FloatLab.show('stun' + k, p.x, 2.6, p.z, 'bandit', '💫 ' + Math.max(0, Math.ceil(S.block[k] - now)) + ' s', 0.85, '#FFAB91');
             }
             // pałki przy pomocnikach (od 3. podwyżki)
-            const on = this.clubs();
+            const all = this.clubs();
             this.targets().forEach(k => {
                 let c = this.R.club[k];
-                const p = this.facPos(k); if (!p) return;
+                const p = this.facPos(k), on = all || this.guard(k); if (!p) return;
                 if (on && !c) { c = this.R.club[k] = bakeItem('club', () => { const g = new THREE.Group(); const h = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, 0.9, 6), new THREE.MeshLambertMaterial({ color: 0x6D4C41 })); h.position.y = 0.45; g.add(h); return g; }); scene.add(c); }
                 if (c) { if (c.parent !== scene) scene.add(c); c.visible = on; c.position.set(p.x + 0.9, 0.35, p.z - 1.0); c.rotation.z = -0.5; }
             });
@@ -13706,6 +13707,20 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 if (Areas.R) Areas.R.vkey = '';   // las przelicza się: w lesie łowieckim zostają tylko prawdziwe drzewa
             } });
     }
+
+    // v273: OBRONA PRZED ŁOBUZEM – w menu każdego zakładu, na który chodzi łobuz (piła, sierp, zioła, młyn):
+    // pomocnik dostaje pałkę i sam przegania łobuza, zanim ten go pobije (jak pałki z Podwyżki od 3. poziomu, ale dla jednego zakładu)
+    w2mod({ key: 'bdef', defaults() { return {}; }, restore(v) { const o = {}; if (v && typeof v === 'object') Object.keys(v).forEach(k => { if (/^[a-z0-9_]+$/.test(k) && v[k]) o[k] = 1; }); state.w2.bdef = o; } });
+    ['sawmill', 'sickle', 'herb', 'threshing'].forEach(k => {
+        SHOP_ITEMS.push({ k: 'x_def_' + k, ext: true, icon: 'bandit', name: 'Obrona przed łobuzem',
+            desc: () => Bandits.guard(k) ? 'Pomocnik ma pałkę – sam przegania łobuza, zakład nie stanie' : Bandits.clubs() ? 'Pomocnicy mają już pałki z Podwyżki (od 3. poziomu)' : 'Pomocnik dostaje pałkę i sam przegania łobuza – bez tego łobuz go pobije i zakład stoi 3 minuty',
+            price: () => 300, ownText: '✔ ma pałkę', lockText: 'najpierw pomocnik',
+            status: () => Bandits.guard(k) || Bandits.clubs() ? 'own' : facilities[k] && facilities[k].unlocked && facilities[k].helperUnlocked ? 'ok' : 'lock',
+            apply: () => { if (Bandits.guard(k)) return; if (!state.w2.bdef) state.w2.bdef = {}; state.w2.bdef[k] = 1; if (curCtx === localCtx()) showToast('🏏 Pomocnik przy: ' + facilities[k].title + ' ma pałkę – łobuz nie ma szans'); } });
+        const D = FAC_UI[k]; if (!D) return;
+        let i = D.it.indexOf('x_home_' + k); if (i < 0) i = D.it.indexOf('x_hlp_' + k);
+        D.it.splice(i >= 0 ? i + 1 : 0, 0, 'x_def_' + k); PANEL_ONLY.add('x_def_' + k);
+    });
 
     init();
 
