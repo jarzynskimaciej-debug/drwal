@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v274</title>
+    <title>Gra Idle Drwal v275</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v274';
+    const GAME_VERSION = 'v275';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -2057,14 +2057,14 @@ window.onerror = function(msg, src, line, col, err) {
         });
         // Ryby od wędkarza
         if (state.fishing.unlocked) {
-            for (let i = 0; i < Math.min(piles.fishOut | 0, state.fishing.maxOut | 0, LIM); i++) {
+            for (let i = 0; i < Math.min(piles.fishOut | 0, outCap('fishing', state.fishing.maxOut | 0)); i++) {
                 const m = createFishMesh(); m.position.copy(getFacilityPileLocal(i, true, 'fishing')); wo.fishingGroup.add(m); wo.visualFishStack.push(m);
             }
         }
         // Kamienie od pomocnika
         if (state.stoneHelper.unlocked) {
             const gpos = wo.stoneOutGroup.position;
-            for (let i = 0; i < Math.min(piles.stoneOut | 0, state.stoneHelper.maxOut | 0, LIM); i++) {
+            for (let i = 0; i < Math.min(piles.stoneOut | 0, outCap('mine', state.stoneHelper.maxOut | 0)); i++) {
                 const cols = 3, perLayer = 9, layer = Math.floor(i / perLayer), idx = i % perLayer, col = idx % cols, row = Math.floor(idx / cols);
                 const m = new THREE.Mesh(geoStone, matStone);
                 m.position.set(gpos.x + (col - 1) * 0.65, layer * 0.35 + 0.1, gpos.z + (row - 1) * 0.65);
@@ -2073,7 +2073,7 @@ window.onerror = function(msg, src, line, col, err) {
         }
         // Pszenica zebrana przez pomocnika (ramka GOTOWE przy polu)
         // od v205 skup ma osobny stos pszenicy; starsze zapisy liczyły oba stosy razem
-        const extraWheat = Math.max(0, Math.min((piles.wheatStack | 0) - (piles.v5 ? 0 : (state.dropZone.wheat | 0)), LIM));
+        const extraWheat = Math.max(0, Math.min((piles.wheatStack | 0) - (piles.v5 ? 0 : (state.dropZone.wheat | 0)), gotCap('wheat')));
         for (let i = 0; i < extraWheat; i++) {
             const pi = wo.visualWheatStack.length;
             const cols = 3, col = pi % cols, row = Math.floor(pi / cols) % 4, layer = Math.floor(pi / (cols * 4));
@@ -2082,12 +2082,12 @@ window.onerror = function(msg, src, line, col, err) {
         }
         // Klejnoty z kopalni
         wo.visualGemStack = [];
-        if (Array.isArray(piles.gems) && wo.stoneOutGroup) piles.gems.slice(0, 60).forEach((k, i) => {
+        if (Array.isArray(piles.gems) && wo.stoneOutGroup) piles.gems.slice(0, gotCap('gems')).forEach((k, i) => {
             const m = gemMesh(k ? 1 : 0); m.userData.gem = k ? 1 : 0; m.position.copy(Mine.gemLocal(i)); wo.stoneOutGroup.add(m); wo.visualGemStack.push(m);
         });
         // Snopki przy młynie
         wo.visualSnopkiStack = wo.visualSnopkiStack || [];
-        for (let i = 0; i < Math.min(piles.snopki | 0, LIM); i++) {
+        for (let i = 0; i < Math.min(piles.snopki | 0, gotCap('threshing')); i++) {
             const col = i % 4, row = Math.floor(i / 4);
             const m = createSnopekMesh(); m.position.set(3.5 + col * 0.6 - 0.9, 0.15 + row * 0.2, -4 + (col % 2) * 0.3 - 0.15);
             wo.threshingGroup.add(m); wo.visualSnopkiStack.push(m);
@@ -4112,15 +4112,24 @@ window.onerror = function(msg, src, line, col, err) {
             const W = 0x6B4226, B = 0x5A3418;
             const Z = TAV.Z0;
             const p = [box(0.26, 3.0, 0.26, 3, 1.5, Z, W), box(0.26, 3.0, 0.26, 6, 1.5, Z, W),
-                       box(3.8, 0.26, 0.34, 4.5, 3.0, Z, B), box(3.3, 0.1, 0.18, 4.5, 2.62, Z, B),
-                       box(0.04, 0.4, 0.04, 3.55, 2.4, Z + 0.05, 0x222222), box(0.04, 0.4, 0.04, 5.45, 2.4, Z + 0.05, 0x222222),
-                       box(2.75, 0.95, 0.08, 4.5, 1.72, Z, 0x3E2A17)];
+                       box(3.8, 0.26, 0.34, 4.5, 3.0, Z, B), box(3.3, 0.1, 0.18, 4.5, 2.62, Z, B)];
+            // v275: szyld na własnym słupie obok bramy – przesunięty na północny zachód (lewo-góra ekranu), brama zostaje
+            const SX = 1.0, SZ = Z - 0.55, PX = SX - 1.05;
+            p.push(box(0.24, 3.0, 0.24, PX, 1.5, SZ, W), box(0.5, 0.12, 0.5, PX, 0.06, SZ, B), box(2.1, 0.14, 0.16, PX + 1.0, 2.72, SZ, B),
+                   box(0.1, 0.5, 0.1, PX + 0.3, 2.45, SZ, B),
+                   box(0.03, 0.42, 0.03, SX - 0.75, 2.45, SZ, 0x222222), box(0.03, 0.42, 0.03, SX + 0.75, 2.45, SZ, 0x222222),
+                   box(1.95, 0.92, 0.08, SX, 1.78, SZ - 0.04, 0x3E2A17));
             const m = vmesh(mergeC(p)); R.grp.add(m);
             [3, 6].forEach(x => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.32, 0.3), mats().glow); l.position.set(x, 3.3, Z); R.grp.add(l); });
-            R.sign = makeSign(2.6, 0.85); R.sign.position.set(4.5, 1.72, Z + 0.06); R.grp.add(R.sign);
+            R.sign = makeSign(1.8, 0.8); R.sign.position.set(SX, 1.78, SZ + 0.02); R.grp.add(R.sign);
             R.signVal = null;
         }
 
+        // v275: ucięta ściana (widok „domku dla lalek”): jasny tynk, ciemna listwa u dołu, jaśniejszy wierzch – ślad przecięcia ściany
+        const CUT = { H: 0.55, TH: 0.28, PL: 0xE9D9BC, CAP: 0xF7EEDC, BASE: 0x5D3A1A, BEAM: 0x6B4226 };
+        function cutWallX(P, x1, x2, z, h) { const H = h || CUT.H, L = x2 - x1, cx = (x1 + x2) / 2; P.push(box(L, H - 0.12, CUT.TH, cx, 0.12 + (H - 0.12) / 2, z, CUT.PL), box(L + 0.02, 0.12, CUT.TH + 0.04, cx, 0.06, z, CUT.BASE), box(L + 0.02, 0.05, CUT.TH + 0.06, cx, H + 0.025, z, CUT.CAP)); }
+        function cutWallZ(P, z1, z2, x, h) { const H = h || CUT.H, L = z2 - z1, cz = (z1 + z2) / 2; P.push(box(CUT.TH, H - 0.12, L, x, 0.12 + (H - 0.12) / 2, cz, CUT.PL), box(CUT.TH + 0.04, 0.12, L + 0.02, x, 0.06, cz, CUT.BASE), box(CUT.TH + 0.06, 0.05, L + 0.02, x, H + 0.025, cz, CUT.CAP)); }
+        function cutBeam(P, x, z, h) { const H = (h || CUT.H) + 0.06; P.push(box(0.36, H, 0.36, x, H / 2, z, CUT.BEAM)); }
         // ---------- płot karczmy z bramą (zastępuje stary płot z linii) ----------
         function buildFence(grp) {
             grp.children.filter(c => c.userData.tfence).forEach(c => { grp.remove(c); if (c.geometry) c.geometry.dispose(); });
@@ -4146,12 +4155,12 @@ window.onerror = function(msg, src, line, col, err) {
                 maskDeco();
                 return;
             }
-            for (let x = xmin; x <= xmax + 0.001; x += 3) { P.push(cyl(0.11, 0.13, 1.2, 6, x, 0.6, zmin, post)); if (!(T && T.level >= 4 && x > TAV.TERR_X[0] && x < TAV.TERR_X[1])) P.push(cyl(0.11, 0.13, 1.2, 6, x, 0.6, zmax, post)); }   // v241: bez słupków na środku tarasu
-            for (let z = zmin + 3; z <= zmax - 3 + 0.001; z += 3) { P.push(cyl(0.11, 0.13, 1.2, 6, xmin, 0.6, z, post)); P.push(cyl(0.11, 0.13, 1.2, 6, xmax, 0.6, z, post)); }
-            const railX = (x1, x2, z) => { [0.5, 1.0].forEach(y => P.push(box(x2 - x1, 0.09, 0.09, (x1 + x2) / 2, y, z, rail))); };
-            const railZ = (z1, z2, x) => { [0.5, 1.0].forEach(y => P.push(box(0.09, 0.09, z2 - z1, x, y, (z1 + z2) / 2, rail))); };
-            for (let x = xmin; x < xmax - 0.001; x += 3) { if (!inGap(x + 1.5)) railX(x, x + 3, zmin); if (!southGap(x + 1.5)) railX(x, x + 3, zmax); }
-            railZ(zmin, zmax, xmin); railZ(zmin, zmax, xmax);
+            // v275: zamiast płotka – zarys ściany jak w „domku dla lalek” (Simsy): wiemy, że ściana tam jest, ale widać wszystko ponad nią
+            const inTerr = x => !!(T && T.level >= 4 && x > TAV.TERR_X[0] + 0.01 && x < TAV.TERR_X[1] - 0.01);
+            for (let x = xmin; x < xmax - 0.001; x += 3) { if (!inGap(x + 1.5)) cutWallX(P, x, x + 3, zmin); if (!southGap(x + 1.5)) cutWallX(P, x, x + 3, zmax); }
+            cutWallZ(P, zmin, zmax, xmin); cutWallZ(P, zmin, zmax, xmax);
+            for (let x = xmin; x <= xmax + 0.001; x += 3) { cutBeam(P, x, zmin); if (!inTerr(x)) cutBeam(P, x, zmax); }
+            for (let z = zmin + 3; z <= zmax - 3 + 0.001; z += 3) { cutBeam(P, xmin, z); cutBeam(P, xmax, z); }
             const m = vmesh(mergeC(P)); m.userData.tfence = true; grp.add(m);
             maskDeco();
         }
@@ -4250,12 +4259,10 @@ window.onerror = function(msg, src, line, col, err) {
             R.grp.add(g);
         }
         function terrRail(grp) {   // balustrada tarasu (z przejściem do portu)
-            const P = [], post = 0x8B6508, rail = 0x9C7A3C, x0 = TAV.TERR_X[0], x1 = TAV.TERR_X[1], z0 = TAV.DECK_Z3, z1 = TAV.DECK_Z4;
-            const gap = x => x > 3 && x < 6;
-            for (let x = x0; x <= x1 + 0.001; x += 2) if (!gap(x)) P.push(cyl(0.09, 0.11, 1.0, 6, x, 0.5, z1, post));
-            for (let z = z0 + 2; z <= z1 - 0.001; z += 2) { P.push(cyl(0.09, 0.11, 1.0, 6, x0, 0.5, z, post)); P.push(cyl(0.09, 0.11, 1.0, 6, x1, 0.5, z, post)); }
-            [[x0, 3], [6, x1]].forEach(([a, b2]) => P.push(box(b2 - a, 0.08, 0.08, (a + b2) / 2, 0.9, z1, rail)));
-            P.push(box(0.08, 0.08, z1 - z0, x0, 0.9, (z0 + z1) / 2, rail), box(0.08, 0.08, z1 - z0, x1, 0.9, (z0 + z1) / 2, rail));
+            const P = [], x0 = TAV.TERR_X[0], x1 = TAV.TERR_X[1], z0 = TAV.DECK_Z3, z1 = TAV.DECK_Z4;
+            // v275: taras też bez płotka – niski zarys ściany (z przejściem do portu)
+            cutWallX(P, x0, 3, z1, 0.45); cutWallX(P, 6, x1, z1, 0.45); cutWallZ(P, z0, z1, x0, 0.45); cutWallZ(P, z0, z1, x1, 0.45);
+            [[x0, z1], [3, z1], [6, z1], [x1, z1], [x0, z0], [x1, z0]].forEach(([x, z]) => cutBeam(P, x, z, 0.45));
             const m = vmesh(mergeC(P)); m.userData.tfence = true; grp.add(m);
         }
         function buildLevel3() {
@@ -6750,7 +6757,9 @@ window.onerror = function(msg, src, line, col, err) {
             const sh = state.stoneHelper; if (!sh.unlocked) return;
             const L = 6.0 / WK('mine');
             if (!(sh.cyc > 0) || sh.cyc > now) sh.cyc = now;
-            if (now - sh.cyc < L) return;
+            // v275: ramka kamieni pełna – wózek stoi pusty przy ramce i czeka, aż ktoś zabierze kamienie albo rozbuduje ramkę
+            if (sh.wait) { sh.cyc = now; if (!this.full()) sh.wait = 0; return; }
+            if (now - sh.cyc < L) { if (now - sh.cyc < 0.03 && this.full()) { sh.wait = 1; sh.cyc = now; } return; }
             sh.cyc = now;
             const D = this.dump();
             for (let k = 0, kn = cartN(); k < kn; k++) {   // v242: wózek rozbudowany – 3, 6, 9, 12 kamieni naraz
@@ -6768,7 +6777,9 @@ window.onerror = function(msg, src, line, col, err) {
                     if (sh.gemCnt >= sh.gemAt) { sh.gemCnt = 0; sh.gemAt = 25 + Math.floor(rand() * 6); this.addGem(rand() < 0.5 ? 0 : 1, startPos); }
                 }
             }
+            if (this.full()) sh.wait = 1;
         },
+        full() { return worldObjects.visualStoneOutStack.length >= outCap('mine', state.stoneHelper.maxOut); },
         gemLocal(i) { const k = i % 9, layer = Math.floor(i / 9); return new THREE.Vector3(-4.6 + (k % 3 - 1) * 0.5, 0.06 + layer * 0.3, (Math.floor(k / 3) - 1) * 0.5); },
         addGem(kind, sp) {
             const g = worldObjects.stoneOutGroup; if (!g) return;
@@ -7400,6 +7411,12 @@ window.onerror = function(msg, src, line, col, err) {
     }
     function inRect(pos, x, z, w, h) { return Math.abs(pos.x - x) < w / 2 && Math.abs(pos.z - z) < h / 2; }
     // ramka na ziemi (świat): płytka + napis
+    // v275: kwadratowy napis do małej ramki zakupu na dużym polu (winnica, marchew) – bez spłaszczonej czcionki
+    function buyTP(R, f) {
+        if (!R.btp) { R.btp = makeGroundText(3.8, 3.8); scene.add(R.btp.mesh); }
+        R.btp.mesh.position.set(f.zone.position.x, 0.07, f.zone.position.z);
+        return R.btp;
+    }
     function mkFrame(x, z, w, h, color, parent) {
         const g = parent || scene;
         const zone = createZone(w, h, color, x, z, g);
@@ -8018,7 +8035,7 @@ window.onerror = function(msg, src, line, col, err) {
                 for (let i = 0; i < pos.count; i++) {
                     const x = pos.getX(i), z = -pos.getY(i);
                     let inside = false;
-                    for (const k in AREAS) if (this.has(k)) { const r = AREAS[k].rect; if (x > r[0] - 2 && x < r[1] + 2 && z > r[2] - 2 && z < r[3] + 2) inside = true; }
+                    for (const k in AREAS) { const r = AREAS[k].rect; if (x > r[0] - 2 && x < r[1] + 2 && z > r[2] - 2 && z < r[3] + 2) inside = true; }   // v275: teren do kupienia od razu wygląda jak po kupnie
                     if (!inside) continue;
                     const n = noise(x, z), k2 = 0.86 + n * 0.2;
                     col.setXYZ(i, k2 * (1 + (n - 0.5) * 0.12), k2, k2 * (1 - (n - 0.5) * 0.1));
@@ -8028,7 +8045,7 @@ window.onerror = function(msg, src, line, col, err) {
             // trawa i kwiaty na nowym terenie
             this.R.extra.forEach(m => { if (m.parent) m.parent.remove(m); }); this.R.extra = [];
             const RR = makePRNG((worldSeed ^ 0x77AA11) | 0), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
-            const rects = Object.keys(AREAS).filter(k => this.has(k)).map(k => AREAS[k].rect);
+            const rects = Object.keys(AREAS).map(k => AREAS[k].rect);   // v275: trawa od razu, także na terenie do kupienia
             if (!rects.length) return;
             const N = 700, tufts = new THREE.InstancedMesh(tuftGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), N);
             tufts.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); tufts.frustumCulled = false;
@@ -8072,8 +8089,7 @@ window.onerror = function(msg, src, line, col, err) {
         R: null,
         reset() { this.R = { built: false, sea: null, tex: null }; },
         render(now) {
-            if (!Areas.has('south')) return;
-            if (!this.R.built) {
+            if (!this.R.built) {   // v275: plażę i morze widać od początku – kupujesz to, co widzisz
                 this.R.built = true;
                 const beach = new THREE.Mesh(new THREE.PlaneGeometry(260, 9), new THREE.MeshLambertMaterial({ color: 0xE9D29A }));
                 beach.rotation.x = -Math.PI / 2; beach.position.set(0, 0.015, 76.5); beach.receiveShadow = true; scene.add(beach);
@@ -8213,7 +8229,7 @@ window.onerror = function(msg, src, line, col, err) {
         defaults() { return { own: 0, paid: 0, ripe: 0, next: 0 }; },
         restore(v) { const o = mergeNum(this.defaults(), v); o.own = o.own ? 1 : 0; o.ripe = Math.max(0, Math.min(VINE.MAX * 3, o.ripe | 0)); o.next = 0; state.w2.vine = o; },
         R: null,
-        reset() { this.R = { f: null, rows: null, bunches: [] }; },
+        reset() { if (this.R && this.R.btp && this.R.btp.mesh.parent) this.R.btp.mesh.parent.remove(this.R.btp.mesh); this.R = { f: null, rows: null, bunches: [] }; },
         S() { return state.w2.vine; },
         build() { this.R.f = mkFrame(VINE.X, VINE.Z, VINE.W, VINE.H, 0x9CCC65); },
         playerStep(now, pos) {
@@ -8234,10 +8250,11 @@ window.onerror = function(msg, src, line, col, err) {
             const S = this.S(), f = this.R.f; if (!f) return;
             const vis = Areas.has('south');
             f.vis = vis;
+            if (this.R.btp) this.R.btp.mesh.visible = false;
             if (!vis) return;
-            if (!S.own) {
-                f.zone.scale.set(4 / VINE.W, 4 / VINE.H, 1); f.tp.mesh.scale.set(4 / VINE.W, 4 / VINE.H, 1);
-                f.tp.update(buyLines('WINNICA', 'vine', VINE.COST - S.paid), 'grapes'); return;
+            if (!S.own) {   // v275: mała ramka zakupu z własnym kwadratowym napisem (wcześniej napis pola był ściśnięty)
+                f.zone.scale.set(4 / VINE.W, 4 / VINE.H, 1); f.tp.mesh.visible = false;
+                const t = buyTP(this.R, f); t.mesh.visible = true; t.update(buyLines('WINNICA', 'vine', VINE.COST - S.paid), 'grapes'); return;
             }
             f.zone.scale.set(1, 1, 1); f.tp.mesh.scale.set(1, 1, 1);
             f.tp.update(S.ripe ? [] : ['WINNICA', 'dojrzewa…'], S.ripe ? null : 'grapes');
@@ -8956,7 +8973,7 @@ window.onerror = function(msg, src, line, col, err) {
         defaults() { return { own: 0, paid: 0, ripe: 0, next: 0, herb: 0, hnext: 0 }; },
         restore(v) { const o = mergeNum(this.defaults(), v); o.own = o.own ? 1 : 0; o.ripe = Math.max(0, Math.min(CARROT.MAX * 3, o.ripe | 0)); o.herb = Math.max(0, Math.min(WILDHERB.MAX, o.herb | 0)); o.next = 0; o.hnext = 0; state.w2.carrot = o; },
         R: null,
-        reset() { this.R = { f: null, fh: null, plants: [], herbs: [] }; },
+        reset() { if (this.R && this.R.btp && this.R.btp.mesh.parent) this.R.btp.mesh.parent.remove(this.R.btp.mesh); this.R = { f: null, fh: null, plants: [], herbs: [] }; },
         S() { return state.w2.carrot; },
         build() { this.R.f = mkFrame(CARROT.X, CARROT.Z, CARROT.W, CARROT.H, 0xA1887F); this.R.fh = null; },   // v229: bez dzikich przypraw
         playerStep(now, pos) {
@@ -8976,8 +8993,9 @@ window.onerror = function(msg, src, line, col, err) {
             const S = this.S(), R = this.R; if (!R.f) return;
             const vis = Areas.has('east');
             R.f.vis = vis;
+            if (R.btp) R.btp.mesh.visible = false;
             if (!vis) return;
-            if (!S.own) { R.f.zone.scale.set(4 / CARROT.W, 4 / CARROT.H, 1); R.f.tp.mesh.scale.set(4 / CARROT.W, 4 / CARROT.H, 1); R.f.tp.update(buyLines('MARCHEW', 'carrot', CARROT.COST - S.paid), 'carrot'); }
+            if (!S.own) { R.f.zone.scale.set(4 / CARROT.W, 4 / CARROT.H, 1); R.f.tp.mesh.visible = false; const t = buyTP(R, R.f); t.mesh.visible = true; t.update(buyLines('MARCHEW', 'carrot', CARROT.COST - S.paid), 'carrot'); }
             else { R.f.zone.scale.set(1, 1, 1); R.f.tp.mesh.scale.set(1, 1, 1); R.f.tp.update(S.ripe ? [] : ['MARCHEW', 'rośnie…'], S.ripe ? null : 'carrot'); if (S.ripe > 0 && carrotX()) FloatLab.show('carrotn', CARROT.X, 1.7, CARROT.Z, 'carrot', S.ripe, 0.85); }
             const sync = (arr, n, mk, place) => { while (arr.length < n) { const m = mk(); scene.add(m); arr.push(m); place(m, arr.length - 1); } while (arr.length > n) { const m = arr.pop(); if (m.parent) m.parent.remove(m); } };
             sync(R.plants, S.own ? Math.min(S.ripe, CARROT.MAX) : 0, () => bakeItem('carrotTop', () => { const g = new THREE.Group(); [-0.08, 0.08].forEach(x => { const l = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.45, 5), new THREE.MeshLambertMaterial({ color: 0x43A047 })); l.position.set(x, 0.22, 0); l.rotation.z = x * 3; g.add(l); }); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.06, 8), new THREE.MeshLambertMaterial({ color: 0xF57C00 })); c.position.y = 0.03; g.add(c); return g; }),
@@ -12315,8 +12333,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     { const sm = W2.mods.find(m => m.key === 'sea'); if (sm) {
         const U = { uTime: { value: 0 } };
         sm.reset = function () { if (this.R && this.R.objs) this.R.objs.forEach(o => { if (o.parent) o.parent.remove(o); }); this.R = { built: false, objs: [] }; };
-        sm.render = function (now) {
-            if (!Areas.has('south')) return;
+        sm.render = function (now) {   // v275: plażę i morze widać od początku – kupujesz to, co widzisz
             const R = this.R;
             if (!R.built) {
                 R.built = true;
@@ -13011,7 +13028,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         Req.def('fac_herb', { zone: () => worldObjects.herbZoneIn, r: 2.1, lvl: () => facilities.herb.unlocked ? 1 : 0,
             vis: () => !facilities.herb.unlocked && !!(worldObjects.herbGroup && worldObjects.herbGroup.visible), need: () => ({ planks: 25 }) });
         Req.def('fac_threshing', { zone: () => worldObjects.threshingZoneIn, r: 2.1, lvl: () => facilities.threshing.unlocked ? 1 : 0,
-            vis: () => !facilities.threshing.unlocked && !!(worldObjects.threshingGroup && worldObjects.threshingGroup.visible), need: () => ({ planks: 60, stone: 50 }) });
+            vis: () => !facilities.threshing.unlocked && !!(worldObjects.threshingGroup && worldObjects.threshingGroup.visible), need: () => ({ wood: 200, planks: 150, stone: 50 }) });   // v275: młyn – dużo drewna i desek
         Req.def('kominek', { zone: () => worldObjects.kominekZone, r: 3.2, lvl: () => (state.tavern && state.tavern.kominekBuilt) ? 1 : 0,
             vis: () => !!(state.tavern && state.tavern.built && !state.tavern.kominekBuilt), need: () => ({ stone: 60 }) });
         // karczma na start: co najmniej 200 za stolik, więcej desek
@@ -13448,6 +13465,8 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
       const s0 = Shop.refresh; Shop.refresh = function () { const a = arguments; return withCtx(localCtx(), () => s0.apply(this, a)); }; }
 
     // v270: pusta niebieska ramka po kupionym kilofie nie ma już żadnej roboty – znika (kopie się przy skale)
+    // v275: wózek w kopalni czeka pusty przy pełnej ramce kamieni – mała tabliczka nad nim
+    w2mod({ key: 'cartwait', render() { const sh = state.stoneHelper, c = Mine.R && Mine.R.cart; if (sh && sh.unlocked && sh.wait && c && c.visible && c.parent === scene) FloatLab.show('cartw', c.position.x, 2.2, c.position.z, 'stone', 'PEŁNO', 0.75, '#FF8A65'); } });
     w2mod({ key: 'pickhide', render() { const z = worldObjects.pickaxeZone; if (z && z.mesh && z.mesh.visible && state.pickaxe && state.pickaxe.unlocked) { z.mesh.visible = false; if (z.textPlane && z.textPlane.mesh) z.textPlane.mesh.visible = false; } } });
 
     // =====================================================================
@@ -13685,6 +13704,10 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             // stary mały wiatrak i jego kamienna podstawa – ukryte
             g.children.forEach(c => { if (c !== R.m && c !== R.s && c.type === 'Group' && c.position.z <= -3.9 && c.position.z >= -4.1 && Math.abs(c.position.x) < 0.01 && c.visible) c.visible = false; });
             const m2 = W2mod('mill2'); if (m2 && m2.R && m2.R.deco) m2.R.deco.visible = false;
+            // v275: wielki młyn staje dopiero po zakupie – gdy oddasz wszystkie monety, deski i drewno
+            const own = !!(facilities.threshing && facilities.threshing.unlocked);
+            if (R.m) R.m.visible = own; if (R.s) R.s.visible = own;
+            if (!own) return;
             if (R.lv !== lv) {
                 if (R.m && R.m.parent) R.m.parent.remove(R.m);
                 R.m = bigMillMesh(lv); R.m.position.set(-1.6, 0, -6.6); R.m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.add(R.m);
@@ -13731,6 +13754,69 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         let i = D.it.indexOf('x_home_' + k); if (i < 0) i = D.it.indexOf('x_hlp_' + k);
         D.it.splice(i >= 0 ? i + 1 : 0, 0, 'x_def_' + k); PANEL_ONLY.add('x_def_' + k);
     });
+
+    // =====================================================================
+    // v275: TERENY DO KUPIENIA WIDAĆ OD RAZU TAKIE, JAKIE BĘDĄ – plaża i morze, łąka, las łowiecki z polanami.
+    // Drzew mało: pod karczmą (nowy teren) 3, na łące pod lasem łowieckim 10. Po kupnie te drzewa są prawdziwe – do ścinania.
+    // Wybór drzew liczony z pozycji lasu (z ziarna świata) – u wszystkich graczy taki sam.
+    // =====================================================================
+    const AKEEP = { south: { n: 3, gap: 14 }, meadow: { n: 10, gap: 5 } };
+    const AreaTrees = {
+        f: null, c: {},
+        ok(k, x, z) {
+            const r = AREAS[k].rect;
+            if (!(x > r[0] + 1.5 && x < r[1] - 1.5 && z > r[2] + 1.5 && z < r[3] - 1.5)) return false;
+            if (k === 'meadow') return z > 60.8 && z < 71;   // pod farmą (kurnik, obora, zagrody)
+            if (z > 70) return false;   // nie na plaży
+            for (const [dx, dz] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [2.2, 2.2], [-2.2, 2.2], [2.2, -2.2], [-2.2, -2.2]]) if (Area2Blocked(x + dx, z + dz)) return false;
+            return true;
+        },
+        list(k) {
+            if (typeof deco === 'undefined' || !deco || !deco.forest || !AREAS[k]) return [];
+            if (this.f !== deco.forest) { this.f = deco.forest; this.c = {}; }
+            if (this.c[k]) return this.c[k];
+            const D = AKEEP[k], cand = [];
+            deco.forest.pos.forEach(([x, z]) => { if (this.ok(k, x, z)) cand.push([x, z, Math.imul((Math.round(x * 10) * 73856093) ^ (Math.round(z * 10) * 19349663), 2654435761) >>> 0]); });
+            cand.sort((a, b) => (a[2] - b[2]) || (a[0] - b[0]) || (a[1] - b[1]));
+            const out = [];
+            for (const c of cand) { if (out.length >= D.n) break; if (out.every(o => (o[0] - c[0]) * (o[0] - c[0]) + (o[1] - c[1]) * (o[1] - c[1]) >= D.gap * D.gap)) out.push(c); }
+            return (this.c[k] = out);
+        },
+        keep(k, x, z) { return this.list(k).some(o => Math.abs(o[0] - x) < 0.01 && Math.abs(o[1] - z) < 0.01); }
+    };
+    {
+        const _cl = Areas.cleared.bind(Areas);
+        const inR = (r, x, z, m) => x > r[0] - m && x < r[1] + m && z > r[2] - m && z < r[3] + m;
+        const which = (x, z, m) => ['south', 'meadow', 'east'].find(k => AREAS[k] && inR(AREAS[k].rect, x, z, m));
+        const eastClear = (x, z) => {   // las łowiecki przed kupnem – tak samo jak po kupnie (polany przy myśliwym, marchwi, ziołach, ambonach)
+            const near = (cx, cz, rr) => (x - cx) * (x - cx) + (z - cz) * (z - cz) < rr * rr;
+            if (near(HUNT.X + 2, HUNT.Z + 1, 9) || near(CARROT.X, CARROT.Z, 9) || near(WILDHERB.X, WILDHERB.Z, 6) || near(HUNT.CX, HUNT.CZ, 6) || z > 12) return true;
+            if (typeof TOWERS !== 'undefined' && TOWERS.some(t => near(t.x - 3.2, t.z - 2.6, 3.6))) return true;
+            return (Math.round(x * 7 + z * 13) % 4) !== 0;
+        };
+        Areas.cleared = function (x, z) {
+            if (z > 74) return true;   // plaża i morze
+            const A = state.w2 && state.w2.atrees, k = which(x, z, 0) || which(x, z, 3);
+            if (k === 'south') return !!(A && A.s) || !AreaTrees.keep('south', x, z);
+            if (k === 'meadow') return !!(A && A.m) || !AreaTrees.keep('meadow', x, z);
+            if (k === 'east' && !this.has('east')) return eastClear(x, z);
+            return _cl(x, z);
+        };
+        // po kupnie: zostawione drzewa stają się prawdziwe (ścinasz je i odrastają), jak w lesie łowieckim
+        w2mod({ key: 'atrees', defaults() { return { s: 0, m: 0 }; }, restore(v) { state.w2.atrees = { s: v && v.s ? 1 : 0, m: v && v.m ? 1 : 0 }; },
+            update() {
+                const S = state.w2.atrees; if (!S || typeof deco === 'undefined' || !deco || !deco.forest) return;
+                [['south', 's'], ['meadow', 'm']].forEach(([k, f]) => {
+                    if (S[f] || !Areas.has(k)) return;
+                    S[f] = 1;
+                    AreaTrees.list(k).forEach(([x, z]) => {
+                        if (worldObjects.trees.some(t => Math.abs(t.container.position.x - x) < 0.6 && Math.abs(t.container.position.z - z) < 0.6)) return;
+                        worldObjects.trees.push(createTree(x, z));
+                    });
+                    if (Areas.R) Areas.R.vkey = '';
+                });
+            } });
+    }
 
     init();
 
