@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v293</title>
+    <title>Gra Idle Drwal v294</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v293';
+    const GAME_VERSION = 'v294';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -3663,7 +3663,7 @@ window.onerror = function(msg, src, line, col, err) {
                 cash: 0, fame: 0, served: 0, nextGuest: 0, seq: 0,
                 brew: { own: 0, paid: 0, in: 0, out: 0, busy: 0, next: 0, water: 0 },
                 spice: 0, spiceLeft: 0,
-                barman: 0, barmanPaid: 0, walls: 0, wallsPaid: 0, wine: 0, rare: 0, nobles: 0, stew: 0, meatRaw: 0, roast: 0
+                barman: 0, barmanPaid: 0, walls: 0, wallsPaid: 0, wine: 0, rare: 0, nobles: 0, stew: 0, meatRaw: 0, roast: 0, des: 0
             };
         }
         function reset() {
@@ -3884,7 +3884,7 @@ window.onerror = function(msg, src, line, col, err) {
             c.fillStyle = '#fff'; c.font = '900 21px "Segoe UI", Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
             c.fillText('×' + n, x, y + 1);
         }
-        function bubbleKindFor(g) { return 'f' + Math.max(0, g.nf - g.gf) + 'b' + Math.max(0, g.nb - g.gb) + (g.wine ? 'w' : '') + (g.rare ? 'r' : '') + (g.stew ? 's' : '') + (g.roast ? 'm' : ''); }
+        function bubbleKindFor(g) { return 'f' + Math.max(0, g.nf - g.gf) + 'b' + Math.max(0, g.nb - g.gb) + (g.wine ? 'w' : '') + (g.rare ? 'r' : '') + (g.stew ? 's' : '') + (g.roast ? 'm' : '') + (g.dessert ? 'd' : ''); }
         function bubbleTex(kind) {
             if (R.btex[kind]) return R.btex[kind];
             const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128;
@@ -3895,11 +3895,11 @@ window.onerror = function(msg, src, line, col, err) {
             c.quadraticCurveTo(122, 94, 98, 94); c.lineTo(76, 94); c.lineTo(62, 121); c.lineTo(52, 94); c.lineTo(30, 94);
             c.quadraticCurveTo(6, 94, 6, 70); c.lineTo(6, 32); c.quadraticCurveTo(6, 8, 30, 8); c.closePath();
             c.fill(); c.stroke();
-            const m = /^f(\d+)b(\d+)(w?)(r?)(s?)(m?)$/.exec(kind);
+            const m = /^f(\d+)b(\d+)(w?)(r?)(s?)(m?)(d?)$/.exec(kind);
             if (m) {
-                const nf = +m[1], nb = +m[2], wn = !!m[3], gold = !!m[4], stw = !!m[5], rst = !!m[6];
+                const nf = +m[1], nb = +m[2], wn = !!m[3], gold = !!m[4], stw = !!m[5], rst = !!m[6], dst = !!m[7];
                 const drawFishOrig = drawFish;
-                const drawFish2 = (c2, x, y, k, gd) => stw ? Icons.draw(c2, 'stew', x, y, 70 * k) : rst ? Icons.draw(c2, 'meat', x, y, 70 * k) : drawFishOrig(c2, x, y, k, gd);
+                const drawFish2 = (c2, x, y, k, gd) => dst ? Icons.draw(c2, 'dessert', x, y, 70 * k) : stw ? Icons.draw(c2, 'stew', x, y, 70 * k) : rst ? Icons.draw(c2, 'meat', x, y, 70 * k) : drawFishOrig(c2, x, y, k, gd);
                 const drink = (x, y, k) => wn ? drawWine(c, x, y, k) : drawMug(c, x, y, k);
                 if (nf > 0 && nb > 0) {
                     drawFish2(c, 42, 56, 0.62, gold); drink(92, 54, 0.85);
@@ -4401,11 +4401,11 @@ window.onerror = function(msg, src, line, col, err) {
             const wine = nb > 0 && (T.wine | 0) > 0 && (noble || vip || rand() < 0.3);
             const rare = nf > 0 && (T.rare | 0) > 0 && (noble || rand() < 0.15);
             // v236: danie wg zapasów – czego leży więcej, to częściej zamawiają (gulasz i pieczeń nie stoją)
-            let stew = false, roast = false;
+            let stew = false, roast = false, dessert = false;
             if (!rare && nf > 0) {
-                const fs = facilities.kominek ? (facilities.kominek.output | 0) : 0, ss = stewN(), rs = T.roast | 0;
+                const fs = facilities.kominek ? (facilities.kominek.output | 0) : 0, ss = stewN(), rs = T.roast | 0, ds = desN();
                 if (noble && (ss > 0 || rs > 0)) { if (ss >= rs) stew = true; else roast = true; }
-                else if (ss + rs > 0) { const x = rand() * (fs + ss * 2 + rs * 2); stew = x < ss * 2; roast = !stew && x < ss * 2 + rs * 2; }
+                else if (ss + rs + ds > 0) { const x = rand() * (fs + ss * 2 + rs * 2 + ds * 2); stew = x < ss * 2; roast = !stew && x < ss * 2 + rs * 2; dessert = !stew && !roast && x < ss * 2 + rs * 2 + ds * 2; }
             }
             const port = !!noble && portGate();
             const east = rand() < 0.5;
@@ -4416,7 +4416,7 @@ window.onerror = function(msg, src, line, col, err) {
             const g = {
                 id: ++T.seq, pp, seat: si, s, x: port ? TAV.AX : sx, z: port ? portLocalZ() : rz, face: port ? Math.PI : (east ? -Math.PI / 2 : Math.PI / 2),
                 path: port ? [[TAV.AX, gz], [TAV.AX, s.cz], [s.sx, s.cz], [s.sx, s.sz]] : [[TAV.AX, rz], [TAV.AX, s.cz], [s.sx, s.cz], [s.sx, s.sz]],
-                state: 'IN', t: 0, eatT: 1, nf, nb, gf: 0, gb: 0, inf: 0, inb: 0, vip: vip || !!noble, noble: !!noble, wine, rare, stew, roast, port, pat: 0,
+                state: 'IN', t: 0, eatT: 1, nf, nb, gf: 0, gb: 0, inf: 0, inb: 0, vip: vip || !!noble, noble: !!noble, wine, rare, stew, roast, dessert, port, pat: 0,
                 maxPat: Math.round((noble ? TAV.VIP_PATIENCE + 40 : vip ? TAV.VIP_PATIENCE : TAV.PATIENCE) * (TavUp.has('okna') ? 1.25 : 1)),
                 sitAt: 0, quick: false, exitX: tavEdgeX(east ? -1 : 1), plate: [], bubbleKind: null, bubble: null
             };
@@ -4457,11 +4457,11 @@ window.onerror = function(msg, src, line, col, err) {
                 g.state = 'EAT'; g.t = 3.5 + g.nf * 1.2 + g.nb * 0.8; g.eatT = g.t; g.quick = (now - g.sitAt) < 20; setBubble(g, '');
             } else { setBubble(g, bubbleKindFor(g)); if (g.pat < 45) g.pat = 45; }
         }
-        function coinsToKasa(g, n) {
+        function coinsToKasa(g, n, force) {
             const start = new THREE.Vector3(R.grp.position.x + g.x, 1.6, R.grp.position.z + g.z);
             for (let k = 0; k < n; k++) {
                 scheduleSim(k * 0.12, () => {
-                    if (R.kasaStack.length >= TAV.KASA_VIS) return;   // v224: kasa pełna – bez lotu
+                    if (R.kasaStack.length >= TAV.KASA_VIS && !force) return;   // v224: kasa pełna – bez lotu (v294: lada na wynos – lot zawsze widać)
                     const m = new THREE.Mesh(geoCoin, matCoin); m.position.copy(start); scene.add(m);
                     const tgt = () => kasaPos(Math.min(R.kasaStack.length, TAV.KASA_VIS - 1)).add(R.grp.position);
                     spawnJumpAnimation(m, start, tgt, 0.55, 2.2, () => {
@@ -4471,7 +4471,7 @@ window.onerror = function(msg, src, line, col, err) {
                 });
             }
         }
-        function guestPrice(g) { return (g.roast ? TAV.ROAST_PRICE : g.stew ? TAV.STEW_PRICE : g.rare ? TAV.RARE_PRICE : g.vip ? TAV.VIP_PRICE : TAV.PRICE) * (g.noble ? TAV.NOBLE_MULT : 1) + (TavUp.has('dekor') ? 3 : 0); }
+        function guestPrice(g) { return (g.dessert ? (TAV.DES_PRICE || 24) : g.roast ? TAV.ROAST_PRICE : g.stew ? TAV.STEW_PRICE : g.rare ? TAV.RARE_PRICE : g.vip ? TAV.VIP_PRICE : TAV.PRICE) * (g.noble ? TAV.NOBLE_MULT : 1) + (TavUp.has('dekor') ? 3 : 0); }
         function beerPrice(g) { return (g.wine ? TAV.WINE_PRICE + (TavUp.has('kielichy') ? 6 : 0) : g.vip ? TAV.VIP_BEER : TAV.BEER_PRICE) * (g.noble ? TAV.NOBLE_MULT : 1); }
         // v238: przychód karczmy −25%, v250: jeszcze −20% (razem 60% dawnej ceny)
         function incCut(x) { return x > 0 ? Math.max(1, Math.round(x * TAV.INC)) : 0; }
@@ -4511,6 +4511,7 @@ window.onerror = function(msg, src, line, col, err) {
                         if (g.rare && !(T.rare | 0) && g.gf < g.nf) { g.rare = false; setBubble(g, bubbleKindFor(g)); }
                         if (g.stew && !stewN() && g.gf < g.nf) { g.stew = false; setBubble(g, bubbleKindFor(g)); }
                         if (g.roast && !(T.roast | 0) && g.gf < g.nf) { g.roast = false; setBubble(g, bubbleKindFor(g)); }
+                        if (g.dessert && !desN() && g.gf < g.nf) { g.dessert = false; setBubble(g, bubbleKindFor(g)); }
                         g.pat -= DT;
                         if (g.pat <= 0) leaveAngry(g);
                         break;
@@ -4544,12 +4545,18 @@ window.onerror = function(msg, src, line, col, err) {
         function stewN() { const K = kitchenS(); return (T.stew | 0) + (K ? (K.out | 0) : 0); }
         function stewTake() { if ((T.stew | 0) > 0) T.stew--; else { const K = kitchenS(); if (K && (K.out | 0) > 0) K.out--; } }
         function stewBack() { const K = kitchenS(); if (K) K.out = (K.out | 0) + 1; else T.stew = (T.stew | 0) + 1; }
+        // v294: desery z Kuchni zimnej
+        function desS() { const S = state.w2 && state.w2.des; return S && S.own ? S : null; }
+        function desN() { const S = desS(); return (T.des | 0) + (S ? (S.out | 0) : 0); }
+        function desTake() { if ((T.des | 0) > 0) T.des--; else { const S = desS(); if (S && (S.out | 0) > 0) S.out--; } }
+        function desBack() { const S = desS(); if (S) S.out = (S.out | 0) + 1; else T.des = (T.des | 0) + 1; }
+        function desPick() { return typeof desPickLocal === 'function' ? desPickLocal() : null; }
         function stockPick(k) {
             if (k === 'stew' && kitchenS() && R.grp) return [WS2.kuchnia.X + 4.4 - R.grp.position.x, WS2.kuchnia.Z + 2.3 - R.grp.position.z];   // v286: odbiór w kuchni
             const d = (typeof TAVSTOCK !== 'undefined') && TAVSTOCK[k]; return d ? [d.lx, (d.lz !== undefined ? d.lz : TAV.FZ) + 2.3] : null; }
-        function pickPoint(item, g) { if (item === 'b') return (g && g.wine) ? winePick() : TAV.BAR_PICK; if (g && g.stew) return stockPick('stew') || TAV.PICKUP; if (g && g.roast) return stockPick('meat') || TAV.PICKUP; return TAV.PICKUP; }
+        function pickPoint(item, g) { if (item === 'b') return (g && g.wine) ? winePick() : TAV.BAR_PICK; if (g && g.stew) return stockPick('stew') || TAV.PICKUP; if (g && g.dessert) return desPick() || TAV.PICKUP; if (g && g.roast) return stockPick('meat') || TAV.PICKUP; return TAV.PICKUP; }
         function stock(item) { return item === 'b' ? T.brew.out : (facilities.kominek ? facilities.kominek.output : 0); }
-        function stockFor(item, g) { return (item === 'b' && g && g.wine) ? (T.wine | 0) : (item !== 'b' && g && g.rare) ? (T.rare | 0) : (item !== 'b' && g && g.stew) ? stewN() : (item !== 'b' && g && g.roast) ? (T.roast | 0) : stock(item); }
+        function stockFor(item, g) { return (item === 'b' && g && g.wine) ? (T.wine | 0) : (item !== 'b' && g && g.rare) ? (T.rare | 0) : (item !== 'b' && g && g.stew) ? stewN() : (item !== 'b' && g && g.dessert) ? desN() : (item !== 'b' && g && g.roast) ? (T.roast | 0) : stock(item); }
         function takeItem(w) {
             let m = null; const sp = new THREE.Vector3();
             w.cw = null;
@@ -4559,6 +4566,8 @@ window.onerror = function(msg, src, line, col, err) {
                 T.rare--; w.cw = 'r'; m = Items2.mesh('rareFish'); sp.set(R.grp.position.x + TAV.RARE[0], 0.5, R.grp.position.z + TAV.RARE[1]);
             } else if (w.item !== 'b' && w.guest && w.guest.stew) {
                 stewTake(); w.cw = 's'; m = Items2.mesh('stew'); if (m) m.userData.upright = true; { const q = stockPick('stew') || TAV.STEW; sp.set(R.grp.position.x + q[0], 0.6, R.grp.position.z + q[1] - 2.3); }
+            } else if (w.item !== 'b' && w.guest && w.guest.dessert) {   // v294: deser z ramki DESERY
+                desTake(); w.cw = 'd'; m = Items2.mesh('deser'); if (m) m.userData.upright = true; { const q = desPick() || TAV.PICKUP; sp.set(R.grp.position.x + q[0], 0.85, R.grp.position.z + q[1] - 1.8); }
             } else if (w.item !== 'b' && w.guest && w.guest.roast) {
                 T.roast--; w.cw = 'm'; m = plated(Items2.mesh('pieczen') || Items2.mesh('meat')); { const q = stockPick('meat'); if (q) sp.set(R.grp.position.x + q[0], 0.6, R.grp.position.z + q[1] - 2.3); else sp.set(R.grp.position.x - 5, 1.0, R.grp.position.z + 0.6); }
             } else if (w.item === 'b') {
@@ -4585,7 +4594,7 @@ window.onerror = function(msg, src, line, col, err) {
             const m = w.carry; w.carry = null;
             if (!m) return;
             const sp = new THREE.Vector3(); m.getWorldPosition(sp); if (m.parent) m.parent.remove(m); scene.add(m); m.position.copy(sp);
-            if (w.cw) { if (w.cw === 'w') T.wine++; else if (w.cw === 's') stewBack(); else if (w.cw === 'm') T.roast++; else T.rare++; w.cw = null; scene.remove(m); return; }
+            if (w.cw) { if (w.cw === 'w') T.wine++; else if (w.cw === 's') stewBack(); else if (w.cw === 'm') T.roast++; else if (w.cw === 'd') desBack(); else T.rare++; w.cw = null; scene.remove(m); return; }
             if (w.item === 'b') { T.brew.out++; addBeerVisual(m, sp); return; }
             const fac = facilities.kominek;
             fac.output++;
@@ -4767,7 +4776,7 @@ window.onerror = function(msg, src, line, col, err) {
                     while (R.brewIn.length < Math.min(b.in, 24)) { const m = createWheatMesh(true); m.position.copy(brewInPos(R.brewIn.length)); R.grp.add(m); R.brewIn.push(m); }   // v241
                     for (let k = 0; k < 2; k++) {
                         b.out++;
-                        const m = beerMesh(); const sp = new THREE.Vector3(R.grp.position.x - 6.0, 1.8, R.grp.position.z + 4.75); m.position.copy(sp); scene.add(m);
+                        const m = beerMesh(); const sp = new THREE.Vector3(R.grp.position.x + BREWV.X - 1.4, 1.9, R.grp.position.z + BREWV.Z - 0.2); m.position.copy(sp); scene.add(m);   // v294: z kotła piwowara
                         addBeerVisual(m, sp);
                     }
                 }
@@ -4913,8 +4922,8 @@ window.onerror = function(msg, src, line, col, err) {
             spawnJumpAnimation(m, sp, tgt, 0.25, 1.5, () => { playerGroup.add(m); m.position.copy(getPlayerCoinPos(idx)); m.rotation.set(0, 0, 0); });
         }
         function playerServe(g, item, now) {
-            if ((item === 'b' && g.wine) || (item !== 'b' && (g.rare || g.stew))) {
-                const k = item === 'b' ? 'wine' : g.stew ? 'stew' : 'rareFish';
+            if ((item === 'b' && g.wine) || (item !== 'b' && (g.rare || g.stew || g.dessert))) {
+                const k = item === 'b' ? 'wine' : g.dessert ? 'deser' : g.stew ? 'stew' : 'rareFish';
                 state.player[k]--;
                 const m = Items2.mesh(k); const sp = new THREE.Vector3(0.45, 1.2, 0.5); playerGroup.localToWorld(sp);
                 scene.add(m); m.position.copy(sp);
@@ -4987,12 +4996,12 @@ window.onerror = function(msg, src, line, col, err) {
                 }
             }
             if (state.dropLocked) return;
-            const hasF = (state.player.roastedFish || 0) > 0, hasB = (state.player.beer || 0) > 0, hasW = (state.player.wine | 0) > 0, hasR = (state.player.rareFish | 0) > 0, hasS = (state.player.stew | 0) > 0;
-            if ((hasF || hasB || hasW || hasR || hasS) && now > state.timers.nextDrop) {
+            const hasF = (state.player.roastedFish || 0) > 0, hasB = (state.player.beer || 0) > 0, hasW = (state.player.wine | 0) > 0, hasR = (state.player.rareFish | 0) > 0, hasS = (state.player.stew | 0) > 0, hasD = (state.player.deser | 0) > 0;
+            if ((hasF || hasB || hasW || hasR || hasS || hasD) && now > state.timers.nextDrop) {
                 let best = null, bd = 1.8 * 1.8, bi = null;
                 for (const g of R.guests) {
                     if (g.state !== 'WAIT') continue;
-                    const it = (g.gf < g.nf && (g.rare ? hasR : g.stew ? hasS : g.roast ? false : hasF)) ? 'f' : ((g.gb < g.nb && (g.wine ? hasW : hasB)) ? 'b' : null);
+                    const it = (g.gf < g.nf && (g.rare ? hasR : g.stew ? hasS : g.dessert ? hasD : g.roast ? false : hasF)) ? 'f' : ((g.gb < g.nb && (g.wine ? hasW : hasB)) ? 'b' : null);
                     if (!it) continue;
                     const dx = g.x - lx, dz = g.z - lz, d = dx * dx + dz * dz;
                     if (d < bd) { bd = d; best = g; bi = it; }
@@ -5225,6 +5234,7 @@ window.onerror = function(msg, src, line, col, err) {
             out.rare = (out.rare | 0) + R.waiters.filter(w => w.carry && w.cw === 'r').length;
             out.stew = (out.stew | 0) + R.waiters.filter(w => w.carry && w.cw === 's').length;
             out.roast = (out.roast | 0) + R.waiters.filter(w => w.carry && w.cw === 'm').length;
+            out.des = (out.des | 0) + R.waiters.filter(w => w.carry && w.cw === 'd').length;   // v294
             const pk = R.porter ? R.porter.carry.length : 0;
             const kd = R.porter ? R.porter.kind : null;
             out.carryIn = (kd === 'fish') ? pk : 0;
@@ -5261,7 +5271,7 @@ window.onerror = function(msg, src, line, col, err) {
                 T.spice = s.spice === undefined ? 12 : int(s.spice, 0, 60); T.spiceLeft = int(s.spiceLeft, 0, TAV.SPICE_PER_HERB);
                 T.barman = s.barman === true ? 1 : int(s.barman, 0, 2); T.barmanPaid = int(s.barmanPaid, 0, TAV.BARMAN_COST);
                 T.walls = s.walls ? 1 : 0; T.wallsPaid = int(s.wallsPaid, 0, TAV.WALLS_COST);
-                T.wine = int(s.wine, 0, TAV.WINE_CAP); T.rare = 0;   // v234: bez rzadkich ryb T.nobles = int(s.nobles, 0, 1e6); T.stew = int(s.stew, 0, 20); T.meatRaw = int(s.meatRaw, 0, TAV.ROAST_CAP); T.roast = int(s.roast, 0, TAV.ROAST_CAP);
+                T.wine = int(s.wine, 0, TAV.WINE_CAP); T.rare = 0; T.des = int(s.des, 0, 1000);   // v234: bez rzadkich ryb T.nobles = int(s.nobles, 0, 1e6); T.stew = int(s.stew, 0, 20); T.meatRaw = int(s.meatRaw, 0, TAV.ROAST_CAP); T.roast = int(s.roast, 0, TAV.ROAST_CAP);
                 if (s.spice === undefined && T.brew.own) T.brew.water = Math.max(T.brew.water, 8);
             }
             T.nextGuest = simNow + 2;
@@ -5289,7 +5299,7 @@ window.onerror = function(msg, src, line, col, err) {
             wantPerMin: () => wantPerMin(), groupMax: () => groupMax(), spawnNoble, buildLevel3: () => buildLevel3(),
             refreshFence: () => { if (R.grp && R.deck) buildFence(R.grp); },
             get T() { return T; }, get R() { return R; },
-            kasaIn(n, lx, lz) { if (!T || !R.grp || !(n > 0)) return; T.cash += n; coinsToKasa({ x: lx, z: lz }, Math.min(n, 6)); }
+            kasaIn(n, lx, lz, force) { if (!T || !R.grp || !(n > 0)) return; T.cash += n; coinsToKasa({ x: lx, z: lz }, Math.min(n, 6), force); }
         };
     })();
 
@@ -6184,6 +6194,14 @@ window.onerror = function(msg, src, line, col, err) {
             c.closePath(); fillOl(c, col, 4);
         };
         D.hideJ = c => { hideShape(c, '#C98B4E'); [[-14, -12, 6], [10, -18, 5], [16, 6, 6], [-10, 14, 5], [2, -2, 4], [-18, 2, 4], [6, 24, 4]].forEach(([x, y, r]) => { ell(c, x, y, r, r * 0.8); c.fillStyle = '#F6E7CF'; c.fill(); }); };
+        // v294: DESER – pucharek z budyniem, bitą śmietaną i wisienką
+        D.dessert = c => {
+            rr(c, -24, 36, 48, 8, 4); fillOl(c, '#B3E5FC', 3); rr(c, -6, 24, 12, 14, 3); fillOl(c, '#B3E5FC', 3);
+            c.beginPath(); c.moveTo(-36, -4); c.lineTo(36, -4); c.lineTo(22, 26); c.lineTo(-22, 26); c.closePath(); fillOl(c, '#FFE082', 4);
+            c.beginPath(); c.moveTo(-36, -4); c.quadraticCurveTo(-34, -24, -14, -22); c.quadraticCurveTo(0, -40, 14, -22); c.quadraticCurveTo(34, -24, 36, -4); c.closePath(); fillOl(c, '#FFFDF5', 4);
+            c.strokeStyle = '#2E7D32'; c.lineWidth = 4; c.beginPath(); c.moveTo(2, -42); c.quadraticCurveTo(8, -52, 18, -50); c.stroke();
+            ell(c, 0, -36, 9, 9); fillOl(c, '#D32F2F', 3);
+        };
         // v292: KANAPKA – dwie kromki, sałata, plasterki jajka, przyprawy
         D.sandwich = c => {
             rr(c, -44, 10, 88, 24, 10); fillOl(c, '#D9A15B', 4);
@@ -6839,7 +6857,7 @@ window.onerror = function(msg, src, line, col, err) {
         dump() { const g = worldObjects.stoneOutGroup; return g ? new THREE.Vector3(g.position.x, 0, g.position.z - 2.6) : new THREE.Vector3(); },
         // ---------- symulacja ----------
         helperStep(now) {
-            const sh = state.stoneHelper; if (!sh.unlocked) return;
+            const sh = state.stoneHelper; if (!sh.unlocked) return; if (Bandits.blocked('mine')) { if (sh.cyc > 0) sh.cyc += DT; return; }   // v294: wilki
             const L = 6.0 / WK('mine');
             if (!(sh.cyc > 0) || sh.cyc > now) sh.cyc = now;
             // v275: ramka kamieni pełna – wózek stoi pusty przy ramce i czeka, aż ktoś zabierze kamienie albo rozbuduje ramkę
@@ -9261,7 +9279,7 @@ window.onerror = function(msg, src, line, col, err) {
                 if (e) { S.x = e[0]; S.z = e[1]; } else { S.x = sd < 0 ? -52 : 52; S.z = fp ? fp.z : 0; }
                 S.ex = S.x; S.ez = S.z;
                 S.on = 1; S.st = 'GO';
-                showToast(this.guard(S.fac) ? '🐺 Wilki biegną na: ' + facilities[S.fac].title + ' – ognisko je odstraszy' : this.clubs() ? '🐺 Wilki biegną na: ' + facilities[S.fac].title + ' – pomocnik ma pałkę, przegoni je' : '🐺 Wilki biegną na pomocnika przy: ' + facilities[S.fac].title + '! Przegoń je (podbiegnij) albo rozpal „Ognisko przed wilkami” w menu zakładu');
+                showToast(this.guard(S.fac) ? '🐺 Wilki biegną na: ' + wfTitle(S.fac) + ' – ognisko je odstraszy' : this.clubs() ? '🐺 Wilki biegną na: ' + wfTitle(S.fac) + ' – pomocnik ma pałkę, przegoni je' : '🐺 Wilki biegną na pomocnika przy: ' + wfTitle(S.fac) + '! Przegoń je (podbiegnij) albo rozpal „Ognisko przed wilkami” w menu zakładu');
                 return;
             }
             const p = this.facPos(S.fac); if (!p) { S.on = 0; return; }
@@ -9281,7 +9299,7 @@ window.onerror = function(msg, src, line, col, err) {
                 if (d < 1.2) { S.st = 'BEAT'; S.t = now + 2.0; return; }
                 const st = BANDIT.SPEED * DT; S.x += dx / d * st; S.z += dz / d * st;
             } else if (S.st === 'BEAT') {
-                if (now >= S.t) { S.block[S.fac] = now + BANDIT.STUN; S.beaten++; S.st = 'RUN'; showToast('💫 Wilki napadły pomocnika – ' + facilities[S.fac].title + ' stoi przez ' + Math.round(BANDIT.STUN / 60) + ' min'); }
+                if (now >= S.t) { S.block[S.fac] = now + BANDIT.STUN; S.beaten++; S.st = 'RUN'; showToast('💫 Wilki napadły pomocnika – ' + wfTitle(S.fac) + ' stoi przez ' + Math.round(BANDIT.STUN / 60) + ' min'); }
             } else if (S.st === 'HIT') {
                 if (now > S.t - 0.4) { S.x += S.hx * 3.5 * DT; S.z += S.hz * 3.5 * DT; }   // lanie z bliska, odskok po ostatnim ciosie
                 const hc = players.find(q => q.slot === S.by);   // bijący gracz patrzy na łobuza
@@ -11016,12 +11034,15 @@ window.onerror = function(msg, src, line, col, err) {
                 avail() { const f = facilities.threshing; return f && f.unlocked ? f.output | 0 : 0; },
                 take() { const f = facilities.threshing; f.output--; const m = f.visualsOut.pop(); if (m) { m.userData = m.userData || {}; m.userData.isDead = true; if (m.parent) m.parent.remove(m); } } },
         // v236: woda z jeziora albo ze studni – skąd bliżej do celu trasy
-        water: { t: 0.45, pos(r) {
-                    const p = wpos(worldObjects.waterZone), lp = p ? RP_PT(p.x + 1.2, p.z + 1.2) : null, W = state.w2.well;
-                    if (!W || !W.own) return lp;
-                    const wp = RP_PT(WELL.X + 1.4, WELL.Z + 2.2), d = r && RP_DST[r.dst] && RP_DST[r.dst].pos(); if (!lp || !d) return wp;
-                    return ((wp.x - d.x) ** 2 + (wp.z - d.z) ** 2) < ((lp.x - d.x) ** 2 + (lp.z - d.z) ** 2) ? wp : lp; },
-                 avail() { return (worldObjects.waterZone || (state.w2.well && state.w2.well.own)) ? 99 : 0; }, take() {} },
+        water: { t: 0.45, pos(r) {   // v294: jezioro, studnia albo studnia przy farmie – najbliżej celu trasy
+                    const p = wpos(worldObjects.waterZone), c = [], W = state.w2.well, W2s = state.w2.well2;
+                    if (p) c.push(RP_PT(p.x + 1.2, p.z + 1.2));
+                    if (W && W.own) c.push(RP_PT(WELL.X + 1.4, WELL.Z + 2.2));
+                    if (W2s && W2s.own) c.push(RP_PT(WELL2.X + 1.4, WELL2.Z + 2.2));
+                    if (c.length < 2) return c[0] || null;
+                    const d = r && RP_DST[r.dst] && RP_DST[r.dst].pos(); if (!d) return c[c.length - 1];
+                    let best = c[0], bd = Infinity; c.forEach(q => { const e = (q.x - d.x) ** 2 + (q.z - d.z) ** 2; if (e < bd) { bd = e; best = q; } }); return best; },
+                 avail() { return (worldObjects.waterZone || (state.w2.well && state.w2.well.own) || (state.w2.well2 && state.w2.well2.own)) ? 99 : 0; }, take() {} },
         // v234: z kopaczem – z jego kupki GOTOWE; bez kopacza tragarz kopie sam
         sand: { t: 0.45, pos() { const D = state.w2.sanddig; return D && D.own ? RP_PT(SANDPIT.X + 6.2, SANDPIT.Z + 2.2) : RP_PT(SANDPIT.X + 1.5, SANDPIT.Z + 1.5); },
                 avail() { if (!Areas.has('south')) return 0; const D = state.w2.sanddig; return D && D.own ? D.out | 0 : 99; }, take() { const D = state.w2.sanddig; if (D && D.own && D.out > 0) D.out--; } },
@@ -11581,8 +11602,8 @@ window.onerror = function(msg, src, line, col, err) {
         // ----- symulacja -----
         w2mod({
             key: 'layout',
-            defaults() { return {}; },
-            reset() { U.forEach(u => setOff(u, 0, 0)); evicted = false; masked = false; },
+            defaults() { return w1Layout(); },   // v294: nowy świat – ramki jak w Świecie 1
+            reset() { const L0 = (state.w2 && state.w2.layout) || {}; U.forEach(u => { const c = L0[u.id]; setOff(u, c ? c[0] : 0, c ? c[1] : 0); }); evicted = false; masked = false; },
             update() {   // v241: taras na całą szerokość – raz po zbudowaniu (albo po wczytaniu) odsuwamy to, co na nim stoi
                 if (!masked) { masked = true; if (Tavern.maskDeco) Tavern.maskDeco(); }   // trawa nie wystaje spod podestów po wczytaniu
                 if (evicted || !Tavern.level || Tavern.level() < 4) return; evicted = true; if (Tavern.maskDeco) Tavern.maskDeco();
@@ -14716,7 +14737,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                   PRICE: 12, QMAX: 6, CI: 4, CV: 4, PAT: 25, SPD: 6.0 };
     // każda ramka osobno do przestawienia (⚙️) – współrzędne względem karczmy (zachodnia część sali, z dala od kuchni i ramki wybrzeża)
     const KANP = { t: { X: -23, Z: 2.8 }, i: { X: -27, Z: 2.8 }, o: { X: -19.2, Z: 2.8 }, h: { X: -15.8, Z: 2.8 } };
-    const KAN_W = { t: [3.6, 3.0], i: [3.6, 3.6], o: [3.2, 3.2], h: [3.0, 3.0] };
+    const KAN_W = { t: [3.6, 3.0], i: [3.6, 3.6], o: [3.2, 3.2], h: [3.0, 3.0] }; KAN_W.p = [3.2, 2.6]; const KAN_PZ = 3.0;   // v294: ODBIÓR pod gablotą
     {   const mk = mkItem('kanapka', () => {
             const g = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
             const add = (geo, m, x, y) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, 0); g.add(o); return o; };
@@ -14729,7 +14750,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     const kS = () => state.w2.kan;
     function kanOn() { return !!(state.tavern && state.tavern.built && state.tavern.kominekBuilt); }
     function kanOwn() { const S = state.w2 && state.w2.kan; return !!(S && S.own) && kanOn(); }
-    function kanFr() { return { t: [KANP.t.X, KANP.t.Z], i: [KANP.i.X, KANP.i.Z], o: [KANP.o.X, KANP.o.Z], h: [KANP.h.X, KANP.h.Z] }; }
+    function kanFr() { return { t: [KANP.t.X, KANP.t.Z], i: [KANP.i.X, KANP.i.Z], o: [KANP.o.X, KANP.o.Z], p: [KANP.o.X, KANP.o.Z + KAN_PZ], h: [KANP.h.X, KANP.h.Z] }; }
     function kanG() { const g = worldObjects.tavernGroup; return g ? [g.position.x, g.position.z] : [0, 42]; }
     function kanRoadZ(G) { let r = 25 - G[1]; if (r > -8 && r < 8) r = -8; return r; }   // droga przed karczmą (jak u gości)
     const kanCapIn = () => inCap('kan', KAN.CAP), kanCapOut = () => outCap('kan', KAN.CAPOUT);
@@ -14796,7 +14817,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // klienci na wynos (symulacja – u wszystkich tak samo)
     const KAN_SPOT = [0, -0.75, 0.75, -1.5, 1.5, 2.25];   // miejsca przy gablocie (najpierw środek)
     function kanCust(S, now) {
-        const G = kanG(), F = kanFr(), zl = Math.min(5.6, F.o[1] + 2.4), zq = Math.min(zl - 0.5, F.o[1] + 1.15), rz = kanRoadZ(G);
+        const G = kanG(), F = kanFr(), zq = Math.min(5.0, F.p[1] + 0.75), zl = Math.min(5.6, zq + 1.3), rz = kanRoadZ(G);   // v294: klienci przy ladzie ODBIÓR
         if (tavOpenNow() && (S.out | 0) > 0 && S.q.length < KAN.QMAX && now >= S.nc) {
             S.nc = now + KAN.CI + rand() * KAN.CV;
             const used = S.q.map(c => c.ln); let ln = 0; while (used.indexOf(ln) >= 0) ln++;
@@ -14804,13 +14825,13 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             S.q.push({ id: ++S.cid, ln, x: tavEdgeX(east ? 1 : -1), z: rz, st: 0, w: 0, n: r < 0.6 ? 1 : r < 0.9 ? 2 : 3, got: 0, t: 0, ex: tavEdgeX(east ? -1 : 1), sh, bx, face: 0, gone: 0 });
         } else if ((S.out | 0) <= 0 && S.nc < now + 2) S.nc = now + 2;
         S.q.forEach(c => {
-            const sx = F.o[0] + (KAN_SPOT[c.ln] || 0);
+            const sx = F.p[0] + (KAN_SPOT[c.ln] || 0);
             if (c.st === 0) {   // wchodzi: droga → brama karczmy → przejściem pod ścianą → przed gablotę
                 if (kanWalk(c, [[TAV.AX, rz], [TAV.AX, zl], [sx, zl], [sx, zq]][c.w], G) && ++c.w >= 4) { c.st = 1; c.t = now; c.face = Math.PI; }
             } else if (c.st === 1) {   // przy gablocie: kupuje i zabiera na wynos
                 if (!c.got && (S.out | 0) > 0 && now >= c.t + 0.5) {
                     const k = Math.min(c.n, S.out | 0); S.out -= k; c.got = k; c.t = now; S.sold = (S.sold | 0) + k;
-                    if (Tavern.kasaIn) Tavern.kasaIn(k * KAN.PRICE, sx, zq);
+                    if (Tavern.kasaIn) Tavern.kasaIn(k * KAN.PRICE, sx, zq, 1);
                 } else if ((c.got && now >= c.t + 0.8) || (!c.got && now >= c.t + KAN.PAT)) { c.st = 2; c.w = 0; }   // bez kanapek – po chwili rezygnuje
             } else if (kanWalk(c, [[sx, zl], [TAV.AX, zl], [TAV.AX, rz], [c.ex, rz]][c.w], G) && ++c.w >= 4) c.gone = 1;
         });
@@ -14826,11 +14847,11 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         R: null, reset() { if (this.R && this.R.cust) Object.values(this.R.cust).forEach(o => { if (o.m.parent) o.m.parent.remove(o.m); });
             this.R = { ft: null, fi: null, fo: null, fh: null, table: null, cook: null, cs: null, disp: [], cust: {} }; },
         build() { const R = this.R, G = kanG(), F = kanFr(), mk = (p, w, c) => { const f = mkFrame(G[0] + p[0], G[1] + p[1], w[0], w[1], c); f.vis = false; return f; };
-            R.ft = mk(F.t, KAN_W.t, 0xFFCC80); R.fi = mk(F.i, KAN_W.i, 0x90A4AE); R.fo = mk(F.o, KAN_W.o, 0xFFE082); R.fh = mk(F.h, KAN_W.h, 0x4682B4); },
-        vis() { const S = kS(), on = !!S && kanOn(); return { on, t: on && !S.own, i: on && !!S.own, o: on && !!S.own, h: on && !!S.own && !S.hlp }; },
+            R.ft = mk(F.t, KAN_W.t, 0xFFCC80); R.fi = mk(F.i, KAN_W.i, 0x90A4AE); R.fo = mk(F.o, KAN_W.o, 0xFFE082); R.fh = mk(F.h, KAN_W.h, 0x4682B4); R.fp = mk(F.p, KAN_W.p, 0xFFE0B2); },
+        vis() { const S = kS(), on = !!S && kanOn(); return { on, t: on && !S.own, i: on && !!S.own, o: on && !!S.own, p: on && !!S.own, h: on && !!S.own && !S.hlp }; },
         update(now) {
             const S = kS(), R = this.R; if (!S) return;
-            const v = this.vis(); if (R && R.ft) { R.ft.vis = v.t; R.fi.vis = v.i; R.fo.vis = v.o; R.fh.vis = v.h; }   // widoczność liczona w symulacji
+            const v = this.vis(); if (R && R.ft) { R.ft.vis = v.t; R.fi.vis = v.i; R.fo.vis = v.o; R.fh.vis = v.h; if (R.fp) R.fp.vis = v.p; }   // widoczność liczona w symulacji
             if (!v.on) return;
             if (!S.own) return;   // nowe ramki (po kupnie) same schodzą z zajętego miejsca – moduł vvis
             kanCust(S, now);
@@ -14869,24 +14890,33 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         render(now) {
             const S = kS(), R = this.R; if (!S || !R || !R.ft) return;
             const v = this.vis(), G = kanG(), F = kanFr(), W = p => [G[0] + p[0], G[1] + p[1]];
-            [[R.ft, F.t], [R.fi, F.i], [R.fo, F.o], [R.fh, F.h]].forEach(([f, p]) => frPos(f, G[0] + p[0], G[1] + p[1]));
-            R.ft.vis = v.t; R.fi.vis = v.i; R.fo.vis = v.o; R.fh.vis = v.h;
+            [[R.ft, F.t], [R.fi, F.i], [R.fo, F.o], [R.fh, F.h], [R.fp, F.p]].forEach(([f, p]) => frPos(f, G[0] + p[0], G[1] + p[1]));
+            R.ft.vis = v.t; R.fi.vis = v.i; R.fo.vis = v.o; R.fh.vis = v.h; if (R.fp) R.fp.vis = v.p;
             if (v.t) R.ft.tp.update(buyLines('LADA NA WYNOS', 'kan', KAN.COST - (S.paid | 0)), 'sandwich');
             if (v.h) R.fh.tp.update(buyLines('POMOCNIK', null, KAN.HLP - (S.hpaid | 0)), 'helper');
             const cap = kanCapIn();
             if (v.i) R.fi.tp.update(['SKŁADNIKI', { i: 'bread', t: S.b + '/' + cap }, { i: 'eggs', t: S.e + '/' + cap }, { i: 'spice', t: S.s + '/' + cap }], null);
-            if (v.o) R.fo.tp.update([], null);
+            if (v.o) R.fo.tp.update([], null); if (v.p && R.fp) R.fp.tp.update([], null);
             const own = v.i, T = W(F.t), O = W(F.o);
             // stół (kuchnia lady) z pomocnikiem i gablota z kanapkami
             if (own && !R.table) { R.table = kanTableMesh(); scene.add(R.table); }
             if (R.table) { R.table.visible = own; R.table.position.set(T[0], 0, T[1] + 0.1); }
             if (own && !R.cs) { R.cs = kanCaseMesh(); scene.add(R.cs); }
-            if (R.cs) { R.cs.visible = own; R.cs.position.set(O[0], 0, O[1] - 0.2); }
+            if (R.cs) { R.cs.visible = own; R.cs.position.set(O[0], 0, O[1] - 0.75); }   // v294: gablota wyżej (z tyłu ramki)
             const nd = own ? Math.min(S.out | 0, 12) : 0;
             while (R.disp.length > nd) { const m = R.disp.pop(); if (m.parent) m.parent.remove(m); }
             while (R.disp.length < nd) { const m = Items2.mesh('kanapka'); if (!m) break; scene.add(m); R.disp.push(m); }
-            R.disp.forEach((m, i) => m.position.set(O[0] - 1.15 + (i % 6) * 0.46, 0.96, O[1] - 0.45 + Math.floor(i / 6) * 0.42));
-            if (own) FloatLab.show('kanOut', O[0], 3.1, O[1] - 0.2, 'sandwich', (S.out | 0) + '/' + kanCapOut(), 0.85);
+            R.disp.forEach((m, i) => m.position.set(O[0] - 1.15 + (i % 6) * 0.46, 0.96, O[1] - 1.0 + Math.floor(i / 6) * 0.42));
+            if (own) FloatLab.show('kanOut', O[0], 3.1, O[1] - 0.75, 'sandwich', (S.out | 0) + '/' + kanCapOut(), 0.85);
+            // v294: ODBIÓR – niska lada z torbami śniadaniowymi; tu przychodzą mieszkańcy
+            const P = W(F.p);
+            if (own && !R.pk) { R.pk = kanPickMesh(); R.pk.add(kanPickSign()); scene.add(R.pk); }
+            if (R.pk) { R.pk.visible = own; R.pk.position.set(P[0], 0, P[1] - 0.45); }
+            if (!R.bags) R.bags = [];
+            const nbg = own ? Math.min(S.out | 0, 6) : 0;
+            while (R.bags.length > nbg) { const m = R.bags.pop(); if (m.parent) m.parent.remove(m); }
+            while (R.bags.length < nbg) { const m = lunchBagMesh(R.bags.length); scene.add(m); R.bags.push(m); }
+            R.bags.forEach((m, i) => m.position.set(P[0] - 1.1 + i * 0.44, 0.68, P[1] - 0.45));
             if (own && S.hlp && !R.cook) { R.cook = createVillagerMesh(0xFAFAFA, 0xFAFAFA); scene.add(R.cook); }
             if (R.cook) { const b = !!S.busy; R.cook.visible = own && !!S.hlp;
                 R.cook.position.set(T[0] + (b ? Math.sin(now * 1.6) * 0.55 : 0), 0.75 + (b ? Math.abs(Math.sin(now * 8)) * 0.08 : 0), T[1] - 1.15); R.cook.rotation.y = b ? Math.sin(now * 3.2) * 0.35 : 0; }
@@ -14899,14 +14929,14 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 const walk = c.st !== 1;
                 o.m.position.set(G[0] + c.x, 0.75 + (walk ? Math.abs(Math.sin(now * 11 + c.id)) * 0.1 : 0), G[1] + c.z);
                 o.m.rotation.y = c.st === 1 ? Math.PI : (c.face || 0);
-                if (c.got && !o.bag) { o.bag = c.bx === 1 ? kanBoxMesh() : c.bx === 2 ? kanCartonMesh() : kanBagMesh(); o.bag.position.set(0.46, -0.12, 0.08); o.m.add(o.bag); }
+                if (c.got && !o.bag) { o.bag = lunchBagMesh(c.bx); o.bag.position.set(0.46, -0.12, 0.08); o.m.add(o.bag); }
                 if (c.st === 1 && !c.got) FloatLab.show('kanC' + c.ln, G[0] + c.x, 2.4, G[1] + c.z, 'sandwich', '×' + c.n, 0.6);
             });
             Object.keys(R.cust).forEach(id => { if (!seen[id]) { const o = R.cust[id]; if (o.m.parent) o.m.parent.remove(o.m); delete R.cust[id]; } });
         } });
-    [['tv_kan', 'LADA NA WYNOS', 't', S => true], ['tv_kanIn', 'SKŁADNIKI', 'i', S => !!S.own], ['tv_kanOut', 'GABLOTA', 'o', S => !!S.own], ['tv_kanHlp', 'POMOCNIK (lada)', 'h', S => !!S.own && !S.hlp]]
+    [['tv_kan', 'LADA NA WYNOS', 't', S => true], ['tv_kanIn', 'SKŁADNIKI', 'i', S => !!S.own], ['tv_kanOut', 'GABLOTA I ODBIÓR', 'o', S => !!S.own], ['tv_kanHlp', 'POMOCNIK (lada)', 'h', S => !!S.own && !S.hlp]]
         .forEach(([id, nm, k, on]) => MV.add(id, nm, [[KANP[k], ['X'], ['Z']]], [], { local: true,
-            frames() { const S = state.w2 && state.w2.kan; return S && kanOn() && on(S) ? [{ x: KANP[k].X, z: KANP[k].Z, w: KAN_W[k][0], h: KAN_W[k][1], vis: true }] : []; } }));
+            frames() { const S = state.w2 && state.w2.kan; return S && kanOn() && on(S) ? [{ x: KANP[k].X, z: KANP[k].Z, w: KAN_W[k][0], h: KAN_W[k][1], vis: true }].concat(k === 'o' ? [{ x: KANP.o.X, z: KANP.o.Z + KAN_PZ, w: KAN_W.p[0], h: KAN_W.p[1], vis: true }] : []) : []; } }));
     // tragarze: chleb z piekarni, jajka z kurnika, zioła (przyprawy) – na ramkę SKŁADNIKI
     function kanInPt(i) { if (!kanOn()) return null; const G = kanG(), F = kanFr(); return RP_PT(G[0] + F.i[0] - 1.0 + i, G[1] + F.i[1] + 2.3); }
     Object.assign(RP_DST, {
@@ -15127,6 +15157,354 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             MV.units().filter(id => /^(tv_|tz_|tu_)/.test(id)).forEach(id => { if (/^poza/.test(MV.why(id, 0, 0))) mvFix(id); });
         } });
 
+    // =====================================================================
+    // v294: UKŁAD ZE ŚWIATA 1 NA STARCIE – nowy świat ustawia ramki tak jak w Świecie 1 (przed tarasem II).
+    // Stare światy mają swoje ustawienia w zapisie – nic się w nich nie rusza.
+    // =====================================================================
+    function w1Layout() {
+        return { bakery: [7, 0.5], ws2_winery: [-26, 10.5], ws2_kuchnia: [24, 15], ts_wine: [-35, 23], ts_stew: [11.5, 0], ts_meat: [-38, 0],
+            tv_brewIn: [-4.5, -4.5], tv_brewWater: [-7.5, -7.5], tv_brewOut: [0, -1.5], tv_kasa: [-9.5, -5.5], well: [19, -14.5], tv_brewvis: [-4, 0.5],
+            tv_grill: [-1, -1], tv_grillIn: [-1, -1], tv_grillOut: [-1, -1.5], tz_grill: [-13, 0], tz_waiter: [-20.5, 18.5], tz_barman: [-28.5, 18.5],
+            tz_music: [17, 22], tz_t9: [0.5, 0], tu_okna: [-62.5, 4], tu_zyrandol: [-12.5, 12], tu_kielichy: [-4, 8],
+            tv_kan: [35, -11], tv_kanIn: [43, -12], tv_kanOut: [27.5, -12.5], tv_kanHlp: [35.5, -13] };
+    }
+    // ramki karczmy, które na niższym poziomie karczmy wypadłyby poza salę – przy pierwszym pokazaniu szukają najbliższego wolnego
+    // miejsca (tylko w światach od v294; w starych zapisach nic się samo nie rusza)
+    let W2_OLD = 0;
+    { const rs = World2.reset, rt = World2.restore;
+      World2.reset = function () { W2_OLD = 0; return rs.apply(this, arguments); };
+      World2.restore = function (s) { if (s && typeof s === 'object' && !s.vvis2) W2_OLD = 1; return rt.apply(this, arguments); }; }
+    w2mod({ key: 'vvis2', defaults() { return { init: 0 }; },
+        restore(v) { const o = { init: 1 }; if (v && typeof v === 'object') Object.keys(v).forEach(k => { if (v[k]) o[k] = 1; }); state.w2.vvis2 = o; },
+        update() {
+            if (!state.tavern || !state.tavern.built || !worldObjects.tavernGroup || (simTick % 30) !== 7) return;
+            const V = state.w2.vvis2 || (state.w2.vvis2 = { init: 0 }), T = id => /^(tv_|tz_|ts_|tu_)/.test(id);
+            if (!V.init) { V.init = 1; if (W2_OLD) { MV.units().forEach(id => { if (T(id) && MV.frames(id).length > 0) V[id] = 1; }); mvFix('tv_kanOut'); return; } }   // nowa ramka ODBIÓR pod gablotą – tylko gdy nie ma na nią miejsca
+            MV.units().forEach(id => { if (!T(id)) return; const vis = MV.frames(id).length > 0;
+                if (vis && !V[id]) { V[id] = 1; mvFix(id); } else if (!vis && V[id]) delete V[id]; });
+        } });
+
+    // =====================================================================
+    // v294: PIWOWAR – browar ma swojego pomocnika: stoi przy kotle i to on warzy piwo (piwo leci z kotła na ramkę PIWO,
+    // a nie spod grilla). Dostaje go każdy browar od razu – browar zawsze pracował sam.
+    // =====================================================================
+    w2mod({ key: 'brewer', R: null, reset() { this.R = { m: null }; },
+        render(now) {
+            const g = worldObjects.tavernGroup, T = typeof Tavern !== 'undefined' ? Tavern.T : null, R = this.R;
+            const own = !!(g && T && T.brew && T.brew.own && state.tavern && state.tavern.built);
+            if (!own) { if (R.m) R.m.visible = false; return; }
+            if (!R.m || R.m.parent !== g) { if (R.m && R.m.parent) R.m.parent.remove(R.m); R.m = createVillagerMesh(0x795548, 0xEFEBE9); g.add(R.m); }
+            const b = !!T.brew.busy;
+            R.m.visible = true;
+            R.m.position.set(BREWV.X - 1.4 + (b ? Math.sin(now * 1.3) * 0.35 : 0), 0.75 + (b ? Math.abs(Math.sin(now * 7)) * 0.08 : 0), BREWV.Z + 0.95);
+            R.m.rotation.y = Math.PI + (b ? Math.sin(now * 2.6) * 0.45 : 0);
+        } });
+
+    // =====================================================================
+    // v294: LADA NA WYNOS – gablota stoi wyżej (z tyłu swojej ramki), pod nią ramka ODBIÓR: tam leżą kanapki w torbach
+    // śniadaniowych i tam przychodzą mieszkańcy. Monety lecą do KASY karczmy (zawsze widać lot – jak w skupie).
+    // Kanapka wygląda jak papierowa torba śniadaniowa.
+    // =====================================================================
+    function lunchBagMesh(v) {
+        const cols = [[0xC8A26B, 0xA9814F], [0xF5F5F0, 0xD7D2C8], [0xA5D6A7, 0x7CB342]], c = cols[(v | 0) % 3];
+        return bakeItem('lunchbag294_' + ((v | 0) % 3), () => {
+            const r = new THREE.Group(), M = x => new THREE.MeshLambertMaterial({ color: x });
+            const b = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.17), M(c[0])); b.position.y = 0.14; r.add(b);
+            const f = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.07, 0.1), M(c[1])); f.position.set(0, 0.31, -0.02); f.rotation.x = -0.35; r.add(f);
+            const l = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.01), M(0xFFFDF5)); l.position.set(0, 0.16, 0.09); r.add(l);
+            const s = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.025, 0.012), M(0x43A047)); s.position.set(0, 0.185, 0.091); r.add(s);
+            return r; });
+    }
+    if (IT2.kanapka) { IT2.kanapka.h = 0.34; IT2.kanapka.make = () => { const g = lunchBagMesh(0); g.userData.upright = true; return g; }; }
+    const kanPickMesh = () => bakeItem('kanpick294', () => {   // niska lada ODBIÓR z szyldem
+        const g = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
+        const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+        add(new THREE.BoxGeometry(2.8, 0.62, 0.7), M(0x8D5A2B), 0, 0.31, 0); add(new THREE.BoxGeometry(2.9, 0.06, 0.8), M(0xD7B98A), 0, 0.65, 0);
+        add(new THREE.BoxGeometry(2.6, 0.22, 0.03), M(0xA97142), 0, 0.36, 0.36);
+        [-1.2, 1.2].forEach(x => add(new THREE.BoxGeometry(0.07, 0.75, 0.07), M(0x4E342E), x, 1.0, -0.33));
+        add(new THREE.BoxGeometry(2.0, 0.36, 0.05), M(0x2E5E3A), 0, 1.36, -0.33);
+        return g; });
+    function kanPickSign() {
+        const cv = document.createElement('canvas'); cv.width = 256; cv.height = 48; const c = cv.getContext('2d');
+        c.fillStyle = '#2E5E3A'; c.fillRect(0, 0, 256, 48); Icons.draw(c, 'sandwich', 28, 24, 38);
+        c.fillStyle = '#FFF8E1'; c.font = 'bold 25px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ODBIÓR', 146, 26);
+        const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.34), new THREE.MeshBasicMaterial({ map: tex })); m.position.set(0, 1.36, -0.30); return m;
+    }
+
+    // =====================================================================
+    // v294: KUCHNIA ZIMNA w karczmie – pomocnik robi desery z mleka, jajek i mąki (komplet → 2 desery).
+    // Kelnerzy biorą desery z ramki DESERY i niosą gościom (jak pieczone ryby). Kupno, pomocnik (bez niego kuchnia pracuje,
+    // gdy stoisz obok), SKŁADNIKI, DESERY z licznikiem, tempo, większe ramki, tragarze (mleko z obory, jajka z kurnika,
+    // mąka z młyna). Każda ramka osobno do przestawienia w ⚙️; nowe ramki same schodzą z zajętych miejsc.
+    // =====================================================================
+    const DES = { COST: 2000, REQ: { planks: 30, glass: 10 }, HLP: 900, CAP: 30, CAPOUT: 30, TIME: 5.0, PER: 2, PRICE: 24 };
+    TAV.DES_PRICE = DES.PRICE;
+    const DESP = { t: { X: -26.5, Z: -4.0 }, i: { X: -26.5, Z: -0.3 }, o: { X: -26.5, Z: 3.3 }, h: { X: -22.8, Z: 3.3 } };   // kolumna przy oknach, z dala od browaru i winiarni
+    const DES_W = { t: [3.6, 3.0], i: [3.6, 3.6], o: [3.2, 3.2], h: [3.0, 3.0] };
+    {   const mk = mkItem('deser', () => {
+            const g = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
+            const add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; g.add(o); return o; };
+            add(new THREE.CylinderGeometry(0.13, 0.15, 0.03, 12), M(0xB3E5FC), 0.015);        // stopka pucharka
+            add(new THREE.CylinderGeometry(0.035, 0.035, 0.09, 8), M(0xB3E5FC), 0.07);       // nóżka
+            add(new THREE.CylinderGeometry(0.17, 0.11, 0.13, 12), M(0xFFE082), 0.18);         // budyń
+            add(new THREE.SphereGeometry(0.16, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xFFFDF5), 0.245);   // bita śmietana
+            add(new THREE.SphereGeometry(0.05, 8, 6), M(0xC62828), 0.42);                      // wisienka
+            return g; });
+        IT2.deser = { name: 'Deser', icon: 'dessert', price: 8, h: 0.45, make: () => { const g = mk(); g.userData.upright = true; return g; } }; }
+    const dS = () => state.w2.des;
+    function desOn() { return !!(state.tavern && state.tavern.built && state.tavern.kominekBuilt); }
+    function desOwn() { const S = state.w2 && state.w2.des; return !!(S && S.own) && desOn(); }
+    function desFr() { return { t: [DESP.t.X, DESP.t.Z], i: [DESP.i.X, DESP.i.Z], o: [DESP.o.X, DESP.o.Z], h: [DESP.h.X, DESP.h.Z] }; }
+    function desG() { const g = worldObjects.tavernGroup; return g ? [g.position.x, g.position.z] : [0, 42]; }
+    function desPickLocal() { if (!desOwn()) return null; const F = desFr(); return [F.o[0], F.o[1] + DES_W.o[1] / 2 + 0.6]; }   // kelner staje pod ramką DESERY
+    const desCapIn = () => inCap('des', DES.CAP), desCapOut = () => outCap('des', DES.CAPOUT);
+    const desL = k => { const C = state.w2 && state.w2[k]; return C ? Math.max(0, Math.min(30, C.des | 0)) : 0; };
+    Req.def('des', { lvl: () => dS().own, need: () => DES.REQ });
+    const desKitchenMesh = () => bakeItem('deskitchen294', () => {   // biały stół, szafa chłodnicza, miska z trzepaczką, mleko, jajka, mąka
+        const g = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
+        const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+        add(new THREE.BoxGeometry(2.4, 0.86, 1.2), M(0xECEFF1), 0.35, 0.43, 0); add(new THREE.BoxGeometry(2.5, 0.08, 1.3), M(0xCFD8DC), 0.35, 0.9, 0);
+        add(new THREE.BoxGeometry(0.95, 1.9, 0.95), M(0xE3F2FD), -1.35, 0.95, -0.1);                     // szafa chłodnicza
+        add(new THREE.BoxGeometry(0.8, 1.5, 0.03), M(0xB3E5FC), -1.35, 1.05, 0.39);                      // szyba
+        add(new THREE.BoxGeometry(0.05, 0.4, 0.05), M(0x90A4AE), -1.0, 1.1, 0.42);                       // klamka
+        [0.6, 1.0, 1.4].forEach(y => add(new THREE.BoxGeometry(0.75, 0.03, 0.6), M(0xFFFFFF), -1.35, y, -0.05));
+        [[-1.55, 0.65], [-1.2, 1.05], [-1.5, 1.45]].forEach(([x, y]) => add(new THREE.CylinderGeometry(0.08, 0.06, 0.1, 8), M(0xFFE082), x, y + 0.07, 0.0));   // desery w szafie
+        add(new THREE.CylinderGeometry(0.32, 0.2, 0.2, 14), M(0xBCAAA4), 0.2, 1.04, 0.05);              // miska
+        add(new THREE.CylinderGeometry(0.27, 0.27, 0.03, 14), M(0xFFF3C4), 0.2, 1.12, 0.05);           // masa
+        { const w = add(new THREE.CylinderGeometry(0.02, 0.02, 0.45, 6), M(0x9E9E9E), 0.32, 1.25, 0.05); w.rotation.z = -0.5; }   // trzepaczka
+        add(new THREE.CylinderGeometry(0.11, 0.12, 0.3, 10), M(0xFAFAFA), 0.85, 1.09, -0.25); add(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 8), M(0x1565C0), 0.85, 1.28, -0.25);   // mleko
+        [[0.75, 0.25], [0.88, 0.3], [0.8, 0.38]].forEach(([x, z]) => add(new THREE.SphereGeometry(0.07, 8, 6), M(0xFFF6E0), x, 1.0, z).scale.set(1, 1.3, 1));   // jajka
+        { const s = add(new THREE.SphereGeometry(0.3, 8, 6), M(0xF5F0E1), 1.3, 1.15, -0.1); s.scale.set(1, 1.2, 0.85); }   // worek mąki
+        return g; });
+    const desTrayMesh = () => bakeItem('destray294', () => {   // stolik wydawczy z białym obrusem
+        const g = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
+        const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+        add(new THREE.BoxGeometry(2.7, 0.06, 1.0), M(0x8D5A2B), 0, 0.72, 0); add(new THREE.BoxGeometry(2.75, 0.02, 1.05), M(0xFFFFFF), 0, 0.76, 0);
+        [[-1.25, -0.42], [1.25, -0.42], [-1.25, 0.42], [1.25, 0.42]].forEach(([x, z]) => add(new THREE.BoxGeometry(0.08, 0.72, 0.08), M(0x6D4224), x, 0.36, z));
+        return g; });
+    w2mod({ key: 'des',
+        defaults() { return { own: 0, paid: 0, hlp: 0, hpaid: 0, m: 0, e: 0, f: 0, out: 0, busy: 0, next: 0, made: 0 }; },
+        restore(v) {
+            const o = mergeNum(this.defaults(), v); o.own = o.own ? 1 : 0; o.hlp = o.hlp ? 1 : 0;
+            ['m', 'e', 'f', 'out'].forEach(k => { o[k] = Math.max(0, Math.min(1000, o[k] | 0)); });
+            o.busy = 0; o.next = 0; o.made = Math.max(0, o.made | 0); state.w2.des = o;
+        },
+        R: null, reset() { if (this.R) [this.R.kit, this.R.tray, this.R.cook].concat(this.R.disp || []).forEach(m => { if (m && m.parent) m.parent.remove(m); });
+            this.R = { ft: null, fi: null, fo: null, fh: null, kit: null, tray: null, cook: null, disp: [] }; },
+        build() { const R = this.R, G = desG(), F = desFr(), mk = (p, w, c) => { const f = mkFrame(G[0] + p[0], G[1] + p[1], w[0], w[1], c); f.vis = false; return f; };
+            R.ft = mk(F.t, DES_W.t, 0xB3E5FC); R.fi = mk(F.i, DES_W.i, 0x90A4AE); R.fo = mk(F.o, DES_W.o, 0xF8BBD0); R.fh = mk(F.h, DES_W.h, 0x4682B4); },
+        vis() { const S = dS(), on = !!S && desOn(); return { on, t: on && !S.own, i: on && !!S.own, o: on && !!S.own, h: on && !!S.own && !S.hlp }; },
+        update(now) {
+            const S = dS(), R = this.R; if (!S) return;
+            const v = this.vis(); if (R && R.ft) { R.ft.vis = v.t; R.fi.vis = v.i; R.fo.vis = v.o; R.fh.vis = v.h; }
+            if (!v.on || !S.own) return;
+            const G = desG(), F = desFr(), tx = G[0] + F.t[0], tz = G[1] + F.t[1];
+            // bez pomocnika kuchnia robi desery tylko, gdy ktoś stoi obok (jak lada na wynos)
+            if (!S.hlp && !players.some(c => { const dx = c.group.position.x - tx, dz = c.group.position.z - tz; return dx * dx + dz * dz < 49; })) { if (S.busy) S.next += DT; return; }
+            if (S.busy) { if (now >= S.next) { S.busy = 0; S.out += DES.PER; S.made = (S.made | 0) + DES.PER; } }
+            else if (S.out + DES.PER <= desCapOut() && S.m >= 1 && S.e >= 1 && S.f >= 1) { S.m--; S.e--; S.f--; S.busy = 1; S.next = now + DES.TIME / WK('des'); }
+        },
+        playerStep(now, pos) {
+            const S = dS(); if (!S || !desOn()) return;
+            const G = desG(), F = desFr(), W = p => [G[0] + p[0], G[1] + p[1]];
+            if (!S.own) { const T = W(F.t);
+                buyStep({ x: T[0], z: T[1], w: DES_W.t[0], h: DES_W.t[1] }, now, pos, { rk: 'des', paid: () => S.paid | 0, cost: () => DES.COST, done: () => !!S.own, add: () => { S.paid = (S.paid | 0) + 1; },
+                    finish: () => { S.own = 1; S.paid = 0; if (curCtx === localCtx()) showToast('🍮 Kuchnia zimna gotowa! Mleko + jajka + mąka → 2 desery. Kelnerzy noszą je gościom. Bez pomocnika kuchnia pracuje, gdy stoisz obok'); } });
+                return; }
+            if (!S.hlp) { const H = W(F.h);
+                buyStep({ x: H[0], z: H[1], w: DES_W.h[0], h: DES_W.h[1] }, now, pos, { rk: null, paid: () => S.hpaid | 0, cost: () => DES.HLP, done: () => !!S.hlp, add: () => { S.hpaid = (S.hpaid | 0) + 1; },
+                    finish: () => { S.hlp = 1; S.hpaid = 0; if (curCtx === localCtx()) showToast('👩‍🍳 Pomocnik w kuchni zimnej – robi desery sam, bez Ciebie'); } }); }
+            const I = W(F.i), cap = desCapIn();
+            if (!state.dropLocked && now > state.timers.nextDrop && inRect(pos, I[0], I[1], DES_W.i[0], DES_W.i[1])) {
+                let best = null, bv = Infinity;   // najpierw to, czego jest najmniej
+                [['m', 'milk'], ['e', 'eggs'], ['f', 'wheatBags']].forEach(([k, it]) => { if (S[k] < cap && haveItem(it) > 0 && S[k] < bv) { bv = S[k]; best = [k, it]; } });
+                if (best) { state.timers.nextDrop = now + config.dropCooldown; dropItem(best[1], new THREE.Vector3(I[0], 0, I[1])); S[best[0]]++; return; }
+            }
+            const O = W(F.o);
+            if (S.out > 0 && !PB('deser') && inRect(pos, O[0], O[1], DES_W.o[0], DES_W.o[1]) && now > (state.timers.nextCollectOut || 0)) {
+                state.timers.nextCollectOut = now + 0.12; S.out--; Items2.give('deser', new THREE.Vector3(O[0], 0.6, O[1] - 0.5));
+            }
+        },
+        render(now) {
+            const S = dS(), R = this.R; if (!S || !R || !R.ft) return;
+            const v = this.vis(), G = desG(), F = desFr(), W = p => [G[0] + p[0], G[1] + p[1]];
+            [[R.ft, F.t], [R.fi, F.i], [R.fo, F.o], [R.fh, F.h]].forEach(([f, p]) => frPos(f, G[0] + p[0], G[1] + p[1]));
+            R.ft.vis = v.t; R.fi.vis = v.i; R.fo.vis = v.o; R.fh.vis = v.h;
+            if (v.t) R.ft.tp.update(buyLines('KUCHNIA ZIMNA', 'des', DES.COST - (S.paid | 0)), 'dessert');
+            if (v.h) R.fh.tp.update(buyLines('POMOCNIK', null, DES.HLP - (S.hpaid | 0)), 'helper');
+            const cap = desCapIn();
+            if (v.i) R.fi.tp.update(['SKŁADNIKI', { i: 'milk', t: S.m + '/' + cap }, { i: 'eggs', t: S.e + '/' + cap }, { i: 'wbag', t: S.f + '/' + cap }], null);
+            if (v.o) R.fo.tp.update([], null);
+            const own = v.i, T = W(F.t), O = W(F.o);
+            if (own && !R.kit) { R.kit = desKitchenMesh(); scene.add(R.kit); }
+            if (R.kit) { R.kit.visible = own; R.kit.position.set(T[0], 0, T[1] + 0.1); }
+            if (own && !R.tray) { R.tray = desTrayMesh(); scene.add(R.tray); }
+            if (R.tray) { R.tray.visible = own; R.tray.position.set(O[0], 0, O[1] - 0.6); }
+            const nd = own ? Math.min(S.out | 0, 12) : 0;
+            while (R.disp.length > nd) { const m = R.disp.pop(); if (m.parent) m.parent.remove(m); }
+            while (R.disp.length < nd) { const m = Items2.mesh('deser'); if (!m) break; scene.add(m); R.disp.push(m); }
+            R.disp.forEach((m, i) => m.position.set(O[0] - 1.1 + (i % 6) * 0.44, 0.78, O[1] - 0.85 + Math.floor(i / 6) * 0.46));
+            if (own) FloatLab.show('desOut', O[0], 2.3, O[1] - 0.6, 'dessert', (S.out | 0) + '/' + desCapOut(), 0.85);
+            if (own && S.hlp && !R.cook) { R.cook = createVillagerMesh(0xFAFAFA, 0xFAFAFA); scene.add(R.cook); }
+            if (R.cook) { const b = !!S.busy; R.cook.visible = own && !!S.hlp;
+                R.cook.position.set(T[0] + 0.3 + (b ? Math.sin(now * 1.6) * 0.45 : 0), 0.75 + (b ? Math.abs(Math.sin(now * 8)) * 0.08 : 0), T[1] - 1.15); R.cook.rotation.y = b ? Math.sin(now * 3.2) * 0.35 : 0; }
+        } });
+    [['tv_des', 'KUCHNIA ZIMNA', 't', S => true], ['tv_desIn', 'SKŁADNIKI (desery)', 'i', S => !!S.own], ['tv_desOut', 'DESERY', 'o', S => !!S.own], ['tv_desHlp', 'POMOCNIK (kuchnia zimna)', 'h', S => !!S.own && !S.hlp]]
+        .forEach(([id, nm, k, on]) => MV.add(id, nm, [[DESP[k], ['X'], ['Z']]], [], { local: true,
+            frames() { const S = state.w2 && state.w2.des; return S && desOn() && on(S) ? [{ x: DESP[k].X, z: DESP[k].Z, w: DES_W[k][0], h: DES_W[k][1], vis: true }] : []; } }));
+    // tragarze: mleko z obory, jajka z kurnika, mąka z młyna – na ramkę SKŁADNIKI
+    function desInPt(i) { if (!desOn()) return null; const G = desG(), F = desFr(); return RP_PT(G[0] + F.i[0] - 2.3, G[1] + F.i[1] - 1.0 + i); }   // z boku ramki SKŁADNIKI
+    Object.assign(RP_DST, {
+        desMilk: { pos() { return desInPt(0); }, room() { const S = dS(); return S && desOwn() ? Math.max(0, desCapIn() - (S.m | 0)) : 0; }, put() { dS().m++; } },
+        desEggs: { pos() { return desInPt(1); }, room() { const S = dS(); return S && desOwn() ? Math.max(0, desCapIn() - (S.e | 0)) : 0; }, put() { dS().e++; } },
+        desFlour: { pos() { return desInPt(2); }, room() { const S = dS(); return S && desOwn() ? Math.max(0, desCapIn() - (S.f | 0)) : 0; }, put() { dS().f++; } } });
+    const DES_RP = [
+        { key: 'desM', it: 'milk', src: 'obora', dst: 'desMilk', name: 'mleko: obora → kuchnia zimna', price: 400, shirt: 0xFAFAFA, hat: 0x1565C0, ok: () => desOwn() && own2('ws2_obora'), lock: 'najpierw kuchnia zimna i obora' },
+        { key: 'desJ', it: 'eggs', src: 'kurnik', dst: 'desEggs', name: 'jajka: kurnik → kuchnia zimna', price: 400, shirt: 0xFFF3C4, hat: 0xAD1457, ok: () => desOwn() && own2('ws2_kurnik'), lock: 'najpierw kuchnia zimna i kurnik' },
+        { key: 'desF', it: 'wheatBags', src: 'mill', dst: 'desFlour', name: 'mąka: młyn → kuchnia zimna', price: 400, shirt: 0xFFF8E1, hat: 0x5D4037, ok: () => desOwn() && !!(facilities.threshing && facilities.threshing.unlocked), lock: 'najpierw kuchnia zimna i młyn' } ];
+    DES_RP.forEach(r => RP.push(r));
+    (function desRpShop() {   // jak przy innych trasach: zatrudnij (do 3) + ⚡ szybkość i 🎒 udźwig
+        const spP = r => 250 * (rpX(r.key).s + 1), kpP = r => 250 * (rpX(r.key).k + 1);
+        const XS = r => { if (!state.w2.rpx) state.w2.rpx = {}; return state.w2.rpx[r.key] || (state.w2.rpx[r.key] = { c: 0, s: 0, k: 0 }); };
+        let at = -1; SHOP_ITEMS.forEach((it, i) => { if (/^rq[sk]?_/.test(it.k)) at = i; }); at = at < 0 ? SHOP_ITEMS.length : at + 1;
+        const items = [];
+        DES_RP.forEach(r => {
+            items.push({
+                k: 'rq_' + r.key, ext: true, icon: 'porter',
+                get name() { const c = rpX(r.key).c; return 'Tragarz: ' + r.name + (c ? ' (' + c + '/' + RP_MAX + ')' : ''); },
+                get hidden() { return !r.ok() && !rpX(r.key).c; },
+                desc: () => { const X = rpX(r.key); return X.c ? 'Szybkość ' + X.s + '/' + RP_LV + ', udźwig ' + rpCap(r) + '. Kolejny tragarz na tej trasie:' : 'Nosi tylko to jedno. Możesz mieć do ' + RP_MAX + ' na trasie.'; },
+                price: () => r.price * (1 + rpX(r.key).c),
+                status: () => rpX(r.key).c >= RP_MAX ? 'max' : r.ok() ? 'ok' : 'lock', lockText: r.lock,
+                get toggle() { const X = rpX(r.key); return X.c ? { k: 'rqs_' + r.key, label: () => '⚡' + X.s + '/' + RP_LV + (X.s < RP_LV ? ' · ' + spP(r) : '') } : null; },
+                get toggle2() { const X = rpX(r.key); return X.c ? { k: 'rqk_' + r.key, label: () => '🎒' + rpCap(r) + (X.k < RP_LV ? ' · ' + kpP(r) : '') } : null; },
+                apply: () => { const X = XS(r); X.c = Math.min(RP_MAX, X.c + 1); if (curCtx === localCtx()) showToast('🧺 Tragarz: ' + r.name + ' – teraz ' + X.c + ' na trasie'); }
+            });
+            items.push({ k: 'rqs_' + r.key, ext: true, hidden: true, icon: 'porter', name: 'szybkość', desc: () => '', price: () => spP(r),
+                status: () => (rpX(r.key).c && rpX(r.key).s < RP_LV) ? 'ok' : 'max',
+                apply: () => { const X = XS(r); X.s = Math.min(RP_LV, X.s + 1); if (curCtx === localCtx()) showToast('⚡ Tragarze „' + r.name + '” szybsi (' + X.s + '/' + RP_LV + ')'); } });
+            items.push({ k: 'rqk_' + r.key, ext: true, hidden: true, icon: 'porter', name: 'udźwig', desc: () => '', price: () => kpP(r),
+                status: () => (rpX(r.key).c && rpX(r.key).k < RP_LV) ? 'ok' : 'max',
+                apply: () => { const X = XS(r); X.k = Math.min(RP_LV, X.k + 1); if (curCtx === localCtx()) showToast('🎒 Tragarze „' + r.name + '” noszą po ' + rpCap(r)); } });
+        });
+        SHOP_ITEMS.splice(at, 0, ...items);
+    })();
+    // menu KUCHNIA ZIMNA (przycisk Rozbudowa przy kuchni)
+    SHOP_ITEMS.push({ k: 'x_hlp_des', ext: true, icon: 'helper', name: 'Pomocnik',
+        desc: () => dS().hlp ? 'Robi desery sam – przyspieszysz go niżej (Tempo)' : 'Zatrudnij – kuchnia będzie robiła desery bez Ciebie (bez pomocnika pracuje tylko, gdy stoisz obok)',
+        price: () => Math.max(1, DES.HLP - (dS().hpaid | 0)), status: () => !dS().own ? 'lock' : dS().hlp ? 'own' : 'ok', ownText: '✔ pracuje', lockText: 'najpierw kup kuchnię zimną',
+        apply: () => { const S = dS(); if (!S.own || S.hlp) return; S.hlp = 1; S.hpaid = 0; if (curCtx === localCtx()) showToast('👩‍🍳 Pomocnik w kuchni zimnej – robi desery sam'); } });
+    SHOP_ITEMS.push({ k: 'x_spd_des', ext: true, icon: 'dessert', name: 'Tempo: desery',
+        desc: () => 'Pracuje szybciej: +25% za poziom (poziom ' + spdLv('des') + '/10). Komplet (2 desery) co ' + (DES.TIME / WK('des')).toFixed(1) + ' s',
+        price: () => 200 * (spdLv('des') + 1), status: () => !dS().own ? 'lock' : spdLv('des') >= 10 ? 'max' : 'ok', lockText: 'najpierw kup kuchnię zimną',
+        apply: () => { if (!state.w2.spd) state.w2.spd = {}; state.w2.spd.des = Math.min(10, spdLv('des') + 1); if (curCtx === localCtx()) showToast('⚡ Desery – tempo ' + state.w2.spd.des + '/10'); } });
+    SHOP_ITEMS.push({ k: 'x_capx_des', ext: true, icon: 'milk', name: 'Większe SKŁADNIKI',
+        desc: () => 'Na ramce SKŁADNIKI mieści się po ' + desCapIn() + ' mleka, jajek i mąki' + (desL('capx') < 10 ? ', po ulepszeniu po ' + (desCapIn() + 10) : '') + ' (poziom ' + desL('capx') + '/10)',
+        price: () => 250 * (desL('capx') + 1), status: () => !dS().own ? 'lock' : desL('capx') >= 10 ? 'max' : 'ok', lockText: 'najpierw kup kuchnię zimną',
+        apply: () => { if (!state.w2.capx) state.w2.capx = {}; state.w2.capx.des = Math.min(10, desL('capx') + 1); if (curCtx === localCtx()) showToast('📦 Większe SKŁADNIKI – po ' + desCapIn()); } });
+    SHOP_ITEMS.push({ k: 'x_capo_des', ext: true, icon: 'dessert', name: 'Więcej deserów',
+        desc: () => 'Na ramce DESERY mieści się ' + desCapOut() + ' deserów' + (desL('capo') < 30 ? ', po ulepszeniu ' + (desCapOut() + 10) : '') + ' (poziom ' + desL('capo') + '/30). Gość płaci ' + DES.PRICE + ' za deser.',
+        price: () => 250 * (desL('capo') + 1), status: () => !dS().own ? 'lock' : desL('capo') >= 30 ? 'max' : 'ok', lockText: 'najpierw kup kuchnię zimną',
+        apply: () => { if (!state.w2.capo) state.w2.capo = {}; state.w2.capo.des = Math.min(30, desL('capo') + 1); if (curCtx === localCtx()) showToast('📦 Więcej deserów – ' + desCapOut()); } });
+    FAC_UI.des = { t: 'KUCHNIA ZIMNA', it: ['x_hlp_des', 'x_spd_des', 'x_capx_des', 'x_capo_des'], por: ['rq_desM', 'rq_desJ', 'rq_desF'] };
+    ['x_hlp_des', 'x_spd_des', 'x_capx_des', 'x_capo_des'].forEach(k => PANEL_ONLY.add(k));
+    { const _t = FacUp.targets; FacUp.targets = function () { const out = _t.apply(this, arguments);
+        if (desOwn()) { const G = desG(), F = desFr(), W = p => [G[0] + p[0], G[1] + p[1]]; out.push({ k: 'des', title: 'KUCHNIA ZIMNA', x: G[0] + F.t[0], z: G[1] + F.t[1], pts: [W(F.t), W(F.i), W(F.o)] }); }
+        return out; }; }
+
+    // =====================================================================
+    // v294: WILKI I OGNISKO PRZY KAŻDYM PUNKCIE PRODUKCJI POZA KARCZMĄ – wilki napadają każdy zakład z pracującym
+    // pomocnikiem; w menu każdego zakładu jest „Ognisko przed wilkami” (karczma – w środku – bez wilków).
+    // =====================================================================
+    const WF = {};
+    const wfW = (o, dx, dz) => { const p = o && wpos(o); return p ? { x: p.x + (dx || 0), z: p.z + (dz || 0) } : null; };
+    function wfTitle(k) { return (facilities[k] && facilities[k].title) || (FAC_UI[k] && FAC_UI[k].t) || k; }
+    ['sawmill', 'sickle', 'herb', 'threshing', 'campfire'].forEach(k => { WF[k] = () => { const f = facilities[k], g = worldObjects[k + 'Group']; return f && f.unlocked && f.helperUnlocked && g && g.visible ? { x: g.position.x, z: g.position.z + 1.6 } : null; }; });
+    WF.fishing = () => state.fishing && state.fishing.unlocked && state.fishing.helperUnlocked ? wfW(worldObjects.fishingHelperZone) : null;
+    WF.wheat = () => state.wheatField && state.wheatField.helperUnlocked && worldObjects.wheatFieldGroup && worldObjects.wheatFieldGroup.visible ? wfW(worldObjects.wheatHelperZone) : null;
+    WF.mine = () => state.stoneHelper && state.stoneHelper.unlocked && worldObjects.stoneOutGroup && worldObjects.stoneOutGroup.visible ? wfW(worldObjects.stoneOutGroup, -2.6, 1.2) : null;
+    WS_HELP.forEach(w => { WF[w.key] = () => { const S = state.w2[w.key]; return S && S.own && S.hlp ? { x: w.X + 1.7, z: w.Z + 1.3 } : null; }; });
+    WF.hunt = () => { const H = state.w2.hunt; return H && H.helper && Areas.has('east') ? { x: HUNT.OX, z: HUNT.OZ } : null; };
+    WF.vine = () => own2('vine') && Areas.has('south') ? { x: VINE.X, z: VINE.Z } : null;
+    WF.carrot = () => own2('carrot') && Areas.has('east') ? { x: CARROT.X, z: CARROT.Z } : null;
+    WF.sanddig = () => own2('sanddig') && Areas.has('south') ? { x: SANDPIT.X + SANDD.DX, z: SANDPIT.Z } : null;
+    WF.seafish = () => own2('seafish') && Areas.has('south') ? { x: SEAF.X, z: SEAF.Z } : null;
+    Bandits.targets = function () { return Object.keys(WF).filter(k => !!WF[k]()); };
+    Bandits.facPos = function (k) { return WF[k] ? WF[k]() : null; };
+    // napadnięty zakład stoi (zakłady z modułem – cała praca stoi, zegary pracy przesuwają się)
+    Object.keys(WF).forEach(k => {
+        if (facilities[k]) return;   // piła, sierp, zioła, młyn, ognisko – już sprawdzają Bandits.blocked
+        const m = W2.mods.find(q => q.key === k); if (!m || !m.update) return;
+        const up = m.update; m.update = function (now) { if (Bandits.blocked(k)) { const S = state.w2[k]; if (S && S.busy && S.next) S.next += DT; return; } return up.call(this, now); };
+    });
+    Object.keys(WF).forEach(k => {
+        if (SHOP_ITEMS.some(it => it.k === 'x_def_' + k)) return;
+        SHOP_ITEMS.push({ k: 'x_def_' + k, ext: true, icon: 'grill', name: 'Ognisko przed wilkami',
+            desc: () => Bandits.guard(k) ? 'Przy pomocniku płonie ognisko – wilki boją się ognia i zawracają, zakład nie stanie' : 'Małe ognisko przy pomocniku: wilki boją się ognia i zawracają do lasu. Bez ognia wilki napadają pomocnika i zakład stoi 3 minuty' + (Bandits.clubs() ? ' (teraz pomocnicy mają pałki z podwyżki)' : ''),
+            price: () => 300, ownText: '✔ ognisko płonie', lockText: 'najpierw pomocnik',
+            status: () => Bandits.guard(k) ? 'own' : WF[k]() ? 'ok' : 'lock',
+            apply: () => { if (Bandits.guard(k)) return; if (!state.w2.bdef) state.w2.bdef = {}; state.w2.bdef[k] = 1; if (curCtx === localCtx()) showToast('🔥 Ognisko płonie przy: ' + wfTitle(k) + ' – wilki nie podejdą'); } });
+        const D = FAC_UI[k]; if (!D) return;
+        let i = D.it.indexOf('x_hlp_' + k); if (i < 0) i = D.it.findIndex(x => /^x_(spd|up)_/.test(x));
+        D.it.splice(i >= 0 ? i + 1 : D.it.length, 0, 'x_def_' + k); PANEL_ONLY.add('x_def_' + k);
+    });
+
+    // =====================================================================
+    // v294: DRUGA STUDNIA – przy kurniku i oborze (pojawia się, gdy masz kurnik albo oborę). Czerpiesz jak z pierwszej,
+    // tragarze wody biorą z najbliższej (jezioro, studnia, studnia przy farmie). Można ją przestawić (⚙️).
+    // =====================================================================
+    const WELL2 = { X: 66, Z: 33.5, W: 3.4 };   // ramka pod drogą, studnia między ramkami kurnika i obory
+    const well2On = () => own2('ws2_kurnik') || own2('ws2_obora');
+    Req.def('well2', { lvl: () => state.w2.well2.own, need: () => WELL.REQ });
+    w2mod({
+        key: 'well2',
+        defaults() { return { own: 0, paid: 0 }; },
+        restore(v) { const o = mergeNum(this.defaults(), v); o.own = o.own ? 1 : 0; state.w2.well2 = o; },
+        R: null,
+        reset() { this.R = { f: null, m: null }; },
+        build() { this.R.f = mkFrame(WELL2.X, WELL2.Z, WELL2.W, WELL2.W, 0x4FC3F7); this.R.f.vis = false; },
+        playerStep(now, pos) {
+            const S = state.w2.well2; if (!well2On()) return;
+            if (!S.own) {
+                buyStep({ x: WELL2.X, z: WELL2.Z, w: WELL2.W, h: WELL2.W }, now, pos, { rk: 'well2', paid: () => S.paid, cost: () => WELL.COST, done: () => !!S.own, add: () => { S.paid++; },
+                    finish: () => { S.own = 1; S.paid = 0; if (curCtx === localCtx()) showToast('🪣 Druga studnia przy kurniku i oborze! Tragarze wody biorą z najbliższej'); } });
+                return;
+            }
+            if (!state.water || !inRect(pos, WELL2.X, WELL2.Z, WELL2.W, WELL2.W) || PB('water') || state.dropLocked || now <= (state.water.nextCollect || 0)) return;
+            state.water.nextCollect = now + 1.0 / qtyK(state.water.collected);
+            state.water.collected++;
+            const m = waterDropMesh(), sp = new THREE.Vector3(WELL2.X, 0.9, WELL2.Z - 1.2); m.position.copy(sp); scene.add(m);
+            worldObjects.playerBackpackWater = worldObjects.playerBackpackWater || [];
+            const idx = worldObjects.playerBackpackWater.length; worldObjects.playerBackpackWater.push(m);
+            const tg = () => { const v = new THREE.Vector3(-0.1, 0.5 + idx * 0.3, 0.3); playerGroup.localToWorld(v); return v; };
+            spawnJumpAnimation(m, sp, tg, 0.4, 1.5, () => { playerGroup.add(m); m.position.set(-0.1, 0.5 + idx * 0.3, 0.3); });
+        },
+        render() {
+            const R = this.R, S = state.w2.well2; if (!R.f) return;
+            frPos(R.f, WELL2.X, WELL2.Z);
+            const on = well2On(); R.f.vis = on;
+            if (!on) { if (R.m) R.m.visible = false; return; }
+            if (!S.own) { R.f.tp.update(buyLines('STUDNIA', 'well2', WELL.COST - S.paid), 'water'); if (R.m) R.m.visible = false; return; }
+            R.f.tp.update(['STUDNIA', 'stań i czerp'], 'water');
+            if (!R.m) {
+                R.m = bakeItem('well2_294', () => {   // jak pierwsza studnia
+                    const g = new THREE.Group(), st = new THREE.MeshLambertMaterial({ color: 0x9E9E9E }), wd = new THREE.MeshLambertMaterial({ color: 0x6D4C41 }), wa = new THREE.MeshLambertMaterial({ color: 0x29B6F6 }), rf = new THREE.MeshLambertMaterial({ color: 0x8D6E63 });
+                    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.0, 0.9, 14, 1, true), st); ring.position.y = 0.45; g.add(ring);
+                    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.12, 6, 16), st); rim.rotation.x = Math.PI / 2; rim.position.y = 0.9; g.add(rim);
+                    const w = new THREE.Mesh(new THREE.CircleGeometry(0.85, 14), wa); w.rotation.x = -Math.PI / 2; w.position.y = 0.6; g.add(w);
+                    [-0.85, 0.85].forEach(x => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.6, 0.12), wd); p.position.set(x, 1.6, 0); g.add(p); });
+                    const ax = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.9, 6), wd); ax.rotation.z = Math.PI / 2; ax.position.y = 2.1; g.add(ax);
+                    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.8, 4), rf); roof.rotation.y = Math.PI / 4; roof.position.y = 2.8; g.add(roof);
+                    const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.26, 8), wd); bk.position.set(0.3, 1.35, 0); g.add(bk);
+                    return g; });
+                scene.add(R.m);
+            }
+            R.m.visible = true; R.m.position.set(WELL2.X, 0, WELL2.Z - 2.6);
+        }
+    });
+    MV.add('well2', 'STUDNIA (farma)', [[WELL2, ['X'], ['Z']]], ['well2']);
+
     // v286: widoczność ramek wina i ulepszeń liczona w symulacji (nie tylko przy rysowaniu) – auto-miejsce i sprawdzanie tak samo u wszystkich
     ['tavup', 'tavstock'].forEach(key => { const m = W2.mods.find(q => q.key === key); if (!m) return; const u0 = m.update;
         m.update = function (now) { if (u0) u0.call(this, now); const R = this.R; if (R && R.f) for (const k in R.f) { const f = R.f[k]; if (f) f.vis = !!this.vis(k); } }; });
@@ -15292,7 +15670,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
 
         // Ramka Wędki (Naprawiona pozycja)
         worldObjects.fishingGroup = new THREE.Group();
-        worldObjects.fishingGroup.position.set(-20, 0, -32); // Obok jeziora
+        worldObjects.fishingGroup.position.set(-18.68, 0, -31.57); // Obok jeziora
         scene.add(worldObjects.fishingGroup);
 
         // Wędkowanie: ZoneIn | Helper | ZoneOut | Expand – w linii
@@ -15326,7 +15704,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         worldObjects.fishingGroup.visible = false;
 
         // Pole pszenicy (przy jeziorze, pojawi się po ognisku) – 50% mniejsze
-        worldObjects.wheatFieldGroup = new THREE.Group(); worldObjects.wheatFieldGroup.position.set(-37, 0, -15); scene.add(worldObjects.wheatFieldGroup);
+        worldObjects.wheatFieldGroup = new THREE.Group(); worldObjects.wheatFieldGroup.position.set(-38.07, 0, 0.34); scene.add(worldObjects.wheatFieldGroup);
         worldObjects.wheatZone = createZone(6, 6, 0xF4D03F, 0, 0, worldObjects.wheatFieldGroup);
         worldObjects.textPlanes.wheat = createGroundText(5.8, 5.8); worldObjects.textPlanes.wheat.mesh.position.set(0, 0.05, 0); worldObjects.wheatFieldGroup.add(worldObjects.textPlanes.wheat.mesh);
         // Pomocnik pola pszenicy – widoczny tylko gdy hireGate kupione i pole obsiane
@@ -15342,7 +15720,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         worldObjects.wheatFieldGroup.visible = false;
 
         // Młócenie (pojawia się gdy pszenica zasiata)
-        worldObjects.threshingGroup = buildFacilityGroup('threshing', -35, -1, 0xF4D03F);
+        worldObjects.threshingGroup = buildFacilityGroup('threshing', -36.42, 16.7, 0xF4D03F);
         worldObjects.threshingGroup.visible = false;
         if (worldObjects.threshingHelperZone) worldObjects.threshingHelperZone.visible = false;
         if (worldObjects.textPlanes.threshingHelper) worldObjects.textPlanes.threshingHelper.mesh.visible = false;
@@ -15378,7 +15756,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         worldObjects.stoneOutGroup.visible = false;
 
         // === NAMIOT – 4 ramki surowców (20 każdego) ===
-        worldObjects.tentGroup = new THREE.Group(); worldObjects.tentGroup.position.set(-8, 0, 18); scene.add(worldObjects.tentGroup);
+        worldObjects.tentGroup = new THREE.Group(); worldObjects.tentGroup.position.set(-8.39, 0, 17.87); scene.add(worldObjects.tentGroup);
         // 4 styczne kwadraty 3x3 = jeden blok 6x6
         const tentReqs = [
             {type:'stone',  color:0x909090, lx:-1.5, lz:-1.5, label:'stone'},
@@ -15410,7 +15788,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         const treePositions = [[-5, -5], [-18, -4], [-12, -18]];
         treePositions.forEach(pos => worldObjects.trees.push(createTree(pos[0], pos[1])));
         // 5 dodatkowych losowych drzew
-        const extraTrees = [[8,-8],[20,-10],[-8,-30],[15,-25],[-25,-5]];
+        const extraTrees = [[-10.92,-5.03],[29.83,-4.21],[-17.56,-18.11],[15,-25],[-23.67,-17.03]];   // v294: jak w Świecie 1
         extraTrees.forEach(([x,z]) => worldObjects.trees.push(createTree(x, z))); // NAPRAWA 2: Przywrócenie drzew na start
 
         const treeZonePositions = [[-2, -12], [-8, -14], [-15, -12], [-5, -22], [-22, -10]];
@@ -15429,12 +15807,12 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         }
 
         // --- TWORZENIE GRUP ---
-        worldObjects.skupGroup = new THREE.Group(); worldObjects.skupGroup.position.set(7, 0, 0); scene.add(worldObjects.skupGroup);
+        worldObjects.skupGroup = new THREE.Group(); worldObjects.skupGroup.position.set(14.14, 0, 12.89); scene.add(worldObjects.skupGroup);
         
-        worldObjects.sawmillGroup  = buildFacilityGroup('sawmill',  -12, 12, 0xA9A9A9);
+        worldObjects.sawmillGroup  = buildFacilityGroup('sawmill',  -10.95, 9.91, 0xA9A9A9);
         worldObjects.sawmillGroup.add(createSawBench());
-        worldObjects.sickleGroup   = buildFacilityGroup('sickle',    -2,   1, 0x556B2F);
-        worldObjects.herbGroup     = buildFacilityGroup('herb',      33,  11, 0x2E8B57);
+        worldObjects.sickleGroup   = buildFacilityGroup('sickle',    0.84, 0.79, 0x556B2F);
+        worldObjects.herbGroup     = buildFacilityGroup('herb',      17.13, -6.17, 0x2E8B57);
         worldObjects.campfireGroup = buildFacilityGroup('campfire', -20, -44, 0x1E90FF);
 
         // Kaskadowe ukrywanie
@@ -15476,7 +15854,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         worldObjects.skupGroup.add(worldObjects.textPlanes.expand.mesh);
 
         // ===== KARCZMA =====
-        worldObjects.tavernGroup = new THREE.Group(); worldObjects.tavernGroup.position.set(0, 0, 42); scene.add(worldObjects.tavernGroup);
+        worldObjects.tavernGroup = new THREE.Group(); worldObjects.tavernGroup.position.set(1.745, 0, 42.946); scene.add(worldObjects.tavernGroup);
         // Strefa zakupu terenu (24x12, 2x dłuższa niż pole 12x12)
         worldObjects.tavernLandZone = createZone(36, 12, 0x8B4513, 0, 0, worldObjects.tavernGroup);
         worldObjects.tavernLandZone.material.opacity = 0.2;
@@ -15496,7 +15874,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
 
         // ===== ZATRUDNIĘ – bramka dla pomocników przy drodze =====
         state.hireGate = { paid: 0, cost: 100, unlocked: false };
-        worldObjects.hireGroup = new THREE.Group(); worldObjects.hireGroup.position.set(12, 0, 18); scene.add(worldObjects.hireGroup);
+        worldObjects.hireGroup = new THREE.Group(); worldObjects.hireGroup.position.set(1.5, 0, 17.63); scene.add(worldObjects.hireGroup);
         worldObjects.hireZone = createZone(5, 4, 0xFFD700, 0, 0, worldObjects.hireGroup);
         worldObjects.textPlanes.hire = createGroundText(4.8, 3.8);
         worldObjects.textPlanes.hire.mesh.position.set(0, 0.06, 0);
@@ -16509,7 +16887,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         Mine.helperStep(now);
 
         // Auto-łowienie tylko gdy pomocnik wędkowania odblokowany
-        if (state.fishing.helperUnlocked && now > state.fishing.nextCatch) {
+        if (state.fishing.helperUnlocked && now > state.fishing.nextCatch && !Bandits.blocked('fishing')) {
             state.fishing.nextCatch = now + 4.0 / Wage.m() / (1 + 0.3 * ((state.w2 && state.w2.fishx && state.w2.fishx.lvl) | 0));   // v234: szybszy rybak (namiot)
             if (worldObjects.visualFishStack.length < outCap('fishing', state.fishing.maxOut)) {
                 catchFish();
@@ -16530,7 +16908,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         }
 
         // Auto-zbiór pomocnika pszenicy – odkłada na ramkę GOTOWE
-        if (state.wheatField.helperUnlocked && state.wheatField.grown && now > (state.wheatField.nextHarvest||0) && (worldObjects.visualWheatStack || []).length < gotCap('wheat')) {
+        if (state.wheatField.helperUnlocked && state.wheatField.grown && !Bandits.blocked('wheat') && now > (state.wheatField.nextHarvest||0) && (worldObjects.visualWheatStack || []).length < gotCap('wheat')) {
             const gp = state.wheatField.plants.filter(p=>p.grown&&p.mesh.visible);
             if (gp.length > 0) {
                 state.wheatField.nextHarvest = now + 1.5 / WK('wheat');
