@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v273</title>
+    <title>Gra Idle Drwal v274</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v273';
+    const GAME_VERSION = 'v274';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -6179,13 +6179,22 @@ window.onerror = function(msg, src, line, col, err) {
                 if (key === last) return; last = key;
                 c.clearRect(0, 0, W, H);
                 const hasIcon = !!(iconType && Icons.has(iconType));
-                const n = lines.length;
+                // v274: dużo wymagań (ikona + liczba) → w 2 słupkach, żeby czcionka była większa i czytelna na małym telefonie
+                const isReq = l => typeof l === 'object' && !!l.i;
+                const nReq = lines.filter(isReq).length, two = lines.length >= 4 && nReq >= 3;
+                const rows = [];
+                for (let i = 0; i < lines.length; i++) {
+                    const l = lines[i];
+                    if (two && isReq(l) && i + 1 < lines.length && isReq(lines[i + 1])) { rows.push([l, lines[i + 1]]); i++; }
+                    else rows.push([l]);
+                }
+                const n = rows.length, many = two && n >= 4;
                 if (hasIcon) {
-                    const s = Math.min(W, H) * (n ? (n > 1 ? 0.42 : 0.5) : 0.74);
-                    Icons.draw(c, iconType, W / 2, n ? H * (n > 1 ? 0.26 : 0.32) : H / 2, s);
+                    const s = Math.min(W, H) * (n ? (many ? 0.3 : n > 1 ? 0.42 : 0.5) : 0.74);
+                    Icons.draw(c, iconType, W / 2, n ? H * (many ? 0.19 : n > 1 ? 0.26 : 0.32) : H / 2, s);
                 }
                 if (!n) { tex.needsUpdate = true; return; }
-                const top = hasIcon ? H * (n > 1 ? 0.5 : 0.6) : H * 0.08, bottom = H * 0.95;
+                const top = hasIcon ? H * (many ? 0.36 : n > 1 ? 0.5 : 0.6) : H * 0.08, bottom = H * 0.95;
                 const avail = bottom - top;
                 const big = (lines[0] === 'ROŚNIE' && n === 2);
                 let size = Math.min(avail / (n * 1.12 + (big ? 0.6 : 0)), W * (n === 1 ? 0.36 : 0.28), H * 0.42);
@@ -6194,27 +6203,28 @@ window.onerror = function(msg, src, line, col, err) {
                     if (typeof l === 'object') return c.measureText(String(l.t)).width + (l.i ? s * 1.15 : 0) + (l.i && l.i2 ? s * 1.25 : 0);
                     return c.measureText(String(l)).width;
                 };
-                for (let k = 0; k < 40; k++) {
-                    let mw = 0; lines.forEach((l, i) => { mw = Math.max(mw, width(l, (big && i === 1) ? size * 1.6 : size)); });
-                    if (mw <= W * 0.92) break;
-                    size *= 0.92;
-                }
+                // każdy wiersz mieści się sam – długi tytuł maleje sam, a liczby wymagań zostają duże
+                const fit = (r, s0) => { let s = s0; for (let k = 0; k < 40; k++) { const ok = r.length === 2 ? (width(r[0], s) <= W * 0.45 && width(r[1], s) <= W * 0.45) : width(r[0], s) <= W * 0.92; if (ok) break; s *= 0.92; } return s; };
+                const sz = rows.map((r, i) => fit(r, (big && i === 1) ? size * 1.6 : size));
                 c.textAlign = 'center'; c.textBaseline = 'middle';
-                const heights = lines.map((l, i) => ((big && i === 1) ? size * 1.6 : size) * 1.12);
+                const heights = sz.map(s => s * 1.12);
                 const total = heights.reduce((a, b) => a + b, 0);
                 let y = top + (avail - total) / 2;
-                lines.forEach((l, i) => {
-                    const s = (big && i === 1) ? size * 1.6 : size;
-                    const cy = y + heights[i] / 2;
+                const one = (l, s, cx, cy) => {
                     if (typeof l === 'object') {
-                        const tw = width(l, s), x0 = W / 2 - tw / 2;
+                        const tw = width(l, s), x0 = cx - tw / 2;
                         if (l.i) {
                             Icons.draw(c, l.i, x0 + s * 0.5, cy, s * 1.05); c.textAlign = 'left'; drawOutlined(c, String(l.t), x0 + s * 1.15, cy + s * 0.04, s, l.c); c.textAlign = 'center';
                             // v221: druga ikona za liczbą – np. na straganie „blok = 6 [moneta]” (to cena, a nie wymóg)
                             if (l.i2) { c.font = `900 ${Math.round(s)}px ${FONT}`; Icons.draw(c, l.i2, x0 + s * 1.15 + c.measureText(String(l.t)).width + s * 0.66, cy, s * 0.98); }
                         }
-                        else drawOutlined(c, String(l.t), W / 2, cy + s * 0.04, s, l.c);
-                    } else drawOutlined(c, String(l), W / 2, cy + s * 0.04, s);
+                        else drawOutlined(c, String(l.t), cx, cy + s * 0.04, s, l.c);
+                    } else drawOutlined(c, String(l), cx, cy + s * 0.04, s);
+                };
+                rows.forEach((r, i) => {
+                    const s = sz[i], cy = y + heights[i] / 2;
+                    if (r.length === 2) { one(r[0], s, W * 0.27, cy); one(r[1], s, W * 0.73, cy); }
+                    else one(r[0], s, W / 2, cy);
                     y += heights[i];
                 });
                 tex.needsUpdate = true;
