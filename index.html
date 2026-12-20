@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v280</title>
+    <title>Gra Idle Drwal v281</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v280';
+    const GAME_VERSION = 'v281';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -4005,6 +4005,17 @@ window.onerror = function(msg, src, line, col, err) {
                     showToast('🏰 KARCZMA III – większa sala w dół, 6 nowych stolików, wejście od portu');
                 }
             });
+            addZone({   // v281: SALA W DÓŁ od razu po kupnie wybrzeża – bez czekania na taras i stoliki; dopłacasz rozbudowy po drodze
+                key: 'expd', rk: 'tav_expd', x: 13.2, z: 8.6, w: 3.8, h: 3.8, color: 0xFFCC80, icon: 'expand', label: () => 'SALA W DÓŁ',
+                visible: () => !!state.tavern.built && T.level < 3 && Areas.has('south') && !(T.level === 2 && levelTablesDone(2)),
+                total: () => expDownCost(), paid: () => T.expdPaid | 0, add: () => { T.expdPaid = (T.expdPaid | 0) + 1; },
+                done: () => {
+                    if (T.level < 1) { T.level = 1; buildLevel1(); }
+                    if (T.level < 2) { T.level = 2; buildLevel2(); buildWings(); }
+                    T.level = 3; T.expPaid = 0; T.expdPaid = 0; buildLevel3(); buildFence(R.grp); clearPlants(); maskDeco();
+                    showToast('🏰 Karczma rośnie w dół! Większa sala, taras i kuchnia od razu – nowe stoliki i wejście od portu');
+                }
+            });
             addZone({   // v236: TARAS II – podest dalej w dół mapy, w stronę morza
                 key: 'exp3', rk: 'tav_exp3', x: 13.2, z: TAV.FZ, w: 3.8, h: 3.8, color: 0xFFCC80, icon: 'deck', label: () => 'TARAS II',
                 visible: () => T.level === 3 && levelTablesDone(3),
@@ -4780,7 +4791,7 @@ window.onerror = function(msg, src, line, col, err) {
             });
         }
         function dropPath(kind) {
-            if (kind === 'wheat' || kind === 'water') return [toWorld(TAV.BACK_GATE), toWorld([-11.3, 0.5]), toWorld(TAV.BREW_DROP)];
+            if (kind === 'wheat' || kind === 'water') return [toWorld(TAV.BACK_GATE), toWorld([-14.4, 0.6]), toWorld(TAV.BREW_DROP)];   // v281: obok browaru, nie przez kocioł
             if (kind === 'herb') return [toWorld(TAV.BACK_GATE), toWorld([TAV.SPICE[0], TAV.SPICE[1] - 2.2])];
             return [toWorld(TAV.BACK_GATE), toWorld(TAV.PORTER_DROP)];
         }
@@ -5195,7 +5206,7 @@ window.onerror = function(msg, src, line, col, err) {
                 T.tables = TAV.TABLES.map((_, i) => arr(s.tables)[i] ? 1 : 0);
                 T.tablePaid = TAV.TABLES.map((t, i) => int(arr(s.tablePaid)[i], 0, t[3]));
                 T.level = int(s.level, 0, 4);   // v236: TARAS II
-                T.expPaid = int(s.expPaid, 0, 100000);
+                T.expPaid = int(s.expPaid, 0, 100000); T.expdPaid = int(s.expdPaid, 0, 100000);
                 T.grillLvl = int(s.grillLvl, 1, 3);
                 T.grillPaid = int(s.grillPaid, 0, 100000);
                 T.waiters = int(s.waiters, 0, 4);
@@ -14172,6 +14183,52 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         const z = CAMZ.desk && !state.isOptionsActive ? CAMZ.DESK : 1;
         if (typeof camera !== 'undefined' && camera && Math.abs(camera.zoom - z) > 1e-3) { camera.zoom = z; camera.updateProjectionMatrix(); }
     } });
+
+    // =====================================================================
+    // v281: SALA KARCZMY W DÓŁ od razu po zbudowaniu karczmy i kupnie wybrzeża (cena = rozbudowy, które przeskakujesz)
+    // =====================================================================
+    function expDownCost() { const l = Math.max(0, Math.min(2, (Tavern.T && Tavern.T.level) | 0)); let s = 0; for (let i = l; i <= 2; i++) s += TAV.EXP_COST[i] | 0; return s; }
+    Req.def('tav_expd', { lvl: () => Tavern.T.level, need: () => TAV.EXP_REQ[2] });
+
+    // =====================================================================
+    // v281: BROWAR – kocioł miedziany na ceglanym palenisku, kadź fermentacyjna, stos beczek i worki zboża
+    // (za ramkami pszenicy i wody, poza ścieżką tragarza)
+    // =====================================================================
+    w2mod({ key: 'brewvis', R: null, reset() { this.R = { g: null, steam: [] }; },
+        render() {
+            const g = worldObjects.tavernGroup, T = typeof Tavern !== 'undefined' ? Tavern.T : null, R = this.R;
+            const own = !!(g && T && T.brew && T.brew.own && state.tavern && state.tavern.built);
+            if (!own) { if (R.g) R.g.visible = false; return; }
+            if (!R.g || R.g.parent !== g) {
+                R.g = bakeItem('brewery281', () => {
+                    const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
+                    const add = (geo, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); o.castShadow = true; r.add(o); return o; };
+                    const brick = M(0x9E5B3C), brick2 = M(0x7B4A2E), cu = M(0xC1793A), cu2 = M(0xD08A4A), wd = M(0x8D5A2B), wd2 = M(0x6D4224), hoop = M(0x424242), sack = M(0xD8C49A), dk = M(0x4E342E);
+                    // kocioł na palenisku
+                    add(new THREE.BoxGeometry(1.7, 0.55, 1.5), brick, -11.6, 0.28, -1.0); add(new THREE.BoxGeometry(1.8, 0.08, 1.6), brick2, -11.6, 0.58, -1.0);
+                    add(new THREE.BoxGeometry(0.5, 0.3, 0.06), M(0xFF7043), -11.6, 0.25, -0.24);   // żar
+                    add(new THREE.CylinderGeometry(0.66, 0.72, 0.95, 16), cu, -11.6, 1.1, -1.0);
+                    { const d = new THREE.SphereGeometry(0.66, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2); add(d, cu2, -11.6, 1.57, -1.0); }
+                    add(new THREE.CylinderGeometry(0.09, 0.09, 1.3, 8), cu2, -11.6, 2.4, -1.0); add(new THREE.CylinderGeometry(0.07, 0.07, 1.1, 8), cu2, -11.05, 2.95, -1.0, 0, 0, Math.PI / 2);
+                    // kadź fermentacyjna
+                    add(new THREE.CylinderGeometry(0.78, 0.7, 1.3, 16), wd, -9.9, 0.65, -1.5); [0.25, 0.65, 1.05].forEach(y => add(new THREE.TorusGeometry(0.76, 0.035, 4, 20), hoop, -9.9, y, -1.5, Math.PI / 2, 0, 0));
+                    add(new THREE.CylinderGeometry(0.72, 0.72, 0.04, 16), M(0xE8C46A), -9.9, 1.26, -1.5);   // piana
+                    // stos beczek na stojaku (3 + 2 + 1)
+                    add(new THREE.BoxGeometry(2.3, 0.12, 1.0), wd2, -8.6, 0.06, -0.2);
+                    const barrel = (x, y) => { add(new THREE.CylinderGeometry(0.34, 0.34, 0.9, 12), wd, x, y, -0.2, Math.PI / 2, 0, 0); [-0.3, 0.3].forEach(dz => add(new THREE.CylinderGeometry(0.355, 0.355, 0.05, 12), hoop, x, y, -0.2 + dz, Math.PI / 2, 0, 0)); add(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 6), dk, x, y, 0.27, Math.PI / 2, 0, 0); };
+                    [-9.3, -8.6, -7.9].forEach(x => barrel(x, 0.46)); [-8.95, -8.25].forEach(x => barrel(x, 1.06)); barrel(-8.6, 1.66);
+                    // worki zboża
+                    [[-12.6, 0.4, 0.2], [-12.2, 0.7, 0.35]].forEach(([x, z, s]) => { const o = add(new THREE.SphereGeometry(0.34, 8, 6), sack, x, 0.3, z); o.scale.set(1, 1.15, 0.85); });
+                    return r;
+                });
+                g.add(R.g);
+                R.steam = [];
+                for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.22 + i * 0.05, 7, 5), new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.4, depthWrite: false })); g.add(s); R.steam.push(s); }
+            }
+            R.g.visible = true;
+            const t = performance.now() / 1000, busy = (T.brew.in | 0) > 0;
+            R.steam.forEach((s, i) => { const u = (t * 0.35 + i / 3) % 1; s.visible = busy; s.position.set(-10.55 + u * 0.4, 3.05 + u * 1.6, -1.0); s.scale.setScalar(0.7 + u * 0.9); s.material.opacity = 0.45 * (1 - u); });
+        } });
 
     init();
 
