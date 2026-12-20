@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v282</title>
+    <title>Gra Idle Drwal v283</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v282';
+    const GAME_VERSION = 'v283';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -12150,7 +12150,7 @@ window.onerror = function(msg, src, line, col, err) {
         if (o.base() !== 'ok') return null;
         const rk = o.rk(), need = Req.need(rk), st = Req.peek(rk) || {}, ok = Req.ok(rk), coins = o.coins(), keys = Object.keys(need).filter(r => need[r] > 0);
         if (!keys.length && coins <= 0) return null;
-        let h = coins > 0 ? `<button class="ts-buy" data-k="${it.k}" ${ok && bank + mine >= coins ? '' : 'disabled'}><img src="${Icons.url('coin', 28)}">${coins}</button>` : '';
+        let h = coins > 0 ? `<button class="ts-buy" data-k="${it.k}" ${ok && bank + mine >= coins ? '' : 'disabled'}><img src="${Icons.url('coin', 28)}">${coins}</button>` : ok ? `<button class="ts-buy" data-k="${it.k}">✔ Buduj</button>` : '';   // v283: surowce oddane, bez monet – przycisk do końca budowy
         keys.forEach(r => {
             const got = Math.min(need[r], st[r] | 0), left = need[r] - got, give = Math.min(left, haveRes(r));
             h += `<button class="ts-tog ts-mtog" data-k="g:${it.k}:${r}" ${give > 0 ? '' : 'disabled'}><img src="${Icons.url(RES_ICON[r] || r, 28)}">${got}/${need[r]}${left > 0 ? ' · ↓' + give : ' ✔'}</button>`;
@@ -13396,6 +13396,8 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             if (!H.mig2) { H.mig2 = 1; const st = homeStall('mine'); if (st && st.own) H.mine = 1; }
             // v276: dotychczasowy domek z bali to 2. etap (drewniany dom); kamienna chata górnika – 4. etap (dom z kamienia)
             if (!H.mig3) { H.mig3 = 1; HOME_KEYS.forEach(k => { if (H[k] === 1) H[k] = k === 'mine' ? 4 : 2; }); }
+            // v283: surowce oddane (np. przed zmianą wymagań), a dom nie stanął – stawiam sam (dom kosztuje tylko surowce)
+            HOME_KEYS.forEach(k => { const l = homeLvl(k), rk = 'home_' + k; if (l < 4 && homeHired(k) && Req.peek(rk) && Req.ok(rk)) { H[k] = l + 1; if (HOME_LV[l]) showToast(HOME_LV[l].toast); } });
         },
         R: null,
         reset() { this.R = {}; },
@@ -14046,8 +14048,10 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             R.g.visible = true; R.g.position.set(a.x, 0, a.z);
             if (R.f) { R.f.zone.position.set(a.x, R.f.zone.position.y, a.z); R.f.zone.scale.x = (W + 0.2) / (SHED.W + 0.2); R.f.tp.mesh.position.set(a.x, 0.06, a.z); }
             // stos bali: rzędy na całą szerokość magazynu, warstwami (6 warstw)
-            const n = Shed.n(), cols = Math.max(6, Math.floor((W - 0.5) / 0.34)), show = Math.min(cols * 6, n);
-            while (R.logs.length < show) { const i = R.logs.length, m = new THREE.Mesh(geoLog, matLog); m.rotation.x = Math.PI / 2; m.scale.set(1.15, 1.9, 1.15); m.position.set(-W / 2 + 0.45 + (i % cols) * 0.34 + (Math.floor(i / cols) % 2) * 0.12, 0.25 + Math.floor(i / cols) * 0.27, 0); m.castShadow = true; R.g.add(m); R.logs.push(m); }
+            // v283: bale ułożone jak na ramce drewna przy pile – 3 rzędy w głąb, kolumny co 0.8, warstwy co 0.35
+            const n = Shed.n(), cols = Math.max(3, Math.floor((W - 0.6) / 0.8)), per = cols * 3, show = Math.min(per * 5, n);
+            while (R.logs.length < show) { const i = R.logs.length, layer = Math.floor(i / per), idx = i % per, m = new THREE.Mesh(geoLog, matLog);
+                m.position.set(-((cols - 1) * 0.8) / 2 + (idx % cols) * 0.8, layer * 0.35 + 0.2, -1.0 + Math.floor(idx / cols) * 1.0); m.castShadow = true; R.g.add(m); R.logs.push(m); }
             while (R.logs.length > show) { const m = R.logs.pop(); R.g.remove(m); }
             if (R.f) R.f.tp.update(n ? [] : ['MAGAZYN', 'bali'], n ? null : 'wood');
             if (n) FloatLab.show('shedlab', a.x, 3.3, a.z, 'wood', n + '/' + Shed.cap(), 0.85);
