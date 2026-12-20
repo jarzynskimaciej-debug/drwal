@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v290</title>
+    <title>Gra Idle Drwal v291</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v290';
+    const GAME_VERSION = 'v291';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -14505,8 +14505,8 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // v288: RYBAK MORSKI na wybrzeżu – chata rybaka, pomost i łódź z rybakiem: wypływa w morze, łowi dużo ryb naraz,
     // wraca i wykłada je na ramkę GOTOWE (gracz zabiera na plecy). Ulepszenia: większa łódź, szybsza łódź, większe GOTOWE.
     // =====================================================================
-    const SEAF = { X: 30, Z: 74.5, HUT: 1500, HREQ: { planks: 60, wood: 40 }, BOAT: 1200, BREQ: { planks: 40, twine: 20 }, GO: 10, FISH: 8, CAP0: 12, CAPK: 6 };
-    GOT.seafish = [100, 100];
+    const SEAF = { X: 30, Z: 74.5, HUT: 1500, HREQ: { planks: 60, wood: 40 }, BOAT: 1200, BREQ: { planks: 40, twine: 20 }, GO: 8, FISH: 6, CAP0: 12, CAPK: 6 };   // v291: szybsze połowy
+    GOT.seafish = [50, 25];   // v291: GOTOWE na 50 ryb, rozbudowa +25
     const sfS = () => state.w2.seafish;
     const sfCap = S => SEAF.CAP0 + SEAF.CAPK * (S.cl | 0);
     const sfGo = S => SEAF.GO / (1 + 0.25 * (S.sl | 0));
@@ -14602,8 +14602,8 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             R.fh.vis = v.hut; R.fb.vis = v.fb;
             if (v.hut) R.fh.tp.update(buyLines('CHATA RYBAKA', 'seafish', SEAF.HUT - (S.paid | 0)), 'fish');
             if (v.fb) { if (!S.boat) R.fb.tp.update(buyLines('ŁÓDŹ RYBACKA', 'seaboat', SEAF.BOAT - (S.bpaid | 0)), 'fish'); else R.fb.tp.update(S.out ? [] : ['GOTOWE', 'ryby z morza'], S.out ? null : 'fish'); }
-            Items2.pile(R.piles, 'fish', P.out[0], P.out[1], v.fb && S.boat ? Math.min(S.out | 0, 36) : 0, 36, 4);
-            if (v.fb && S.boat && S.out) FloatLab.show('seafishOut', P.out[0], 1.9, P.out[1], 'fish', S.out + '/' + gotCap('seafish'), 0.85);
+            pileNoLab(R.piles, 'fish', P.out[0], P.out[1], v.fb && S.boat ? Math.min(S.out | 0, 60) : 0, 60, 4);
+            if (v.fb && S.boat) FloatLab.show('seafishOut', P.out[0], 2.1 + Math.floor(Math.min(S.out | 0, 59) / 12) * 0.32, P.out[1], 'fish', (S.out | 0) + '/' + gotCap('seafish'), 0.9);   // v291: jeden licznik X/Y
             // chata, pomost, łódź z rybakiem
             const own = v.on && !!S.own;
             if (own && !R.hut) { R.hut = masonHouseMesh('fisher', 2); scene.add(R.hut); R.deco = seaHutDeco(); scene.add(R.deco); R.jet = seaJetty(); scene.add(R.jet); }
@@ -14645,11 +14645,11 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         price: () => 500 * ((sfS().sl | 0) + 1), lockText: 'najpierw łódź',
         status: () => !sfS().boat ? 'lock' : (sfS().sl | 0) >= 3 ? 'max' : 'ok',
         apply: () => { const S = sfS(); S.sl = Math.min(3, (S.sl | 0) + 1); if (curCtx === localCtx()) showToast('💨 Szybsza łódź – rejs ' + sfGo(S).toFixed(1) + ' s'); } });
-    SHOP_ITEMS.push({ k: 'x_capo_seafish', ext: true, icon: 'fish', name: 'Większe GOTOWE: ryby z morza',
-        desc: () => { const L = (state.w2.capo && state.w2.capo.seafish) | 0; return 'Na ramce GOTOWE mieści się ' + gotCap('seafish') + ' ryb' + (L < 30 ? ', po ulepszeniu ' + (gotCap('seafish') + GOT.seafish[1]) : '') + '. Gdy pełna – łódź czeka przy pomoście (poziom ' + L + '/30)'; },
+    SHOP_ITEMS.push({ k: 'x_capo_seafish', ext: true, icon: 'fish', name: 'Rozbudowa ramki GOTOWE: ryby z morza',
+        desc: () => { const L = (state.w2.capo && state.w2.capo.seafish) | 0; return 'Na ramce GOTOWE mieści się ' + gotCap('seafish') + ' ryb' + (L < 6 ? ', po rozbudowie ' + (gotCap('seafish') + GOT.seafish[1]) : '') + '. Gdy pełna – łódź czeka przy pomoście (poziom ' + L + '/6)'; },
         price: () => 300, lockText: 'najpierw łódź',
-        status: () => !sfS().boat ? 'lock' : ((state.w2.capo && state.w2.capo.seafish) | 0) >= 30 ? 'max' : 'ok',
-        apply: () => { if (!state.w2.capo) state.w2.capo = {}; state.w2.capo.seafish = Math.min(30, ((state.w2.capo.seafish) | 0) + 1); if (curCtx === localCtx()) showToast('📦 Większe GOTOWE: ryby z morza – ' + gotCap('seafish')); } });
+        status: () => !sfS().boat ? 'lock' : ((state.w2.capo && state.w2.capo.seafish) | 0) >= 6 ? 'max' : 'ok',
+        apply: () => { if (!state.w2.capo) state.w2.capo = {}; state.w2.capo.seafish = Math.min(6, ((state.w2.capo.seafish) | 0) + 1); if (curCtx === localCtx()) showToast('📦 Większe GOTOWE: ryby z morza – ' + gotCap('seafish')); } });
     FAC_UI.seafish = { t: 'RYBAK MORSKI', it: ['x_sf_cap', 'x_sf_spd', 'x_capo_seafish'], por: [] };
     ['x_sf_cap', 'x_sf_spd', 'x_capo_seafish'].forEach(k => PANEL_ONLY.add(k));
     { const _t = FacUp.targets; FacUp.targets = function () { const out = _t.apply(this, arguments), S = sfS();
@@ -14675,6 +14675,9 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
           take(S) { if (S && S.fs) { const F = sfS(); if ((F.out | 0) > 0) F.out--; return; }
               const m = worldObjects.visualFishStack.pop(); if (m) { m.userData = m.userData || {}; m.userData.isDead = true; if (m.parent) m.parent.remove(m); } } };
       const rF = RP.find(q => q.key === 'karF'); if (rF) { const ok0 = rF.ok; rF.ok = () => ok0() || (tavOK() && seaFishOn()); } }
+
+    // v291: stos bez drugiego, automatycznego licznika (ramka ma własny licznik X/Y)
+    function pileNoLab(store, key, x, z, n, cap, cols) { const L0 = PileLab.reg.length; Items2.pile(store, key, x, z, n, cap, cols); if (PileLab.reg.length > L0) PileLab.reg.length = L0; }
 
     // v286: widoczność ramek wina i ulepszeń liczona w symulacji (nie tylko przy rysowaniu) – auto-miejsce i sprawdzanie tak samo u wszystkich
     ['tavup', 'tavstock'].forEach(key => { const m = W2.mods.find(q => q.key === key); if (!m) return; const u0 = m.update;
@@ -14748,8 +14751,8 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             if (R.f) R.f.vis = vis;
             const o = carrotOut();
             if (R.f && vis) { R.f.zone.position.set(o.x, R.f.zone.position.y, o.z); R.f.tp.mesh.position.set(o.x, 0.06, o.z); R.f.tp.update(H.out ? [] : ['GOTOWE', 'marchew'], H.out ? null : 'carrot'); }
-            Items2.pile(R.piles, 'carrot', o.x, o.z, vis ? Math.min(H.out | 0, 36) : 0, 36, 4);
-            if (vis && H.out) FloatLab.show('carrotOut', o.x, 1.9, o.z, 'carrot', H.out + '/' + gotCap('carrot'), 0.85);
+            pileNoLab(R.piles, 'carrot', o.x, o.z, vis ? Math.min(H.out | 0, 36) : 0, 36, 4);
+            if (vis) FloatLab.show('carrotOut', o.x, 2.1 + Math.floor(Math.min(H.out | 0, 35) / 12) * 0.32, o.z, 'carrot', (H.out | 0) + '/' + gotCap('carrot'), 0.9);
             // pomocnik przy prawym skraju pola – schyla się, gdy jest co zbierać
             if (vis && !R.man) { R.man = createVillagerMesh(0xE65100, 0x6D4C41); scene.add(R.man); }
             if (R.man) { R.man.visible = vis; if (vis) { const work = (S.ripe | 0) > 0 && (H.out | 0) < gotCap('carrot'); R.man.position.set(CARROT.X + CARROT.W / 2 - 0.9, 0.75, CARROT.Z - 0.8); R.man.rotation.set(work ? 0.35 + Math.sin(now * 6) * 0.25 : 0, -Math.PI / 2, 0); } }
