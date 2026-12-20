@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v264</title>
+    <title>Gra Idle Drwal v265</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -859,7 +859,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v264';
+    const GAME_VERSION = 'v265';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -5540,7 +5540,8 @@ window.onerror = function(msg, src, line, col, err) {
         run() {
             // liczniki ×N nad przyciętymi stosami (co klatkę – stos może się ruszać)
             Badges.begin();
-            for (const t of this.cut) { const n = t.real ? t.real() : t.arr.length; if (n > t.cap && t.arr[t.cap - 1]) Badges.show(t.id, t.arr[t.cap - 1], n); }
+            // v265: ×N tylko nad plecakami – na ramkach jest mini-ramka z liczbą od 1 sztuki (PileLab, readylab)
+            for (const t of this.cut) { if (t.id[0] !== 'b') continue; const n = t.real ? t.real() : t.arr.length; if (n > t.cap && t.arr[t.cap - 1]) Badges.show(t.id, t.arr[t.cap - 1], n); }
             Badges.end();
             // to, co właśnie leci (zrzut, sprzedaż), zawsze widać
             for (let i = 0; i < animations.length; i++) {
@@ -5928,6 +5929,14 @@ window.onerror = function(msg, src, line, col, err) {
             rr(c, -4, -44, 8, 50, 2); fillOl(c, '#8A5530', 3); rr(c, -16, -50, 32, 14, 3); fillOl(c, '#90A4AE', 3.5);
             c.restore();
             c.save(); c.translate(26, -6); c.rotate(0.5); rr(c, -3, -30, 6, 40, 2); fillOl(c, '#B0BEC5', 3); c.restore();
+        };
+        D.ad = c => {   // v265: reklama – tuba z falami dźwięku
+            c.beginPath(); c.moveTo(-26, -12); c.lineTo(14, -32); c.lineTo(14, 32); c.lineTo(-26, 12); c.closePath(); fillOl(c, '#E53935', 4);
+            rr(c, -40, -14, 16, 28, 4); fillOl(c, '#FAFAFA', 3.5);
+            rr(c, -18, 10, 9, 24, 3); fillOl(c, '#6D4C41', 3);
+            ell(c, 14, 0, 6, 32); fillOl(c, '#B71C1C', 3);
+            c.lineCap = 'round';
+            [18, 30].forEach(r => { c.beginPath(); c.arc(16, 0, r, -0.75, 0.75); c.strokeStyle = 'rgba(28,16,6,0.92)'; c.lineWidth = 9; c.stroke(); c.strokeStyle = '#FFD54F'; c.lineWidth = 5; c.stroke(); });
         };
         D.stall = c => {
             rr(c, -40, -2, 80, 36, 4); fillOl(c, '#8B5A2B', 4);
@@ -8503,15 +8512,69 @@ window.onerror = function(msg, src, line, col, err) {
         if (S.st === 'DOWN') { n.rotation.y = 0; return; }
         const dx = tx - S.nx, dz = tz - S.nz; if (dx * dx + dz * dz > 1e-4) n.rotation.y = Math.atan2(dx, dz);
     }
+    // v265: KUPCY jak na skupie – każdy kupuje 1 sztukę i przychodzi rzadziej; REKLAMA (menu ROZBUDOWA) ściąga ich częściej,
+    // przy większej reklamie przychodzi kilku naraz (każdy staje przy ladzie na swoim miejscu)
+    const AD = { MAX: 10, BASE: 40, VAR: 20, K: 0.5, LANES: 4, COST: 150, GAP: 0.7 };
+    function adLvl(S) { return S ? Math.max(0, Math.min(AD.MAX, S.ad | 0)) : 0; }
+    function adEvery(l) { return Math.round((AD.BASE + AD.VAR / 2) / (1 + AD.K * l)); }
+    const laneX = (p, b) => p.x + (b.ln - (AD.LANES - 1) / 2) * AD.GAP;
+    // C: start(p, strona) → [x, z], exitX(p, strona), exitZ(p), avail(), take(kupiec), price
+    function stallBuyers(S, p, now, C) {
+        if (!Array.isArray(S.q)) S.q = [];
+        if (now >= S.next) {
+            S.next = now + (AD.BASE + rand() * AD.VAR) / (1 + AD.K * adLvl(S));
+            if (!S.off && C.avail() > S.min && S.q.length < AD.LANES) {
+                let ln = 0; while (S.q.some(b => b.ln === ln)) ln++;
+                const a = C.start(p, rand() < 0.5 ? -1 : 1);
+                S.q.push({ st: 'IN', ln, nx: a[0], nz: a[1], t: 0, ox: 0, k: 0 });
+            }
+        }
+        for (let i = S.q.length - 1; i >= 0; i--) {
+            const b = S.q[i];
+            if (b.st === 'BUY') {
+                if (now >= b.t) {
+                    const n = C.avail() > S.min ? 1 : 0;   // jak na skupie: 1 sztuka na kupca
+                    if (n) { C.take(b); S.cash += C.price; }
+                    b.k = n; b.st = 'DOWN'; b.ox = C.exitX(p, rand() < 0.5 ? -1 : 1);
+                }
+                continue;
+            }
+            const tx = b.st === 'OUT' ? b.ox : laneX(p, b), tz = b.st === 'OUT' ? C.exitZ(p) : b.st === 'UP' ? p.z + STALL_AT : p.z + 1.6;
+            const dx = tx - b.nx, dz = tz - b.nz, dist = Math.sqrt(dx * dx + dz * dz), step = 3.6 * DT;
+            if (dist <= step) {
+                b.nx = tx; b.nz = tz;
+                if (b.st === 'IN') b.st = 'UP';
+                else if (b.st === 'UP') { b.st = 'BUY'; b.t = now + 1.4; }
+                else if (b.st === 'DOWN') b.st = 'OUT';
+                else S.q.splice(i, 1);
+            } else { b.nx += dx / dist * step; b.nz += dz / dist * step; }
+        }
+    }
+    function drawBuyers(R, k, S, p, now, exitZ, shirt) {
+        const pool = R.npc[k] || (R.npc[k] = []), q = Array.isArray(S.q) ? S.q : [], used = {};
+        q.forEach(b => {
+            let n = pool[b.ln];
+            if (!n) { n = pool[b.ln] = createVillagerMesh(VILLAGER_SHIRTS[(shirt + b.ln * 2) % VILLAGER_SHIRTS.length], 0x8B5A2B); scene.add(n); }
+            if (n.parent !== scene) scene.add(n);
+            n.visible = true; used[b.ln] = 1;
+            const walking = b.st !== 'BUY';
+            n.position.set(b.nx, 0.75 + (walking ? Math.abs(Math.sin(now * 10 + b.ln)) * 0.1 : 0), b.nz);
+            if (b.st === 'UP' || b.st === 'BUY') n.rotation.y = Math.PI;
+            else if (b.st === 'DOWN') n.rotation.y = 0;
+            else { const tx = b.st === 'OUT' ? b.ox : laneX(p, b), tz = b.st === 'OUT' ? exitZ : p.z + 1.6, dx = tx - b.nx, dz = tz - b.nz; if (dx * dx + dz * dz > 1e-4) n.rotation.y = Math.atan2(dx, dz); }
+        });
+        pool.forEach((n, i) => { if (n && !used[i]) n.visible = false; });
+    }
+    function hideBuyers(R, k) { const pool = R.npc[k]; if (pool) pool.forEach(n => { if (n) n.visible = false; }); }
     // v242: stragan przy każdym zakładzie – każdy kolejny (w kolejności zakładów w grze) o 250 droższy
     const STALL_ORDER = ['sawmill', 'sickle', 'herb', 'fishing', 'campfire', 'wheat', 'threshing', 'mine', 'mason', 'bakery', 'sanddig', 'huta', 'vine', 'winery', 'hunt', 'pal', 'carrot', 'kuchnia', 'kurnik', 'obora'];
     function stallCost(k) { return STALL_COST + 250 * Math.max(0, STALL_ORDER.indexOf(k)); }
     const Stalls = w2mod({
         key: 'stalls',
-        defaults() { const o = {}; Object.keys(STALL_FAC).forEach(k => { o[k] = { own: 0, min: 5, cash: 0, next: 0, nx: 0, nz: 0, st: '', t: 0, k: 0, off: 0 }; }); return o; },
+        defaults() { const o = {}; Object.keys(STALL_FAC).forEach(k => { o[k] = { own: 0, min: 5, cash: 0, next: 0, off: 0, ad: 0, q: [] }; }); return o; },
         restore(v) {
             const o = this.defaults();
-            Object.keys(STALL_FAC).forEach(k => { const s = mergeNum(o[k], v && v[k]); s.own = s.own ? 1 : 0; s.min = STALL_MINS.indexOf(s.min) >= 0 ? s.min : 5; s.cash = Math.max(0, s.cash | 0); s.st = ''; s.next = 0; o[k] = s; });
+            Object.keys(STALL_FAC).forEach(k => { const s = mergeNum(o[k], v && v[k]); s.own = s.own ? 1 : 0; s.min = STALL_MINS.indexOf(s.min) >= 0 ? s.min : 5; s.cash = Math.max(0, s.cash | 0); s.ad = adLvl(s); s.q = []; s.next = 0; o[k] = s; });
             state.w2.stalls = o;
         },
         R: null,
@@ -8519,7 +8582,7 @@ window.onerror = function(msg, src, line, col, err) {
         grp(k) { return worldObjects[k + 'Group']; },
         pos(k) { const H = homeAt(k); if (H) return H.p; const g = this.grp(k), d = STALL_FAC[k]; return g ? { x: g.position.x + d.dx, z: g.position.z + d.dz } : null; },   // v263: przy domku pomocnika
         kas(k) { const H = homeAt(k); return H ? H.kas : null; },
-        ok(k) { const f = facilities[k]; return !!(f && f.unlocked && f.helperUnlocked); },
+        ok(k) { const f = facilities[k]; return !!(f && f.unlocked && f.helperUnlocked) && (!homeOf(k) || homeBuilt(k)); },   // v265: przy domku – najpierw domek
         build() { for (const k in STALL_FAC) { const p = this.pos(k); if (p) this.R.f[k] = mkFrame(p.x, p.z + 2.9, 2.8, 2.6, 0xFFD54F); } },
         kpos(k, p) { const K = this.kas(k); return K ? { x: K.x, z: K.z } : { x: p.x, z: p.z + 2.9 }; },
         playerStep(now, pos) {
@@ -8532,40 +8595,21 @@ window.onerror = function(msg, src, line, col, err) {
                 spawnJumpAnimation(m, sp, () => { const v = pg.position.clone(); v.y = 1.4; return v; }, 0.25, 1.2, () => scene.remove(m));
             }
         },
-        // wieśniak z drogi idzie do straganu, kupuje (jeśli jest więcej niż minimum), wraca na drogę
+        // wieśniak z drogi idzie do straganu, kupuje 1 sztukę (jeśli jest więcej niż minimum), wraca na drogę
         update(now) {
             for (const k in STALL_FAC) {
                 const S = state.w2.stalls[k], p = this.pos(k), fac = facilities[k], d = STALL_FAC[k];
                 if (!S.own || !p || !fac) continue;
-                if (homeOf(k) && !homeOf(k).hired()) continue;   // v263: bez pomocnika nie ma domku – kupcy nie przychodzą
-                if (!S.st) {
-                    if (now < S.next) continue;
-                    S.next = now + 18 + rand() * 16;
-                    if (S.off || (fac.output | 0) <= S.min) continue;   // v230: sprzedaż wyłączona na życzenie
-                    S.st = 'IN'; S.nx = p.x + (rand() < 0.5 ? -26 : 26); S.nz = 25; S.k = 0;
-                    continue;
-                }
-                // v245: kupiec staje pod daszkiem straganu (przy ladzie), nie na ramce KASY
-                const tx = S.st === 'OUT' ? S.ox : p.x, tz = S.st === 'OUT' ? 25 : S.st === 'UP' ? p.z + STALL_AT : p.z + 1.6;
-                if (S.st === 'BUY') {
-                    if (now >= S.t) {
-                        const n = Math.max(0, Math.min(3, (fac.output | 0) - S.min));
+                if (homeOf(k) && !homeBuilt(k)) continue;   // v265: kupcy przychodzą do domku – bez domku nie ma do kogo
+                stallBuyers(S, p, now, {
+                    start: (p, sd) => [p.x + sd * 26, 25], exitX: (p, sd) => p.x + sd * 30, exitZ: () => 25, price: d.price,
+                    avail: () => fac.output | 0,
+                    take: b => {
                         const from = buyFrom(fac.visualsOut, worldObjects[k + 'ZoneOut']);
-                        for (let i = 0; i < n; i++) { fac.output--; const m = fac.visualsOut.pop(); if (m) { m.userData = m.userData || {}; m.userData.isDead = true; if (m.parent) m.parent.remove(m); } }
-                        if (n && from) buyFly(d.item, from, S.nx, S.nz, n);   // v263: towar leci z ramki do kupca
-                        S.k = n; S.cash += n * d.price;
-                        S.st = 'DOWN'; S.ox = p.x + (rand() < 0.5 ? -30 : 30);
+                        fac.output--; const m = fac.visualsOut.pop(); if (m) { m.userData = m.userData || {}; m.userData.isDead = true; if (m.parent) m.parent.remove(m); }
+                        if (from) buyFly(d.item, from, b.nx, b.nz, 1);   // v263: towar leci z ramki do kupca
                     }
-                    continue;
-                }
-                const dx = tx - S.nx, dz = tz - S.nz, dist = Math.sqrt(dx * dx + dz * dz), step = 3.6 * DT;
-                if (dist <= step) {
-                    S.nx = tx; S.nz = tz;
-                    if (S.st === 'IN') S.st = 'UP';
-                    else if (S.st === 'UP') { S.st = 'BUY'; S.t = now + 1.4; }
-                    else if (S.st === 'DOWN') S.st = 'OUT';
-                    else { S.st = ''; S.k = 0; }
-                } else { S.nx += dx / dist * step; S.nz += dz / dist * step; }
+                });
             }
         },
         render(now) {
@@ -8575,7 +8619,7 @@ window.onerror = function(msg, src, line, col, err) {
                 if (f.x !== kp.x || f.z !== kp.z) { f.x = kp.x; f.z = kp.z; f.zone.position.set(f.x, 0.01, f.z); f.tp.mesh.position.set(f.x, 0.06, f.z); if (this.R.model[k]) this.R.model[k].position.set(p.x, 0, p.z); }
                 if (home && this.R.model[k]) this.R.model[k].visible = false;
                 f.vis = !!S.own;
-                if (!S.own) continue;
+                if (!S.own) { hideBuyers(this.R, k); continue; }
                 f.tp.update(S.cash ? [] : (S.off ? ['KASA', 'wyłączony'] : ['KASA']), S.cash ? null : 'coin');
                 if (!home && this.R.model[k] && !this.R.model[k].visible) this.R.model[k].visible = true;
                 if (!home && !this.R.model[k]) {
@@ -8591,16 +8635,8 @@ window.onerror = function(msg, src, line, col, err) {
                 // monety w kasie (stos z liczby) i mini-ramka z liczbą
                 Items2.pile(this.R.piles, 'coin' + k, kp.x, kp.z, Math.min(S.cash, 12), 12, 4);
                 if (S.cash > 0) FloatLab.show('stc' + k, kp.x, 1.8, kp.z, 'coin', S.cash, 0.85);
-                // wieśniak-kupiec
-                let n = this.R.npc[k];
-                if (S.st) {
-                    if (!n) { n = this.R.npc[k] = createVillagerMesh(VILLAGER_SHIRTS[(k.length * 3) % VILLAGER_SHIRTS.length], 0x8B5A2B); scene.add(n); }
-                    if (n.parent !== scene) scene.add(n);
-                    n.visible = true;
-                    const walking = S.st !== 'BUY';
-                    n.position.set(S.nx, 0.75 + (walking ? Math.abs(Math.sin(now * 10)) * 0.1 : 0), S.nz);
-                    stallFace(n, S, p, S.st === 'OUT' ? S.ox : p.x, S.st === 'OUT' ? 25 : p.z + 1.6);
-                } else if (n) n.visible = false;
+                // wieśniacy-kupcy (v265: kilku naraz przy dużej reklamie)
+                drawBuyers(this.R, k, S, p, now, 25, k.length * 3);
             }
         }
     });
@@ -8625,8 +8661,8 @@ window.onerror = function(msg, src, line, col, err) {
             Object.keys(STALL_FAC).forEach(k => {
                 const d = STALL_FAC[k], S = state.w2 && state.w2.stalls ? state.w2.stalls[k] : null; if (!S) return;
                 out.push({ k: 'x_st_' + k, ext: true, icon: d.icon, name: 'Stragan przy: ' + d.name,
-                    desc: () => S.own ? `Wieśniacy kupują tu sami po ${d.price}. Zostawia min. ${S.min} dla tragarzy karczmy.` : `Wieśniacy przychodzą prosto do zakładu i płacą do kasy obok (po ${d.price} za sztukę)`,
-                    price: () => stallCost(k), status: () => S.own ? 'own' : Stalls.ok(k) ? 'ok' : 'lock', lockText: 'najpierw pomocnik przy ' + d.name, ownText: S.off ? '⏸ wyłączony' : '✔ handluje',
+                    desc: () => S.own ? `Mieszkańcy kupują tu po 1 sztuce za ${d.price} (jak na skupie). Zostawia min. ${S.min} dla tragarzy karczmy.` : `Mieszkańcy przychodzą prosto do zakładu i płacą do kasy obok (po ${d.price} za sztukę)`,
+                    price: () => stallCost(k), status: () => S.own ? 'own' : Stalls.ok(k) ? 'ok' : 'lock', lockText: homeOf(k) && facilities[k] && facilities[k].helperUnlocked ? 'najpierw domek pomocnika' : 'najpierw pomocnik przy ' + d.name, ownText: S.off ? '⏸ wyłączony' : '✔ handluje',
                     apply: () => { S.own = 1; S.next = simNow + 5; if (curCtx === localCtx()) showToast('🏪 Stragan przy zakładzie ' + d.name + ' otwarty!'); },
                     toggle: S.own ? { k: 'x_min_' + k, label: () => 'min. ' + S.min } : null,
                     toggle2: S.own ? { k: 'x_off_' + k, label: () => S.off ? '▶ włącz' : '⏸ wyłącz' } : null });
@@ -9226,7 +9262,8 @@ window.onerror = function(msg, src, line, col, err) {
             g.children.forEach(c => { if (c.userData && c.userData.hutOld === undefined) c.userData.hutOld = c.type === 'Group' && !c.geometry; });
             g.children.forEach(c => { if (c.userData.hutOld) c.visible = lv === 0; });
             if (!lv) return;
-            const m = bakeItem('hut' + lv, () => {
+            // v265: chata z bali jak domki pomocników; dom – ten sam na kamiennym fundamencie z bloków i z kominem
+            const m = lv <= 2 ? masonHouseMesh(lv === 1 ? 'tent' : 'tent2') : bakeItem('hut' + lv, () => {
                 const r = new THREE.Group();
                 const M = c => new THREE.MeshLambertMaterial({ color: c });
                 const add = (geo, mat, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); r.add(o); return o; };
@@ -11081,13 +11118,13 @@ window.onerror = function(msg, src, line, col, err) {
         key: 'readylab',
         render() {
             const icon = t => RES_ICON[t] || (t === 'roastedFish' ? 'rfish' : t === 'wheatBags' ? 'wbag' : t === 'snopki' ? 'snop' : t === 'planks' ? 'plank' : t);
-            const v = new THREE.Vector3(), cap = PileTrim.FAC_CAP || 24, zcap = PileTrim.ZONE_CAP || 36;
+            const v = new THREE.Vector3();
             Object.keys(facilities).forEach(k => {
                 const f = facilities[k]; if (!f || !f.unlocked) return;
-                const n = f.output | 0, z = worldObjects[k + 'ZoneOut']; if (n <= 0 || n > cap || !z) return;
+                const n = f.output | 0, z = worldObjects[k + 'ZoneOut']; if (n <= 0 || !z) return;   // v265: od 1 do ∞ (zamiast ×N nad stosem)
                 z.getWorldPosition(v); FloatLab.show('rdy' + k, v.x, 1.9, v.z, icon(f.outType), n, 0.85);
             });
-            const pile = (id, zone, arr, ic) => { const n = arr ? arr.length : 0; if (!zone || n <= 0 || n > zcap) return; zone.getWorldPosition(v); FloatLab.show(id, v.x, 1.9, v.z, ic, n, 0.85); };
+            const pile = (id, zone, arr, ic) => { const n = arr ? arr.length : 0; if (!zone || n <= 0) return; zone.getWorldPosition(v); FloatLab.show(id, v.x, 1.9, v.z, ic, n, 0.85); };
             if (state.fishing && state.fishing.unlocked) pile('rdyFish', worldObjects.fishingZoneOut, worldObjects.visualFishStack, 'fish2d');
             if (state.stoneHelper && state.stoneHelper.unlocked) pile('rdyStone', worldObjects.rockOutZone, worldObjects.visualStoneOutStack, 'stone');
             if (worldObjects.wheatFieldGroup && worldObjects.wheatFieldGroup.visible) pile('rdyWheat', worldObjects.wheatOutZone, worldObjects.visualWheatStack, 'wheat');
@@ -11782,13 +11819,13 @@ window.onerror = function(msg, src, line, col, err) {
     });
 
     // ---------- STRAGAN przy każdym zakładzie (poza PIŁĄ, SIERPEM, ZIOŁAMI i MŁYNEM, które już mają) ----------
-    // wieśniak przychodzi, kupuje do 3 sztuk (zostawia minimum dla tragarzy), płaci do KASY obok straganu
+    // wieśniak przychodzi, kupuje 1 sztukę (v265, jak na skupie; zostawia minimum dla tragarzy), płaci do KASY obok straganu
     const ST2 = {
         fishing: { name: 'RYBAK', src: 'fish', item: 'fish', icon: 'fish', ok: () => !!(state.fishing && state.fishing.helperUnlocked), d: [5, 2.5] },
         campfire: { name: 'OGNISKO', src: 'camp', item: 'roastedFish', icon: 'rfish', ok: () => { const f = facilities.campfire; return !!(f && f.unlocked && f.helperUnlocked); }, d: [5, 0.5] },
         wheat: { name: 'POLE', src: 'field', item: 'wheat', icon: 'wheat', ok: () => !!(state.wheatField && state.wheatField.helperUnlocked), d: [6.5, 0.5] },
         mine: { name: 'KOPALNIA', src: 'mine', item: 'stone', icon: 'stone', ok: () => !!(state.stoneHelper && state.stoneHelper.unlocked), d: [-6.5, 0.5] },
-        mason: { name: 'KAMIENIARZ', src: 'masonOut', item: 'blocks', icon: 'block', ok: () => own2('ws_mason') && !!state.w2.ws_mason.hlp, lockText: 'najpierw pomocnik (domek kamieniarza)', d: [-2.3, -4.9], kas: [3.1, -1.9], home: 1 },   // v260: kupcy przy domku kamieniarza
+        mason: { name: 'KAMIENIARZ', src: 'masonOut', item: 'blocks', icon: 'block', ok: () => own2('ws_mason') && !!state.w2.ws_mason.hlp && homeBuilt('mason'), lockText: 'najpierw domek pomocnika', d: [-2.3, -4.9], kas: [3.1, -1.9], home: 1 },   // v260: kupcy przy domku kamieniarza
         bakery: { name: 'PIEKARNIA', src: 'bakery', item: 'bread', icon: 'bread', ok: () => own2('bakery'), d: [5, 0.5] },
         sanddig: { name: 'KOPACZ PIASKU', src: 'sand', item: 'sand', icon: 'sand', ok: () => own2('sanddig'), d: [5, 2.5] },
         huta: { name: 'HUTA', src: 'huta', item: 'glass', icon: 'glass', ok: () => own2('ws2_huta'), d: [5, 0.5] },
@@ -11807,10 +11844,10 @@ window.onerror = function(msg, src, line, col, err) {
     const kasX = k => { const H = homeAt(k); return H ? H.kas.x - H.p.x : (ST2[k] && ST2[k].kas) ? ST2[k].kas[0] : 0; }, kasZ = k => { const H = homeAt(k); return H ? H.kas.z - H.p.z : (ST2[k] && ST2[k].kas) ? ST2[k].kas[1] : ST2_KASA; };   // v260/v263: KASA może stać z boku (przy domku)
     const Stalls2 = w2mod({
         key: 'stalls2',
-        defaults() { const o = {}; Object.keys(ST2).forEach(k => { o[k] = { own: 0, min: 5, cash: 0, next: 0, nx: 0, nz: 0, st: '', t: 0, k: 0, off: 0, ox: 0 }; }); return o; },
+        defaults() { const o = {}; Object.keys(ST2).forEach(k => { o[k] = { own: 0, min: 5, cash: 0, next: 0, off: 0, ad: 0, q: [] }; }); return o; },
         restore(v) {
             const o = this.defaults();
-            Object.keys(ST2).forEach(k => { const s = mergeNum(o[k], v && v[k]); s.own = s.own ? 1 : 0; s.off = s.off ? 1 : 0; s.min = STALL_MINS.indexOf(s.min) >= 0 ? s.min : 5; s.cash = Math.max(0, s.cash | 0); s.st = ''; s.next = 0; o[k] = s; });
+            Object.keys(ST2).forEach(k => { const s = mergeNum(o[k], v && v[k]); s.own = s.own ? 1 : 0; s.off = s.off ? 1 : 0; s.min = STALL_MINS.indexOf(s.min) >= 0 ? s.min : 5; s.cash = Math.max(0, s.cash | 0); s.ad = adLvl(s); s.q = []; s.next = 0; o[k] = s; });
             state.w2.stalls2 = o;
         },
         R: null,
@@ -11831,43 +11868,21 @@ window.onerror = function(msg, src, line, col, err) {
         update(now) {
             for (const k in ST2) {
                 const S = state.w2.stalls2[k], d = ST2[k], src = RP_SRC[d.src]; if (!S.own || !src) continue;
-                if (d.home && !(state.w2.ws_mason && state.w2.ws_mason.hlp)) continue;   // v262: bez pomocnika nie ma domku – kupcy nie przychodzą
-                if (homeOf(k) && !homeOf(k).hired()) continue;
+                if ((d.home || homeOf(k)) && !homeBuilt(k)) continue;   // v265: kupcy przychodzą do domku – bez domku nie ma do kogo
                 const p = this.pos(k); if (!p) continue;
-                if (!S.st) {
-                    if (now < S.next) continue;
-                    S.next = now + 18 + rand() * 16;
-                    if (S.off || src.avail() <= S.min) continue;
-                    S.st = 'IN'; S.nx = p.x + (rand() < 0.5 ? -20 : 20); S.nz = p.z + 1.6; S.k = 0;
-                    continue;
-                }
-                if (S.st === 'BUY') {
-                    if (now >= S.t) {
-                        const n = Math.max(0, Math.min(3, src.avail() - S.min)), from = src.pos ? src.pos() : null;
-                        for (let i = 0; i < n; i++) src.take();
-                        if (n && from) buyFly(d.item, from, S.nx, S.nz, n);   // v263: towar leci z ramki do kupca
-                        S.k = n; S.cash += n * st2Price(k);
-                        S.st = 'DOWN'; S.ox = p.x + (rand() < 0.5 ? -22 : 22);
-                    }
-                    continue;
-                }
-                const tx = S.st === 'OUT' ? S.ox : p.x, tz = S.st === 'UP' ? p.z + STALL_AT : p.z + 1.6;   // v245: pod daszkiem
-                const dx = tx - S.nx, dz = tz - S.nz, dist = Math.sqrt(dx * dx + dz * dz), step = 3.6 * DT;
-                if (dist <= step) {
-                    S.nx = tx; S.nz = tz;
-                    if (S.st === 'IN') S.st = 'UP';
-                    else if (S.st === 'UP') { S.st = 'BUY'; S.t = now + 1.4; }
-                    else if (S.st === 'DOWN') S.st = 'OUT';
-                    else { S.st = ''; S.k = 0; }
-                } else { S.nx += dx / dist * step; S.nz += dz / dist * step; }
+                stallBuyers(S, p, now, {
+                    start: (p, sd) => [p.x + sd * 20, p.z + 1.6], exitX: (p, sd) => p.x + sd * 22, exitZ: p => p.z + 1.6, price: st2Price(k),
+                    avail: () => src.avail(),
+                    take: b => { const from = src.pos ? src.pos() : null; src.take(); if (from) buyFly(d.item, from, b.nx, b.nz, 1); }   // v263: towar leci z ramki do kupca
+                });
             }
         },
         render(now) {
             for (const k in ST2) {
                 const S = state.w2.stalls2[k], f = this.R.f[k]; if (!f) continue;
-                const act = (!ST2[k].home || !!(state.w2.ws_mason && state.w2.ws_mason.hlp)) && (!homeOf(k) || homeOf(k).hired());
+                const act = !(ST2[k].home || homeOf(k)) || homeBuilt(k);   // v265: przy domku – dopiero gdy domek stoi
                 const p = S.own && (act || S.cash > 0) ? this.pos(k) : null;
-                f.vis = !!p; if (!p) { if (this.R.model[k]) this.R.model[k].visible = false; if (this.R.npc[k]) this.R.npc[k].visible = false; continue; }
+                f.vis = !!p; if (!p) { if (this.R.model[k]) this.R.model[k].visible = false; hideBuyers(this.R, k); continue; }
                 if (f.x !== p.x + kasX(k) || f.z !== p.z + kasZ(k)) { f.x = p.x + kasX(k); f.z = p.z + kasZ(k); f.zone.position.set(f.x, 0.01, f.z); f.tp.mesh.position.set(f.x, 0.06, f.z); }
                 f.tp.update(S.cash ? [] : (S.off ? ['KASA', 'wyłączony'] : ['KASA']), S.cash ? null : 'coin');
                 if (ST2[k].home || homeAt(k)) { if (this.R.model[k]) this.R.model[k].visible = false; }   // v260/v263: markiza na domku zamiast budki
@@ -11884,15 +11899,7 @@ window.onerror = function(msg, src, line, col, err) {
                 const g = this.R.model[k]; if (g && !ST2[k].home && !homeAt(k)) { g.visible = true; g.position.set(p.x, 0, p.z); }
                 Items2.pile(this.R.piles, 'coin' + k, p.x + kasX(k), p.z + kasZ(k), Math.min(S.cash, 12), 12, 4);
                 if (S.cash > 0) FloatLab.show('st2c' + k, p.x + kasX(k), 1.8, p.z + kasZ(k), 'coin', S.cash, 0.85);
-                let n = this.R.npc[k];
-                if (S.st) {
-                    if (!n) { n = this.R.npc[k] = createVillagerMesh(VILLAGER_SHIRTS[(k.length * 5) % VILLAGER_SHIRTS.length], 0x8B5A2B); scene.add(n); }
-                    if (n.parent !== scene) scene.add(n);
-                    n.visible = true;
-                    const walking = S.st !== 'BUY';
-                    n.position.set(S.nx, 0.75 + (walking ? Math.abs(Math.sin(now * 10)) * 0.1 : 0), S.nz);
-                    stallFace(n, S, p, S.st === 'OUT' ? S.ox : p.x, p.z + 1.6);
-                } else if (n) n.visible = false;
+                drawBuyers(this.R, k, S, p, now, p.z + 1.6, k.length * 5);   // v265: kilku kupców naraz przy dużej reklamie
             }
         }
     });
@@ -11901,8 +11908,9 @@ window.onerror = function(msg, src, line, col, err) {
     Object.keys(ST2).forEach(k => {
         const d = ST2[k], S = () => state.w2.stalls2 && state.w2.stalls2[k];
         SHOP_ITEMS.push({ k: 'x_st_' + k, ext: true, icon: d.icon, name: d.home ? 'Markiza: kupcy przy domku' : 'Stragan przy: ' + d.name,   // v260
-            desc: () => { const s = S(); return s && s.own ? 'Wieśniacy kupują tu sami po ' + st2Price(k) + '. Zostawia min. ' + s.min + ' dla tragarzy.' : 'Wieśniacy przychodzą prosto do zakładu i płacą do kasy obok (po ' + st2Price(k) + ' za sztukę)'; },
-            price: () => stallCost(k), status: () => { const s = S(); return !s ? 'lock' : s.own ? 'own' : d.ok() ? 'ok' : 'lock'; }, lockText: 'najpierw pomocnik',
+            desc: () => { const s = S(); return s && s.own ? 'Mieszkańcy kupują tu po 1 sztuce za ' + st2Price(k) + ' (jak na skupie). Zostawia min. ' + s.min + ' dla tragarzy.' : 'Mieszkańcy przychodzą prosto do zakładu i płacą do kasy obok (po ' + st2Price(k) + ' za sztukę)'; },
+            price: () => stallCost(k), status: () => { const s = S(); return !s ? 'lock' : s.own ? 'own' : d.ok() && (!(d.home || homeOf(k)) || homeBuilt(k)) ? 'ok' : 'lock'; },
+            get lockText() { return (d.home || homeOf(k)) && homeHired(k) && !homeBuilt(k) ? 'najpierw domek pomocnika' : 'najpierw pomocnik'; },
             get ownText() { const s = S(); return s && s.off ? '⏸ wyłączony' : '✔ handluje'; },
             get toggle() { const s = S(); return s && s.own ? { k: 'x_min_' + k, label: () => 'min. ' + S().min } : null; },
             get toggle2() { const s = S(); return s && s.own ? { k: 'x_off_' + k, label: () => S().off ? '▶ włącz' : '⏸ wyłącz' } : null; },
@@ -12993,15 +13001,26 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             const logA = M(0x8B5A2B), logB = M(0x7A4E25), endM = M(0xC9A06B), dark = M(0x4E342E), doorM = M(0x6B4423), hole = M(0x2B1D12),
                   shut = M(0x7A4E25), gab = M(0x9C6B3C), roofM = M(0x5D4037), shing = M(0x795548), stoneM = M(0x9E9A90), stone2 = M(0x8E8A80), blk = M(0xB4B2A9);
             const add = (g, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); r.add(o); return o; };
-            const W = 3.8, D = 3.0, R = 0.17, Y0 = 0.3, STEP = 0.32, ROWS = 7;
+            const ST = kind === 'tent2', W = 3.8, D = 3.0, R = 0.17, Y0 = ST ? 0.62 : 0.3, STEP = 0.32, ROWS = 7;   // v265: tent2 – na kamiennym fundamencie z bloków
             const logG = new THREE.CylinderGeometry(R, R, 1, 8), capG = new THREE.CylinderGeometry(R * 0.8, R * 0.8, 0.03, 8);
             const log = (len, x, y, z, alongX, m) => {
                 const o = add(logG, m, x, y, z, alongX ? 0 : Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); o.scale.set(1, len, 1);
                 [-1, 1].forEach(sg => alongX ? add(capG, endM, x + sg * (len / 2 + 0.01), y, z, 0, 0, Math.PI / 2) : add(capG, endM, x, y, z + sg * (len / 2 + 0.01), Math.PI / 2, 0, 0));
             };
             // v262: cały z drewna – podwalina z belek (kamień na fundament dopiero przy większym domu)
-            [[-W / 2, 0], [W / 2, 0], [0, -D / 2], [0, D / 2]].forEach(([x, z], i) => add(new THREE.BoxGeometry(i < 2 ? 0.36 : W + 0.5, Y0, i < 2 ? D + 0.5 : 0.36), dark, x, Y0 / 2, z));
-            [-1.0, 0, 1.0].forEach(x => add(new THREE.BoxGeometry(0.3, Y0 * 0.9, D + 0.2), logB, x, Y0 * 0.45, 0));
+            if (ST) {
+                const bG = new THREE.BoxGeometry(0.5, 0.3, 0.4), bm = [stoneM, stone2, blk], pick = v => bm[((v % 3) + 3) % 3];
+                for (let c = 0; c < 2; c++) {
+                    let i = c;
+                    for (let x = -W / 2 - 0.1 + (c ? 0.25 : 0); x <= W / 2 + 0.1; x += 0.52) [-1, 1].forEach(sg => add(bG, pick(i++), x, 0.15 + c * 0.31, sg * (D / 2 + 0.02)));
+                    for (let z = -D / 2 + 0.3 + (c ? 0.25 : 0); z <= D / 2 - 0.2; z += 0.52) [-1, 1].forEach(sg => add(bG, pick(i++), sg * (W / 2 + 0.02), 0.15 + c * 0.31, z, 0, Math.PI / 2, 0));
+                }
+                add(new THREE.BoxGeometry(W + 0.3, Y0 * 0.95, D + 0.2), stone2, 0, Y0 * 0.47, 0);
+                add(new THREE.BoxGeometry(1.1, 0.3, 0.5), blk, -0.9, 0.15, D / 2 + R + 0.45);   // schodek pod drzwiami
+            } else {
+                [[-W / 2, 0], [W / 2, 0], [0, -D / 2], [0, D / 2]].forEach(([x, z], i) => add(new THREE.BoxGeometry(i < 2 ? 0.36 : W + 0.5, Y0, i < 2 ? D + 0.5 : 0.36), dark, x, Y0 / 2, z));
+                [-1.0, 0, 1.0].forEach(x => add(new THREE.BoxGeometry(0.3, Y0 * 0.9, D + 0.2), logB, x, Y0 * 0.45, 0));
+            }
             for (let i = 0; i < ROWS; i++) {
                 const y = Y0 + R + i * STEP, m = i % 2 ? logB : logA;
                 log(W + 0.5, 0, y, D / 2, true, m); log(W + 0.5, 0, y, -D / 2, true, m);
@@ -13035,6 +13054,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 [0.22, 0.44, 0.66, 0.88].forEach(t => add(new THREE.BoxGeometry(W + 0.92, 0.05, 0.1), shing, 0, RY - t * DROP + Math.cos(th) * 0.1, sg * (t * RUN + Math.sin(th) * 0.1), sg * th, 0, 0));
             });
             const ridge = add(logG, M(0x6D4C41), 0, RY + 0.06, 0, 0, 0, Math.PI / 2); ridge.scale.set(0.75, W + 1.0, 0.75);
+            if (ST) { for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(0.62, 0.34, 0.62), i % 2 ? stone2 : stoneM, W / 2 - 0.75, TOP + 0.35 + i * 0.34, -0.55); add(new THREE.BoxGeometry(0.74, 0.1, 0.74), blk, W / 2 - 0.75, TOP + 0.35 + 6 * 0.34 - 0.12, -0.55); }   // komin z kamienia
             // pod ścianą to, czym się zajmuje mieszkaniec (v263)
             if (kind === 'mason') [[2.55, 0.18, 0.95], [2.55, 0.5, 0.9], [2.55, 0.18, 0.5], [2.95, 0.18, 0.75]].forEach(([x, y, z]) => add(new THREE.BoxGeometry(0.46, 0.3, 0.34), blk, x, y, z));
             else if (kind === 'sawmill') { const pl = M(0xD7B07A); for (let i = 0; i < 4; i++) add(new THREE.BoxGeometry(0.5, 0.1, 1.6), pl, 2.6 + (i % 2) * 0.05, 0.08 + i * 0.11, 0.6, 0, (i % 2) * 0.08, 0); }
@@ -13042,6 +13062,11 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             else if (kind === 'herb') { const hg = M(0x5E8C3A), st = M(0x8D6E63); [[2.5, 0.95], [2.75, 0.55], [2.45, 0.2]].forEach(([x, z]) => { add(new THREE.CylinderGeometry(0.05, 0.05, 0.4, 6), st, x, 0.2, z); add(new THREE.ConeGeometry(0.22, 0.5, 8), hg, x, 0.62, z); }); }
             else if (kind === 'fishing') { const bar = add(new THREE.CylinderGeometry(0.34, 0.3, 0.75, 12), M(0x6D4C41), 2.6, 0.38, 0.7); bar.castShadow = true; add(new THREE.CylinderGeometry(0.35, 0.35, 0.05, 12), dark, 2.6, 0.62, 0.7); add(new THREE.CylinderGeometry(0.35, 0.35, 0.05, 12), dark, 2.6, 0.18, 0.7); const f = add(new THREE.SphereGeometry(0.18, 8, 6), M(0x78909C), 2.6, 0.84, 0.7); f.scale.set(1.8, 0.6, 0.7); }
             else if (kind === 'wheat') { const sk = M(0xD8C49A); [[2.55, 0.3, 0.95], [2.6, 0.3, 0.35], [2.58, 0.75, 0.65]].forEach(([x, y, z]) => { const o = add(new THREE.SphereGeometry(0.32, 8, 6), sk, x, y, z); o.scale.set(1, 1.15, 0.9); }); }
+            else if (kind === 'tent' || kind === 'tent2') {   // v265: schowek – kufer pod ścianą
+                const ch = M(0x7B4A22), lid = M(0x5D3A1A), band = M(0x546E7A);
+                add(new THREE.BoxGeometry(0.62, 0.5, 0.95), ch, 2.55, 0.25, 0.75); add(new THREE.BoxGeometry(0.66, 0.14, 0.99), lid, 2.55, 0.56, 0.75);
+                [0.4, 1.1].forEach(z => add(new THREE.BoxGeometry(0.68, 0.66, 0.06), band, 2.55, 0.33, z));
+            }
             else if (kind === 'hunt') { const an = M(0x8D6E63); add(new THREE.BoxGeometry(0.3, 0.22, 0.08), an, -0.9, Y0 + 2.05, ZF + 0.05); [-1, 1].forEach(sg => { add(new THREE.BoxGeometry(0.06, 0.5, 0.06), an, -0.9 + sg * 0.22, Y0 + 2.3, ZF + 0.06, 0, 0, sg * -0.5); add(new THREE.BoxGeometry(0.05, 0.22, 0.05), an, -0.9 + sg * 0.38, Y0 + 2.42, ZF + 0.06, 0, 0, sg * 0.6); }); }
             return r;
         });
@@ -13065,7 +13090,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         render() {
             const d = WSHOPS.mason, S = state.w2.ws_mason; if (!d || !S) return;
             const st = state.w2.stalls2 && state.w2.stalls2.mason, stOwn = !!(st && st.own);
-            const show = !!S.own && d.vis() && !!S.hlp, R = this.R;   // v262: bez pomocnika nie ma domku
+            const show = !!S.own && d.vis() && !!S.hlp && homeBuilt('mason'), R = this.R;   // v265: domek to osobne ulepszenie po pomocniku
             if (!show && !R.h) return;
             if (!R.h) { R.h = masonHouseMesh(); scene.add(R.h); R.a = masonAwningMesh(); scene.add(R.a); }
             const x = d.X + MHOME.DX, z = d.Z + MHOME.DZ;
@@ -13114,13 +13139,22 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             hunt: { base: () => ({ x: HUNT.BX, z: HUNT.BZ }), off: [-15.0, -1.8], kas: [3.7, 3.5], hired: () => !!(state.w2.hunt && state.w2.hunt.helper), vis: () => Areas.has('east'), stall: () => state.w2.stalls2 && state.w2.stalls2.hunt }
         };
     }
+    // v265: DOMEK to osobne ulepszenie po pomocniku (menu ROZBUDOWA: bale drewna i deski); markiza z kupcami – dopiero przy domku
+    const HOME_KEYS = ['mason', 'sawmill', 'sickle', 'herb', 'fishing', 'wheat', 'hunt'], HOME_NEED = { wood: 100, planks: 50 };
+    function homeBuilt(k) { const H = state.w2 && state.w2.homes; return !!(H && H[k]); }
+    function homeHired(k) { return k === 'mason' ? !!(state.w2 && state.w2.ws_mason && state.w2.ws_mason.hlp) : !!(homeOf(k) && homeOf(k).hired()); }
+    const homeStall = k => k === 'sawmill' || k === 'sickle' || k === 'herb' ? state.w2.stalls && state.w2.stalls[k] : state.w2.stalls2 && state.w2.stalls2[k];
     w2mod({
         key: 'homes',
+        defaults() { const o = { mig: 0 }; HOME_KEYS.forEach(k => { o[k] = 0; }); return o; },
+        restore(v) { const o = mergeNum(this.defaults(), v); HOME_KEYS.forEach(k => { o[k] = o[k] ? 1 : 0; }); o.mig = o.mig ? 1 : 0; state.w2.homes = o; },
+        // stary zapis: gdzie była już markiza (stragan), domek zostaje – kupcy dalej przychodzą
+        update() { const H = state.w2.homes; if (!H || H.mig) return; H.mig = 1; HOME_KEYS.forEach(k => { const st = homeStall(k); if (st && st.own) H[k] = 1; }); },
         R: null,
         reset() { this.R = {}; },
         render() {
             for (const k in HOMES) {
-                const H = HOMES[k], A = homeAt(k), show = !!A && H.hired() && H.vis(); let o = this.R[k];
+                const H = HOMES[k], A = homeAt(k), show = !!A && homeBuilt(k) && H.vis(); let o = this.R[k];
                 if (!show && !o) continue;
                 if (!o) { o = this.R[k] = { h: masonHouseMesh(k), a: masonAwningMesh() }; scene.add(o.h); scene.add(o.a); }
                 const st = H.stall(), aw = show && !!(st && st.own);
@@ -13138,14 +13172,14 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         const own = () => !!(state.w2.ws_mason && state.w2.ws_mason.own), hired = () => !!(state.w2.ws_mason && state.w2.ws_mason.hlp);
         it.price = () => 0;
         it.btn = () => Object.entries(Req.left('hlp_mason')).map(([r, n]) => `<img src="${Icons.url(RES_ICON[r] || r, 28)}">${n}`).join(' ') || '✔';
-        it.desc = () => hired() ? 'Pracuje sam i mieszka w domku obok' : 'Za bale drewna i trawę – postawi domek i będzie pracował sam';
+        it.desc = () => hired() ? 'Pracuje sam' : 'Za bale drewna i trawę – będzie pracował sam (domek dla niego osobno, niżej)';
         it.status = () => !own() ? 'lock' : hired() ? 'own' : upHave('hlp_mason') ? 'ok' : 'lock';
         Object.defineProperty(it, 'lockText', { configurable: true, get() { return !own() ? 'najpierw kup zakład' : 'przynieś na plecach: ' + needTxt(Req.left('hlp_mason')); } });
         it.apply = () => {
             if (!own() || hired() || !upHave('hlp_mason')) return;
             const l = Req.left('hlp_mason'), tp = playerGroup.position.clone(); tp.y = 0.2; tp.z += 1.4;
             for (const r in l) for (let i = 0; i < l[r] && haveRes(r) > 0; i++) { giveItemTo(r, tp); const s = Req.st('hlp_mason'); s[r] = (s[r] || 0) + 1; }
-            if (Req.ok('hlp_mason')) { const S = state.w2.ws_mason; S.hlp = 1; S.hpaid = 0; if (curCtx === localCtx()) showToast('👷 Pomocnik zatrudniony – postawił domek i pracuje sam'); }
+            if (Req.ok('hlp_mason')) { const S = state.w2.ws_mason; S.hlp = 1; S.hpaid = 0; if (curCtx === localCtx()) showToast('👷 Pomocnik zatrudniony – pracuje sam'); }
         };
       } }
 
@@ -13207,6 +13241,88 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         }
     };
     w2mod({ key: 'topinfo', render() { TopInfo.layout(); } });
+
+    // v265: DOMEK POMOCNIKA i REKLAMA – w menu ROZBUDOWA każdego zakładu
+    {
+        const matBtn = rk => Object.entries(Req.left(rk)).map(([r, n]) => `<img src="${Icons.url(RES_ICON[r] || r, 28)}">${n}`).join(' ') || '✔';
+        const AFTER = { mason: 'x_hlp_ws_mason', sawmill: 'x_hlp_sawmill', sickle: 'x_hlp_sickle', herb: 'x_hlp_herb', fishing: 'x_hlp_fishing', wheat: 'x_hlp_wheat', hunt: 'x_up_hunter' };
+        const PANEL = { mason: 'ws_mason' };
+        HOME_KEYS.forEach(k => {
+            const rk = 'home_' + k;
+            Req.def(rk, { lvl: () => homeBuilt(k) ? 1 : 0, need: () => HOME_NEED });
+            SHOP_ITEMS.push({ k: 'x_home_' + k, ext: true, icon: 'house', name: 'Domek pomocnika',
+                desc: () => homeBuilt(k) ? 'Domek z bali stoi. Z markizą kupcy przychodzą prosto tutaj' : 'Domek z bali obok zakładu. Potem dokupisz markizę – kupcy przyjdą prosto do domku. Z plecaka: ' + needTxt(Req.left(rk)),
+                price: () => 0, btn: () => matBtn(rk), ownText: '✔ stoi',
+                status: () => homeBuilt(k) ? 'own' : !homeHired(k) ? 'lock' : upHave(rk) ? 'ok' : 'lock',
+                get lockText() { return !homeHired(k) ? 'najpierw pomocnik' : 'przynieś na plecach: ' + needTxt(Req.left(rk)); },
+                apply: () => {
+                    if (homeBuilt(k) || !homeHired(k) || !upHave(rk)) return;
+                    const l = Req.left(rk), tp = playerGroup.position.clone(); tp.y = 0.2; tp.z += 1.4;
+                    for (const r in l) for (let i = 0; i < l[r] && haveRes(r) > 0; i++) { giveItemTo(r, tp); const st = Req.st(rk); st[r] = (st[r] || 0) + 1; }
+                    if (Req.ok(rk)) { state.w2.homes[k] = 1; if (curCtx === localCtx()) showToast('🏠 Domek pomocnika stoi! Teraz możesz kupić markizę – kupcy przyjdą do domku'); }
+                } });
+            const D = FAC_UI[PANEL[k] || k]; if (!D) return;
+            const i = D.it.indexOf(AFTER[k]); D.it.splice(i >= 0 ? i + 1 : 0, 0, 'x_home_' + k); PANEL_ONLY.add('x_home_' + k);
+        });
+        // REKLAMA: kupcy przychodzą częściej (przy większej – kilku naraz)
+        const stOf = k => STALL_FAC[k] ? (state.w2.stalls && state.w2.stalls[k]) : (state.w2.stalls2 && state.w2.stalls2[k]);
+        Object.keys(STALL_FAC).concat(Object.keys(ST2)).forEach(k => {
+            SHOP_ITEMS.push({ k: 'x_ad_' + k, ext: true, icon: 'ad', name: 'Reklama',
+                desc: () => { const S = stOf(k), l = adLvl(S); return 'Mieszkańcy przychodzą częściej: średnio co ' + adEvery(l) + ' s' + (l < AD.MAX ? ', po reklamie co ' + adEvery(l + 1) + ' s' : '') + '. Każdy kupuje 1 sztukę (poziom ' + l + '/' + AD.MAX + ')'; },
+                price: () => AD.COST * (adLvl(stOf(k)) + 1),
+                status: () => { const S = stOf(k); return !S || !S.own ? 'lock' : adLvl(S) >= AD.MAX ? 'max' : 'ok'; },
+                lockText: (ST2[k] && ST2[k].home) || homeOf(k) ? 'najpierw markiza' : 'najpierw stragan',
+                apply: () => { const S = stOf(k); if (!S || !S.own) return; S.ad = Math.min(AD.MAX, adLvl(S) + 1); S.next = Math.min(S.next, simNow + 2); if (curCtx === localCtx()) showToast('📣 Reklama! Kupcy przychodzą średnio co ' + adEvery(S.ad) + ' s'); } });
+            Object.keys(FAC_UI).forEach(f => { const D = FAC_UI[f], i = D.it.indexOf('x_st_' + k); if (i >= 0 && D.it.indexOf('x_ad_' + k) < 0) { D.it.splice(i + 1, 0, 'x_ad_' + k); PANEL_ONLY.add('x_ad_' + k); } });
+        });
+    }
+
+    // v265: LICZBA SZTUK nad każdym stosem na ramce – od 1 sztuki (wcześniej dopiero, gdy leżało więcej, niż widać)
+    const PileLab = {
+        reg: [], n: 0, pos: {}, L: null,
+        add(key, x, z, n) { if (n > 0 && this.reg.length < 300) this.reg.push([key, x, z, n]); },
+        icon(t) { return (typeof IT2 !== 'undefined' && IT2[t] && IT2[t].icon) || RES_ICON[t] || ({ roastedFish: 'rfish', wheatBags: 'wbag', snopki: 'snop', planks: 'plank', herbs: 'herb', gems: 'gems', plants: 'plant' })[t] || t; },
+        list() {
+            if (this.L && this.W === worldObjects && this.n % 90 !== 1) return this.L;
+            const L = [], ZC = PileTrim.ZONE_CAP, FC = PileTrim.FAC_CAP; this.W = worldObjects; this.pos = {};   // po wczytaniu świata worldObjects to nowy obiekt
+            SKUP_ROWS.forEach(([type, dz, key]) => L.push(['z' + key, () => worldObjects[key], () => state.dropZone[dz] | 0, this.icon(type), ZC]));
+            Object.keys(worldObjects).forEach(k => { if (k.indexOf('skupIt2_') === 0) { const t = k.slice(8); L.push(['z' + k, () => worldObjects[k], () => state.dropZone[t] | 0, t === 'beer' ? 'beer' : this.icon(t), ZC]); } });
+            L.push(['zgem', () => worldObjects.visualGemStack, () => worldObjects.visualGemStack ? worldObjects.visualGemStack.length : 0, 'gems', ZC]);
+            Object.keys(facilities).forEach(k => { L.push(['i' + k, () => facilities[k] && facilities[k].visualsIn, () => { const f = facilities[k]; return f && f.unlocked ? f.input | 0 : 0; }, this.icon(facilities[k].inType), FC]); });
+            return (this.L = L);
+        },
+        at(arr, n, cap) {
+            const a = arr[0], b = arr[Math.max(0, Math.min(n, arr.length, cap) - 1)]; if (!a || !b || !a.parent) return null;
+            for (let o = a; o; o = o.parent) if (o.visible === false) return null;
+            const va = new THREE.Vector3(), vb = new THREE.Vector3(); a.getWorldPosition(va); b.getWorldPosition(vb);
+            return [(va.x + vb.x) / 2, (va.z + vb.z) / 2, Math.max(1.9, Math.max(va.y, vb.y) + 0.85)];
+        },
+        run() {
+            this.n++;
+            const near = [];
+            if (FloatLab.used) FloatLab.used.forEach(id => { const sp = FloatLab.sp[id]; if (sp) near.push(sp.position.x, sp.position.z); });
+            const has = (x, z) => { for (let i = 0; i < near.length; i += 2) { const dx = near[i] - x, dz = near[i + 1] - z; if (dx * dx + dz * dz < 2.3) return true; } return false; };
+            const show = (id, x, y, z, ic, n) => { if (n > 0 && !has(x, z)) { FloatLab.show(id, x, y, z, ic, n, 0.85); near.push(x, z); } };
+            // stosy rysowane z liczby (nowe zakłady)
+            this.reg.forEach(([key, x, z, n]) => show('pl_' + key + '_' + Math.round(x * 4) + '_' + Math.round(z * 4), x, 1.9, z, this.icon(key), n));
+            this.reg.length = 0;
+            // stosy z dawnej gry (skup, wejścia zakładów, kryształy) – pozycja co kilka klatek
+            const upd = this.n % 10 === 1;
+            this.list().forEach(([id, ga, cnt, ic, cap]) => {
+                const n = cnt(), arr = ga(); if (n <= 0 || !arr || !arr.length) { delete this.pos[id]; return; }
+                let P = this.pos[id]; if (upd || P === undefined) P = this.pos[id] = this.at(arr, n, cap);
+                if (P) show('pl' + id, P[0], P[2], P[1], ic, n);
+            });
+            // browar w karczmie (pszenica i piwo)
+            const tg = worldObjects.tavernGroup, T = typeof Tavern !== 'undefined' ? Tavern.T : null;
+            if (tg && tg.visible && T && T.brew && T.brew.own) {
+                show('plbrI', tg.position.x + TAV.BREW_IN[0], 1.9, tg.position.z + TAV.BREW_IN[1], 'wheat', T.brew.in | 0);
+                show('plbrO', tg.position.x + TAV.BREW_OUT[0], 2.1, tg.position.z + TAV.BREW_OUT[1], 'beer', T.brew.out | 0);
+            }
+        }
+    };
+    { const _pile = Items2.pile; Items2.pile = function (store, key, x, z, n) { _pile.apply(this, arguments); if (n > 0 && key && key.indexOf('coin') !== 0) PileLab.add(key, x, z, n); }; }
+    w2mod({ key: 'pilelab', render() { PileLab.run(); } });
 
     init();
 
