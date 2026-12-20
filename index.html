@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v279</title>
+    <title>Gra Idle Drwal v280</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v279';
+    const GAME_VERSION = 'v280';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -5717,12 +5717,14 @@ window.onerror = function(msg, src, line, col, err) {
             c.fillStyle = 'rgba(255,255,255,0.25)'; c.beginPath(); c.ellipse(-16, 12, 6, 14, -0.3, 0, 6.283); c.fill();
             c.fillStyle = '#8D3B2A'; [[-6, 14], [6, 22], [15, 10], [3, 5], [-12, 28], [13, 31]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 3.2, 0, 6.283); c.fill(); });
         };
+        // v280: KAMIENIE – obłe, polne, brązowoszare z plamkami (bloki to ciosane szare kostki – teraz się nie mylą)
         D.stone = c => {
-            const rock = (pts, col) => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); fillOl(c, col, 3.5); };
-            rock([[-44, 34], [-40, 6], [-22, -6], [-4, 2], [0, 34]], '#8D8D8D');
-            rock([[2, 34], [6, 0], [22, -10], [42, 0], [44, 34]], '#9E9E9E');
-            rock([[-22, 12], [-16, -24], [2, -36], [20, -22], [22, 12]], '#B0B0B0');
-            c.fillStyle = 'rgba(255,255,255,0.45)'; c.beginPath(); c.moveTo(-10, -22); c.lineTo(2, -30); c.lineTo(10, -22); c.closePath(); c.fill();
+            const rock = (x, y, rx, ry, a, col) => { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 6.283); fillOl(c, col, 3.5);
+                c.fillStyle = 'rgba(255,255,255,0.3)'; c.beginPath(); c.ellipse(-rx * 0.32, -ry * 0.38, rx * 0.36, ry * 0.22, -0.3, 0, 6.283); c.fill(); c.restore(); };
+            rock(-19, 18, 25, 18, -0.18, '#8D7B68');
+            rock(19, 22, 23, 15, 0.22, '#A1887F');
+            rock(0, -10, 23, 19, 0.06, '#7A6A58');
+            c.fillStyle = 'rgba(40,30,20,0.45)'; [[-27, 20], [-12, 26], [12, 18], [26, 28], [-6, -14], [9, -4], [-12, -3], [4, 26]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 2.3, 0, 6.283); c.fill(); });
         };
         function fishShape(c, body, fin, marks) {
             c.beginPath(); c.moveTo(-26, 0); c.lineTo(-46, -18); c.lineTo(-42, 0); c.lineTo(-46, 18); c.closePath(); fillOl(c, fin, 3.5);
@@ -7513,7 +7515,7 @@ window.onerror = function(msg, src, line, col, err) {
     }
 
     // ---------- v212: BALA na wodę przy polu (podlewa pole, gdy nikt nie donosi wody) ----------
-    const BALA = { DX: -6.6, DZ: 0, COST: 120, CAP: 40, RATE: 0.35 };
+    const BALA = { DX: -6.6, DZ: 0, NZ: -5.6, COST: 120, CAP: 40, RATE: 0.35 };
     Req.def('bala', { lvl: () => state.w2.bala.own, need: () => ({ planks: 10 }) });
     const Bala = w2mod({
         key: 'bala',
@@ -7522,7 +7524,8 @@ window.onerror = function(msg, src, line, col, err) {
         R: null,
         reset() { this.R = { frame: null, tub: null, water: null, built: false }; },
         S() { return state.w2.bala; },
-        pos() { const g = worldObjects.wheatFieldGroup; return g ? { x: g.position.x + BALA.DX, z: g.position.z + BALA.DZ } : null; },
+        // v280: po poszerzeniu pola bala stoi nad polem (na północ) – nie wchodzi na pole
+        pos() { const g = worldObjects.wheatFieldGroup; if (!g) return null; const up = typeof fieldX === 'function' && fieldX() >= 1; return { x: g.position.x + BALA.DX, z: g.position.z + (up ? BALA.NZ : BALA.DZ) }; },
         build() {
             const p = this.pos(); if (!p) return;
             this.R.frame = mkFrame(p.x, p.z, 4, 4, 0x4FC3F7);
@@ -11722,7 +11725,7 @@ window.onerror = function(msg, src, line, col, err) {
 
     // ---------- v239: CENA pod każdym stosem na ramce SPRZEDAJ (ile płacą za sztukę) ----------
     function skupPriceOf(t) {
-        const P = { twine: 2, plank: 2, planks: 2, herb: 2, herbs: 2, stone: 1, wood: 1, fish: 1, roastedFish: 1, wheat: 1, wheatBags: 4, snopki: 3, water: 1 };
+        const P = { twine: 2, plank: 2, planks: 2, herb: 2, herbs: 2, stone: 1, wood: 1, fish: 3, roastedFish: 5, wheat: 1, wheatBags: 4, snopki: 3, water: 1 };
         if (t === 'gems') return MINE.GEM_PRICE; if (t === 'beer') return SKUP_BEER;
         if (P[t]) return P[t]; return (typeof IT2 !== 'undefined' && IT2[t]) ? IT2[t].price : 0;
     }
@@ -16209,8 +16212,8 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                         else if (choice === 'herb') { state.dropZone.herbs--; totalCoinsToGive += 2; itemMesh = worldObjects.visualHerbDropStack.pop(); }
                         else if (choice === 'stone') { state.dropZone.stone--; totalCoinsToGive += 1; itemMesh = worldObjects.visualStoneStack.pop(); }
                         else if (choice === 'wood') { state.dropZone.wood--; totalCoinsToGive += 1; itemMesh = worldObjects.visualWoodStack.pop(); }
-                        else if (choice === 'fish') { state.dropZone.fish--; totalCoinsToGive += 1; itemMesh = worldObjects.visualFishDropStack.pop(); }
-                        else if (choice === 'roastedFish') { state.dropZone.roastedFish--; totalCoinsToGive += 1; itemMesh = worldObjects.visualRoastedFishDropStack.pop(); }
+                        else if (choice === 'fish') { state.dropZone.fish--; totalCoinsToGive += 3; itemMesh = worldObjects.visualFishDropStack.pop(); }
+                        else if (choice === 'roastedFish') { state.dropZone.roastedFish--; totalCoinsToGive += 5; itemMesh = worldObjects.visualRoastedFishDropStack.pop(); }
                         else if (choice === 'wheat') { state.dropZone.wheat--; totalCoinsToGive += 1; itemMesh = (worldObjects.visualWheatSkupStack||[]).pop(); }
                         else if (choice === 'wheatBags') { state.dropZone.wheatBags--; totalCoinsToGive += 4; itemMesh = worldObjects.visualWheatBagStack.pop(); }
                         else if (choice === 'snopki') { state.dropZone.snopki--; totalCoinsToGive += 3; itemMesh = (worldObjects.visualSnopkiSkupStack||[]).pop(); }
