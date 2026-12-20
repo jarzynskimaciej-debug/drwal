@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v271</title>
+    <title>Gra Idle Drwal v272</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v271';
+    const GAME_VERSION = 'v272';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -878,9 +878,11 @@ window.onerror = function(msg, src, line, col, err) {
     // v243: większe GOTOWE (wyjście zakładu) – +10 za poziom (do 30)
     // v244: przedmiot zdjęty z plecaka ponad widocznym stosem startuje z widocznego wierzchu plecaka, a nie z nieba
     function bpTop(arr, sp) { const cap = (typeof PileTrim !== 'undefined' && PileTrim.BP_CAP) || 25; if (arr && arr.length >= cap && arr[cap - 1] && arr[cap - 1].getWorldPosition) arr[cap - 1].getWorldPosition(sp); }
-    // v271: GOTOWE przy pile – na start 500 desek, w menu +100 za poziom (do 30)
-    function sawCap() { const C = (state && state.w2) ? state.w2.capo : null; return 500 + 100 * (C ? Math.max(0, Math.min(30, C.sawmill | 0)) : 0); }
-    function facOutFull(k, f) { return k === 'sawmill' && !!f && (f.output | 0) >= sawCap(); }
+    // v272: GOTOWE wszędzie ma limit (poza skupem i kasą karczmy): deski 500, reszta 300 (+100 za poziom), kryształy 60 (+20), łódka 12 (+6); w menu do 30 poziomów
+    const GOT = { sawmill: [500, 100], sickle: [300, 100], herb: [300, 100], threshing: [300, 100], campfire: [300, 100], wheat: [300, 100], gems: [60, 20], boat: [12, 6] };
+    function gotCap(k) { const C = (state && state.w2) ? state.w2.capo : null, d = GOT[k]; return d[0] + d[1] * (C ? Math.max(0, Math.min(30, C[k] | 0)) : 0); }
+    function sawCap() { return gotCap('sawmill'); }
+    function facOutFull(k, f) { if (!f || !GOT[k]) return false; if ((f.output | 0) >= gotCap(k)) return true; return k === 'threshing' && (worldObjects.visualSnopkiStack || []).length >= gotCap('threshing'); }
     function outCap(k, base) { const C = (state && state.w2) ? state.w2.capo : null; return base + 10 * (C ? Math.max(0, Math.min(30, C[k] | 0)) : 0); }
     function spdLv(k) { const S = (state && state.w2) ? state.w2.spd : null; return S ? Math.max(0, Math.min(10, S[k] | 0)) : 0; }
     function WK(k) { return Wage.m() * (1 + 0.25 * spdLv(k)); }
@@ -1543,14 +1545,15 @@ window.onerror = function(msg, src, line, col, err) {
             trunkPos.push([x, z, hgt]); topPos.push([x, z, hgt, rad, R()]);
         }
         const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.42, 1.6, 6), new THREE.MeshLambertMaterial({ color: 0x5B3A22 }), trunkPos.length);
-        const tops = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7), new THREE.MeshPhongMaterial({ color: 0xffffff, flatShading: true, shininess: 0 }), topPos.length);
+        // v272: las dookoła wygląda jak drzewa do ścinania (ta sama bryła i kolory); osobny pień już niepotrzebny
+        const tops = new THREE.InstancedMesh(treeGeometry(), TREE_MATS.all, topPos.length);
         tops.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(topPos.length * 3), 3);
-        trunks.frustumCulled = false; tops.frustumCulled = false; tops.castShadow = true;
+        trunks.frustumCulled = false; tops.frustumCulled = false; tops.castShadow = true; trunks.visible = false;
         trunkPos.forEach(([x, z], i) => { q.identity(); s.set(1, 1, 1); p.set(x, 0.8, z); m4.compose(p, q, s); trunks.setMatrixAt(i, m4); });
         topPos.forEach(([x, z, hgt, rad, c], i) => {
-            e.set(0, c * 6.28, 0); q.setFromEuler(e); s.set(rad, hgt, rad); p.set(x, 1.4 + hgt / 2, z);
+            e.set(0, c * 6.28, 0); q.setFromEuler(e); s.setScalar((1.4 + hgt) / 5.5 * 0.95); p.set(x, 0, z);
             m4.compose(p, q, s); tops.setMatrixAt(i, m4);
-            col.setHSL(0.30 + c * 0.06, 0.45 + c * 0.15, 0.20 + c * 0.08); tops.setColorAt(i, col);
+            col.setRGB(0.86 + c * 0.22, 0.9 + c * 0.14, 0.86 + c * 0.16); tops.setColorAt(i, col);
         });
         trunks.instanceMatrix.needsUpdate = true; tops.instanceMatrix.needsUpdate = true; tops.instanceColor.needsUpdate = true;
         scene.add(trunks); scene.add(tops);
@@ -6760,7 +6763,7 @@ window.onerror = function(msg, src, line, col, err) {
         addGem(kind, sp) {
             const g = worldObjects.stoneOutGroup; if (!g) return;
             const st = worldObjects.visualGemStack = worldObjects.visualGemStack || [];
-            if (st.length >= 60) return;
+            if (st.length >= gotCap('gems')) return;   // v272: limit w menu kopalni
             const m = gemMesh(kind); m.userData.gem = kind; m.position.copy(sp); scene.add(m);
             const i = st.length; st.push(m);
             spawnJumpAnimation(m, sp, () => g.localToWorld(this.gemLocal(i).clone()), 0.5, 2.0, () => { scene.remove(m); g.add(m); m.position.copy(this.gemLocal(st.indexOf(m) !== -1 ? st.indexOf(m) : i)); m.rotation.set(0, 0, 0); });
@@ -9047,7 +9050,7 @@ window.onerror = function(msg, src, line, col, err) {
     w2mod({
         key: 'boat',
         defaults() { return { own: 0, paid: 0, out: 0, next: 0 }; },
-        restore(v) { const o = mergeNum(this.defaults(), v); o.own = o.own ? 1 : 0; o.out = Math.max(0, Math.min(BOAT.CAP, o.out | 0)); o.next = 0; state.w2.boat = o; },
+        restore(v) { const o = mergeNum(this.defaults(), v); o.own = o.own ? 1 : 0; o.out = Math.max(0, Math.min(BOAT.CAP + 6 * 30, o.out | 0)); o.next = 0; state.w2.boat = o; },
         R: null,
         reset() { this.R = { f: null, fo: null, boat: null, piles: {} }; },
         S() { return state.w2.boat; },
@@ -9063,7 +9066,7 @@ window.onerror = function(msg, src, line, col, err) {
                 state.timers.nextCollectOut = now + 0.15; S.out--; Items2.give('rareFish', new THREE.Vector3(BOAT.OX, 0.4, BOAT.OZ));
             }
         },
-        update(now) { const S = this.S(); if (S.own && S.out < BOAT.CAP && now >= S.next) { S.next = now + BOAT.T / Wage.m(); S.out++; } },
+        update(now) { const S = this.S(); if (S.own && S.out < gotCap('boat') && now >= S.next) { S.next = now + BOAT.T / Wage.m(); S.out++; } },
         render(now) {
             const S = this.S(), R = this.R; if (!R.f) return;
             const vis = !!state.fishing.unlocked;
@@ -9071,7 +9074,7 @@ window.onerror = function(msg, src, line, col, err) {
             if (!vis) return;
             if (!S.own) { R.f.tp.update(buyLines('ŁÓDKA', 'boat', BOAT.COST - S.paid), 'rarefish'); return; }
             R.fo.tp.update(S.out ? [] : ['RZADKIE', 'RYBY'], S.out ? null : 'rarefish');
-            Items2.pile(R.piles, 'rareFish', BOAT.OX, BOAT.OZ, S.out, 12, 3);
+            Items2.pile(R.piles, 'rareFish', BOAT.OX, BOAT.OZ, S.out, 12, 3); if (S.out) FloatLab.show('boatO', BOAT.OX, 1.9, BOAT.OZ, 'rarefish', S.out + '/' + gotCap('boat'), 0.85);
             if (S.out) FloatLab.show('rareO', BOAT.OX, 1.6, BOAT.OZ, 'rarefish', S.out, 0.8);
             if (!R.boat) {
                 R.boat = bakeItem('boat', () => {
@@ -11149,13 +11152,13 @@ window.onerror = function(msg, src, line, col, err) {
             Object.keys(facilities).forEach(k => {
                 const f = facilities[k]; if (!f || !f.unlocked) return;
                 const n = f.output | 0, z = worldObjects[k + 'ZoneOut']; if (n <= 0 || !z) return;   // v265: od 1 do ∞ (zamiast ×N nad stosem)
-                z.getWorldPosition(v); FloatLab.show('rdy' + k, v.x, 1.9, v.z, icon(f.outType), k === 'sawmill' ? n + '/' + sawCap() : n, 0.85);   // v271: deski – ile z ilu
+                z.getWorldPosition(v); FloatLab.show('rdy' + k, v.x, 1.9, v.z, icon(f.outType), GOT[k] ? n + '/' + gotCap(k) : n, 0.85);   // v272: ile z ilu
             });
-            const pile = (id, zone, arr, ic) => { const n = arr ? arr.length : 0; if (!zone || n <= 0) return; zone.getWorldPosition(v); FloatLab.show(id, v.x, 1.9, v.z, ic, n, 0.85); };
+            const pile = (id, zone, arr, ic, ck) => { const n = arr ? arr.length : 0; if (!zone || n <= 0) return; zone.getWorldPosition(v); FloatLab.show(id, v.x, 1.9, v.z, ic, ck ? n + '/' + gotCap(ck) : n, 0.85); };
             if (state.fishing && state.fishing.unlocked) pile('rdyFish', worldObjects.fishingZoneOut, worldObjects.visualFishStack, 'fish2d');
             if (state.stoneHelper && state.stoneHelper.unlocked) pile('rdyStone', worldObjects.rockOutZone, worldObjects.visualStoneOutStack, 'stone');
-            if (worldObjects.wheatFieldGroup && worldObjects.wheatFieldGroup.visible) pile('rdyWheat', worldObjects.wheatOutZone, worldObjects.visualWheatStack, 'wheat');
-            if (worldObjects.threshingGroup && worldObjects.threshingGroup.visible) pile('rdySnop', worldObjects.snopekZone, worldObjects.visualSnopkiStack, 'snop');
+            if (worldObjects.wheatFieldGroup && worldObjects.wheatFieldGroup.visible) pile('rdyWheat', worldObjects.wheatOutZone, worldObjects.visualWheatStack, 'wheat', 'wheat');
+            if (worldObjects.threshingGroup && worldObjects.threshingGroup.visible) pile('rdySnop', worldObjects.snopekZone, worldObjects.visualSnopkiStack, 'snop', 'threshing');
         }
     });
 
@@ -13376,7 +13379,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             const L = [], ZC = PileTrim.ZONE_CAP, FC = PileTrim.FAC_CAP; this.W = worldObjects; this.pos = {};   // po wczytaniu świata worldObjects to nowy obiekt
             SKUP_ROWS.forEach(([type, dz, key]) => L.push(['z' + key, () => worldObjects[key], () => state.dropZone[dz] | 0, this.icon(type), ZC]));
             Object.keys(worldObjects).forEach(k => { if (k.indexOf('skupIt2_') === 0) { const t = k.slice(8); L.push(['z' + k, () => worldObjects[k], () => state.dropZone[t] | 0, t === 'beer' ? 'beer' : this.icon(t), ZC]); } });
-            L.push(['zgem', () => worldObjects.visualGemStack, () => worldObjects.visualGemStack ? worldObjects.visualGemStack.length : 0, 'gems', ZC]);
+            L.push(['zgem', () => worldObjects.visualGemStack, () => worldObjects.visualGemStack ? worldObjects.visualGemStack.length : 0, 'gems', ZC, n => n + '/' + gotCap('gems')]);
             Object.keys(facilities).forEach(k => { L.push(['i' + k, () => facilities[k] && facilities[k].visualsIn, () => { const f = facilities[k]; return f && f.unlocked ? f.input | 0 : 0; }, this.icon(facilities[k].inType), FC]); });
             return (this.L = L);
         },
@@ -13397,10 +13400,10 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             this.reg.length = 0;
             // stosy z dawnej gry (skup, wejścia zakładów, kryształy) – pozycja co kilka klatek
             const upd = this.n % 10 === 1;
-            this.list().forEach(([id, ga, cnt, ic, cap]) => {
+            this.list().forEach(([id, ga, cnt, ic, cap, txt]) => {
                 const n = cnt(), arr = ga(); if (n <= 0 || !arr || !arr.length) { delete this.pos[id]; return; }
                 let P = this.pos[id]; if (upd || P === undefined) P = this.pos[id] = this.at(arr, n, cap);
-                if (P) show('pl' + id, P[0], P[2], P[1], ic, n);
+                if (P) show('pl' + id, P[0], P[2], P[1], ic, txt ? txt(n) : n);
             });
             // browar w karczmie (pszenica i piwo)
             const tg = worldObjects.tavernGroup, T = typeof Tavern !== 'undefined' ? Tavern.T : null;
@@ -13490,7 +13493,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 if (ORIG[k]) L.push({ fig, kind: ORIG[k], busy: () => !!(facilities[k] && facilities[k].isProcessing) && !facOutFull(k, facilities[k]) });
                 else if (k === 'stone') L.push({ fig, kind: 'pick', face: [MINE.ROCK[0], MINE.ROCK[1]], busy: () => !!(sh && sh.unlocked) && (worldObjects.visualStoneOutStack || []).length < outCap('mine', sh.maxOut) });
                 else if (k === 'fishing') L.push({ fig, kind: 'rod', face: [Wade.LX, Wade.LZ], busy: () => !!(state.fishing && state.fishing.helperUnlocked) && (worldObjects.visualFishStack || []).length < outCap('fishing', state.fishing.maxOut || 15) });
-                else if (k === 'wheat') L.push({ fig, kind: 'scythe', face: 'grp', busy: () => !!(state.wheatField && state.wheatField.helperUnlocked && state.wheatField.grown) });
+                else if (k === 'wheat') L.push({ fig, kind: 'scythe', face: 'grp', busy: () => !!(state.wheatField && state.wheatField.helperUnlocked && state.wheatField.grown) && (worldObjects.visualWheatStack || []).length < gotCap('wheat') });
             });
             const W2K = { ws_mason: 'hammer', bakery: 'roll', pal: 'crank', sanddig: 'shovel', ws2_huta: 'crank', ws2_winery: 'crank', ws2_kuchnia: 'stir', ws2_kurnik: 'feed', ws2_obora: 'milk' };
             W2.mods.forEach(m => { const R = m.R; if (!R || typeof R !== 'object') return;
@@ -13566,14 +13569,143 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     };
     w2mod({ key: 'workanim', reset() { WorkAnim.L = []; WorkAnim.fx.forEach(f => { if (f.m.parent) f.m.parent.remove(f.m); }); WorkAnim.fx = []; }, render() { WorkAnim.run(); } });
 
-    // v271: WIĘKSZE GOTOWE przy pile – deski: 500 na start, +100 za 300 monet (do 30 poziomów); pełne = piła stoi
-    SHOP_ITEMS.push({ k: 'x_capo_sawmill', ext: true, icon: 'plank', name: 'Większe GOTOWE: deski',
-        desc: () => { const l = (state.w2.capo && state.w2.capo.sawmill) | 0; return 'Na ramce GOTOWE mieści się ' + sawCap() + ' desek' + (l < 30 ? ', po ulepszeniu ' + (sawCap() + 100) : '') + '. Gdy pełna, piła stoi (poziom ' + l + '/30)'; },
-        price: () => 300,
-        status: () => !(facilities.sawmill && facilities.sawmill.unlocked) ? 'lock' : ((state.w2.capo && state.w2.capo.sawmill) | 0) >= 30 ? 'max' : 'ok',
-        lockText: 'najpierw kup piłę',
-        apply: () => { if (!state.w2.capo) state.w2.capo = {}; state.w2.capo.sawmill = Math.min(30, (state.w2.capo.sawmill | 0) + 1); if (curCtx === localCtx()) showToast('🪵 GOTOWE przy pile: ' + sawCap() + ' desek'); } });
-    { const D = FAC_UI.sawmill; if (D) { const i = D.it.indexOf('x_cap_sawmill'), j = i >= 0 ? i : D.it.indexOf('x_spd_sawmill'); D.it.splice(j >= 0 ? j + 1 : D.it.length, 0, 'x_capo_sawmill'); PANEL_ONLY.add('x_capo_sawmill'); } }
+    // v271/v272: WIĘKSZE GOTOWE – wszędzie, gdzie nie było limitu: +100 (kryształy +20, łódka +6) za 300 monet, do 30 poziomów
+    { const GN = {
+          sawmill: ['deski', 'desek', 'plank', 'sawmill', ['x_cap_sawmill', 'x_spd_sawmill'], () => !!(facilities.sawmill && facilities.sawmill.unlocked), 'najpierw kup piłę', 'piła stoi'],
+          sickle: ['dratwa', 'dratwy', 'twine', 'sickle', ['x_cap_sickle', 'x_spd_sickle'], () => !!(facilities.sickle && facilities.sickle.unlocked), 'najpierw kup sierp', 'sierp stoi'],
+          herb: ['zioła', 'ziół', 'herb', 'herb', ['x_cap_herb', 'x_spd_herb'], () => !!(facilities.herb && facilities.herb.unlocked), 'najpierw kup suszarnię', 'suszarnia stoi'],
+          threshing: ['worki i snopki', 'worków i snopków', 'wbag', 'threshing', ['x_cap_threshing', 'x_up_mill2', 'x_spd_threshing'], () => !!(facilities.threshing && facilities.threshing.unlocked), 'najpierw kup młyn', 'młyn stoi'],
+          campfire: ['pieczone ryby', 'pieczonych ryb', 'rfish', 'campfire', ['x_cap_campfire', 'x_spd_campfire'], () => !!(facilities.campfire && facilities.campfire.unlocked), 'najpierw kup ognisko', 'ognisko stoi'],
+          wheat: ['pszenica', 'pszenicy', 'wheat', 'wheat', ['x_up_fieldx', 'x_spd_wheat'], () => !!(state.wheatField && state.wheatField.helperUnlocked), 'najpierw pomocnik na polu', 'pomocnik nie zbiera'],
+          gems: ['kryształy', 'kryształów', 'gems', 'mine', ['x_sexp', 'x_cart'], () => !!(state.pickaxe && state.pickaxe.unlocked), 'najpierw kup kilof', 'kryształy nie przybywają']
+      };   // (łódka ze złotymi rybami zlikwidowana w v234 – bez pozycji)
+      Object.keys(GN).forEach(k => {
+          const [nm, gen, icon, panel, after, ok, lock, stop] = GN[k], L = () => (state.w2.capo && state.w2.capo[k]) | 0, step = GOT[k][1];
+          SHOP_ITEMS.push({ k: 'x_capo_' + k, ext: true, icon, name: 'Większe GOTOWE: ' + nm,
+              desc: () => 'Na ramce GOTOWE mieści się ' + gotCap(k) + ' ' + gen + (L() < 30 ? ', po ulepszeniu ' + (gotCap(k) + step) : '') + '. Gdy pełna – ' + stop + ' (poziom ' + L() + '/30)',
+              price: () => 300, lockText: lock,
+              status: () => !ok() ? 'lock' : L() >= 30 ? 'max' : 'ok',
+              apply: () => { if (!ok()) return; if (!state.w2.capo) state.w2.capo = {}; state.w2.capo[k] = Math.min(30, L() + 1); if (curCtx === localCtx()) showToast('📦 GOTOWE: ' + gotCap(k) + ' ' + gen); } });
+          const D = FAC_UI[panel]; if (!D) return;
+          let j = -1; for (const a of after) { j = D.it.indexOf(a); if (j >= 0) break; }
+          D.it.splice(j >= 0 ? j + 1 : D.it.length, 0, 'x_capo_' + k); PANEL_ONLY.add('x_capo_' + k);
+      }); }
+
+    // =====================================================================
+    // v272 – MŁYN 3× WIĘKSZY, w stylu domków z bali: podmurówka z bali, nadbudowa z desek, gont, wielkie kratowe skrzydła
+    // (kręcą się, szybciej gdy młyn miele). MŁYN II = ten sam młyn na kamiennej podmurówce z bloków.
+    // =====================================================================
+    function bigMillMesh(stone) {
+        return bakeItem('bigmill' + (stone ? 2 : 1), () => {
+            const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
+            const logA = M(0x8B5A2B), logB = M(0x7A4E25), endM = M(0xC9A06B), dark = M(0x4E342E), plank = M(0xA0703F), plank2 = M(0x93643A),
+                  trim = M(0x6B4423), hole = M(0x2B1D12), roofM = M(0x5D4037), shing = M(0x795548), st1 = M(0x9E9A90), st2 = M(0x8E8A80), blk = M(0xB4B2A9);
+            const add = (g, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); r.add(o); return o; };
+            const W = 4.4, D = 3.8, R = 0.21, STEP = 0.4, ROWS = 7, Y0 = stone ? 0.75 : 0.32;
+            if (stone) {   // MŁYN II: kamienna podmurówka z bloków
+                const bG = new THREE.BoxGeometry(0.6, 0.36, 0.45), bm = [st1, st2, blk]; let i = 0;
+                for (let c = 0; c < 2; c++) {
+                    for (let x = -W / 2 - 0.1 + (c ? 0.3 : 0); x <= W / 2 + 0.1; x += 0.62) [-1, 1].forEach(sg => add(bG, bm[(i++) % 3], x, 0.18 + c * 0.37, sg * (D / 2 + 0.05)));
+                    for (let z = -D / 2 + 0.35 + (c ? 0.3 : 0); z <= D / 2 - 0.25; z += 0.62) [-1, 1].forEach(sg => add(bG, bm[(i++) % 3], sg * (W / 2 + 0.05), 0.18 + c * 0.37, z, 0, Math.PI / 2, 0));
+                }
+                add(new THREE.BoxGeometry(W + 0.3, Y0 * 0.95, D + 0.3), st2, 0, Y0 * 0.47, 0);
+            } else [[-W / 2, 0], [W / 2, 0], [0, -D / 2], [0, D / 2]].forEach(([x, z], k) => add(new THREE.BoxGeometry(k < 2 ? 0.44 : W + 0.6, Y0, k < 2 ? D + 0.6 : 0.44), dark, x, Y0 / 2, z));
+            // podmurówka z bali (jak domki)
+            const logG = new THREE.CylinderGeometry(R, R, 1, 8), capG = new THREE.CylinderGeometry(R * 0.8, R * 0.8, 0.03, 8);
+            const log = (len, x, y, z, alongX, m) => { const o = add(logG, m, x, y, z, alongX ? 0 : Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); o.scale.set(1, len, 1);
+                [-1, 1].forEach(sg => alongX ? add(capG, endM, x + sg * (len / 2 + 0.01), y, z, 0, 0, Math.PI / 2) : add(capG, endM, x, y, z + sg * (len / 2 + 0.01), Math.PI / 2, 0, 0)); };
+            for (let i = 0; i < ROWS; i++) {
+                const y = Y0 + R + i * STEP, m = i % 2 ? logB : logA;
+                if (i % 2) { log(D + 0.6, -W / 2, y, 0, false, m); log(D + 0.6, W / 2, y, 0, false, m); }
+                else { log(W + 0.6, 0, y, -D / 2, true, m); log(W + 0.6, 0, y, D / 2, true, m); }
+            }
+            const TOP1 = Y0 + R + (ROWS - 1) * STEP + R;
+            add(new THREE.BoxGeometry(W - 0.2, TOP1 - Y0, D - 0.2), M(0x6B4A2C), 0, (TOP1 + Y0) / 2, 0);
+            // drzwi z boku (prawa ściana) i schodki
+            add(new THREE.BoxGeometry(0.06, 1.65, 1.0), trim, W / 2 + R + 0.03, Y0 + 0.83, 0.2);
+            for (let k = 0; k < 4; k++) add(new THREE.BoxGeometry(0.07, 1.6, 0.2), M(k % 2 ? 0x7B5230 : 0x6E4A2A), W / 2 + R + 0.07, Y0 + 0.82, -0.12 + k * 0.22);
+            add(new THREE.BoxGeometry(0.5, 0.16, 1.1), logB, W / 2 + R + 0.3, Y0 * 0.5, 0.2);
+            // nadbudowa z desek (lekko szersza), okienka
+            const H2 = 3.1, W2 = W + 0.2, D2 = D + 0.1, B2 = TOP1;
+            add(new THREE.BoxGeometry(W2 + 0.3, 0.22, D2 + 0.3), dark, 0, B2 + 0.11, 0);
+            add(new THREE.BoxGeometry(W2, H2, D2), plank, 0, B2 + 0.22 + H2 / 2, 0);
+            for (let x = -W2 / 2 + 0.2; x < W2 / 2; x += 0.42) [-1, 1].forEach(sg => add(new THREE.BoxGeometry(0.05, H2, 0.04), plank2, x, B2 + 0.22 + H2 / 2, sg * (D2 / 2 + 0.01)));
+            for (let z = -D2 / 2 + 0.2; z < D2 / 2; z += 0.42) [-1, 1].forEach(sg => add(new THREE.BoxGeometry(0.04, H2, 0.05), plank2, sg * (W2 / 2 + 0.01), B2 + 0.22 + H2 / 2, z));
+            [[-W2 / 2 - 0.02, 0.9], [W2 / 2 + 0.02, -0.6]].forEach(([x, z]) => { add(new THREE.BoxGeometry(0.06, 0.7, 0.62), trim, x, B2 + 1.9, z); add(new THREE.BoxGeometry(0.07, 0.52, 0.46), hole, x, B2 + 1.9, z); });
+            [-1.1, 1.1].forEach(x => { add(new THREE.BoxGeometry(0.7, 0.62, 0.06), trim, x, B2 + 1.6, D2 / 2 + 0.03); add(new THREE.BoxGeometry(0.54, 0.46, 0.07), hole, x, B2 + 1.6, D2 / 2 + 0.03); });
+            // dach dwuspadowy z gontem – szczyt od frontu (tam skrzydła)
+            const TOP = B2 + 0.22 + H2, RISE = 1.9, HW = W2 / 2 + 0.45, LEN = D2 + 0.9, ang = Math.atan2(RISE, HW), sl = Math.hypot(HW, RISE);
+            [-1, 1].forEach(sg => {
+                add(new THREE.BoxGeometry(sl, 0.16, LEN), roofM, sg * HW / 2, TOP + RISE / 2, 0, 0, 0, -sg * ang);
+                for (let j = 0; j < 6; j++) { const t = (j + 0.5) / 6, x = sg * HW * (1 - t), y = TOP + RISE * t + 0.1; add(new THREE.BoxGeometry(sl / 6 + 0.05, 0.07, LEN + 0.04), j % 2 ? shing : roofM, x, y, 0, 0, 0, -sg * ang); }
+            });
+            const gab = new THREE.Shape(); gab.moveTo(-W2 / 2, 0); gab.lineTo(W2 / 2, 0); gab.lineTo(0, RISE * (W2 / 2) / HW); gab.closePath();
+            const gG = new THREE.ExtrudeGeometry(gab, { depth: 0.1, bevelEnabled: false });
+            [D2 / 2 - 0.05, -D2 / 2 - 0.05].forEach(z => add(gG, plank2, 0, TOP, z));
+            add(new THREE.CylinderGeometry(0.16, 0.16, LEN + 0.3, 8), logB, 0, TOP + RISE + 0.05, 0, Math.PI / 2, 0, 0);
+            // wał skrzydeł z przodu szczytu
+            add(new THREE.CylinderGeometry(0.22, 0.26, 1.5, 10), logB, 0, TOP + 0.75, D2 / 2 + 0.55, Math.PI / 2 - 0.08, 0, 0);
+            // dyszel z tyłu i worki pod ścianą
+            add(new THREE.BoxGeometry(0.18, 0.18, 3.2), logA, 0, B2 - 0.4, -D / 2 - 1.3, -0.55, 0, 0);
+            [[-1.6, 0.25, D / 2 + 0.55], [-1.0, 0.25, D / 2 + 0.62], [-1.3, 0.62, D / 2 + 0.58]].forEach(([x, y, z]) => { const s = add(new THREE.SphereGeometry(0.34, 8, 6), M(0xE8D9B5), x, y, z); s.scale.set(1, 0.95, 0.85); });
+            return r;
+        });
+    }
+    function bigMillSails() {
+        return bakeItem('bigmillSails', () => {
+            const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c }), wood = M(0x7B5230), lat = M(0x9C6B3C), cloth = M(0xEDE3CF);
+            const add = (g, m, x, y, z, rz) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.z = rz || 0; r.add(o); return o; };
+            add(new THREE.CylinderGeometry(0.42, 0.42, 0.5, 10), M(0x5D4037), 0, 0, 0, 0).rotation.x = Math.PI / 2;
+            for (let i = 0; i < 4; i++) {
+                const a = i * Math.PI / 2, g = new THREE.Group(); g.rotation.z = a; r.add(g);
+                const b = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); };
+                b(new THREE.BoxGeometry(0.2, 5.0, 0.2), wood, 0, 2.5, 0.05);   // ramię (z osi w górę)
+                b(new THREE.BoxGeometry(0.08, 3.8, 0.08), lat, 0.95, 2.9, 0.12); b(new THREE.BoxGeometry(0.08, 3.8, 0.08), lat, -0.35, 2.9, 0.12);
+                for (let k = 0; k <= 8; k++) b(new THREE.BoxGeometry(1.4, 0.07, 0.07), lat, 0.3, 1.0 + k * 0.475, 0.12);
+                b(new THREE.BoxGeometry(1.15, 3.7, 0.03), cloth, 0.33, 2.9, 0.15);   // płótno
+            }
+            return r;
+        });
+    }
+    w2mod({ key: 'bigmill', R: null, reset() { this.R = { m: null, s: null, lv: -1, a: 0, t0: 0 }; },
+        render() {
+            const g = worldObjects.threshingGroup, R = this.R; if (!g) return;
+            const lv = state.w2.mill2 && state.w2.mill2.lvl ? 1 : 0;
+            // stary mały wiatrak i jego kamienna podstawa – ukryte
+            g.children.forEach(c => { if (c !== R.m && c !== R.s && c.type === 'Group' && c.position.z <= -3.9 && c.position.z >= -4.1 && Math.abs(c.position.x) < 0.01 && c.visible) c.visible = false; });
+            const m2 = W2mod('mill2'); if (m2 && m2.R && m2.R.deco) m2.R.deco.visible = false;
+            if (R.lv !== lv) {
+                if (R.m && R.m.parent) R.m.parent.remove(R.m);
+                R.m = bigMillMesh(lv); R.m.position.set(-1.6, 0, -6.6); R.m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.add(R.m);
+                if (!R.s) { R.s = bigMillSails(); R.s.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
+                if (R.s.parent !== g) g.add(R.s);
+                const top = (lv ? 0.75 : 0.32) + 0.21 + 6 * 0.4 + 0.21 + 0.22 + 3.1;   // jak w bigMillMesh: TOP
+                R.s.position.set(-1.6, top + 0.8, -6.6 + (3.8 + 0.1) / 2 + 1.35); R.lv = lv;
+            }
+            const tn = performance.now() / 1000, dt = Math.min(0.1, R.t0 ? tn - R.t0 : 0.016); R.t0 = tn;
+            const f = facilities.threshing, busy = !!(f && f.isProcessing && !facOutFull('threshing', f));
+            R.a += dt * (busy ? 1.1 : 0.18); R.s.rotation.z = -R.a;
+        } });
+    function W2mod(k) { return (typeof W2 !== 'undefined' && W2.mods) ? W2.mods.find(m => m.key === k) : null; }
+
+    // v272: DRZEWA W LESIE ŁOWIECKIM – prawdziwe drzewa jak przy namiocie: ten sam wygląd, ścinasz je siekierą i odrastają.
+    // Las dookoła mapy (za granicą) ma już ten sam wygląd (core2).
+    {
+        const _cl = Areas.cleared.bind(Areas);
+        const inEast = (x, z) => { const r = AREAS.east.rect; return x > r[0] + 0.8 && x < r[1] - 0.8 && z > r[2] + 0.8 && z < r[3] - 0.8; };
+        Areas.cleared = function (x, z) { if (state.w2 && state.w2.etrees && state.w2.etrees.done && this.has('east') && inEast(x, z)) return true; return _cl(x, z); };
+        w2mod({ key: 'etrees', defaults() { return { done: 0 }; }, restore(v) { state.w2.etrees = { done: v && v.done ? 1 : 0 }; },
+            update() {
+                const S = state.w2.etrees; if (!S || S.done || !Areas.has('east') || typeof deco === 'undefined' || !deco || !deco.forest) return;
+                S.done = 1;
+                deco.forest.pos.forEach(([x, z]) => {
+                    if (!inEast(x, z) || _cl(x, z)) return;
+                    if (worldObjects.trees.some(t => Math.abs(t.container.position.x - x) < 0.6 && Math.abs(t.container.position.z - z) < 0.6)) return;
+                    worldObjects.trees.push(createTree(x, z));
+                });
+                if (Areas.R) Areas.R.vkey = '';   // las przelicza się: w lesie łowieckim zostają tylko prawdziwe drzewa
+            } });
+    }
 
     init();
 
@@ -14888,7 +15020,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         }
 
         // Auto-zbiór pomocnika pszenicy – odkłada na ramkę GOTOWE
-        if (state.wheatField.helperUnlocked && state.wheatField.grown && now > (state.wheatField.nextHarvest||0)) {
+        if (state.wheatField.helperUnlocked && state.wheatField.grown && now > (state.wheatField.nextHarvest||0) && (worldObjects.visualWheatStack || []).length < gotCap('wheat')) {
             const gp = state.wheatField.plants.filter(p=>p.grown&&p.mesh.visible);
             if (gp.length > 0) {
                 state.wheatField.nextHarvest = now + 1.5 / WK('wheat');
