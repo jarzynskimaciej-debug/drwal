@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v265</title>
+    <title>Gra Idle Drwal v266</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -196,6 +196,9 @@
         .ts-buy { display: inline-flex; align-items: center; gap: 4px; background: #2E7D32; color: #fff; border: 2px solid #A5D6A7; border-radius: 10px; padding: 7px 10px; font-size: 17px; font-weight: 900; }
         .ts-buy img { width: 20px; height: 20px; }
         .ts-buy:disabled { background: #555; border-color: #777; opacity: 0.65; }
+        .ts-buy:has(.ts-give) { flex-wrap: wrap; justify-content: center; max-width: 124px; }
+        .ts-buy .ts-give { flex-basis: 100%; text-align: center; font-size: 11px; font-weight: 800; line-height: 1; opacity: 0.9; text-transform: uppercase; }
+        .ts-buy .ts-mat { display: inline-flex; align-items: center; gap: 2px; }
         .ts-own { color: #A5D6A7; font-weight: 900; }
         .ts-lock { color: #FFAB91; font-size: 12px; white-space: normal; display: inline-block; max-width: 90px; }
         .ts-hint { font-size: 12px; opacity: 0.75; margin-top: 6px; }
@@ -859,7 +862,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v265';
+    const GAME_VERSION = 'v266';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -8660,7 +8663,7 @@ window.onerror = function(msg, src, line, col, err) {
             ];
             Object.keys(STALL_FAC).forEach(k => {
                 const d = STALL_FAC[k], S = state.w2 && state.w2.stalls ? state.w2.stalls[k] : null; if (!S) return;
-                out.push({ k: 'x_st_' + k, ext: true, icon: d.icon, name: 'Stragan przy: ' + d.name,
+                out.push({ k: 'x_st_' + k, ext: true, icon: d.icon, name: homeOf(k) ? 'Markiza: kupcy przy domku' : 'Stragan przy: ' + d.name,
                     desc: () => S.own ? `Mieszkańcy kupują tu po 1 sztuce za ${d.price} (jak na skupie). Zostawia min. ${S.min} dla tragarzy karczmy.` : `Mieszkańcy przychodzą prosto do zakładu i płacą do kasy obok (po ${d.price} za sztukę)`,
                     price: () => stallCost(k), status: () => S.own ? 'own' : Stalls.ok(k) ? 'ok' : 'lock', lockText: homeOf(k) && facilities[k] && facilities[k].helperUnlocked ? 'najpierw domek pomocnika' : 'najpierw pomocnik przy ' + d.name, ownText: S.off ? '⏸ wyłączony' : '✔ handluje',
                     apply: () => { S.own = 1; S.next = simNow + 5; if (curCtx === localCtx()) showToast('🏪 Stragan przy zakładzie ' + d.name + ' otwarty!'); },
@@ -11907,7 +11910,7 @@ window.onerror = function(msg, src, line, col, err) {
         { frames() { const f = Stalls2.R && Stalls2.R.f[k]; return f ? [f] : []; } }));
     Object.keys(ST2).forEach(k => {
         const d = ST2[k], S = () => state.w2.stalls2 && state.w2.stalls2[k];
-        SHOP_ITEMS.push({ k: 'x_st_' + k, ext: true, icon: d.icon, name: d.home ? 'Markiza: kupcy przy domku' : 'Stragan przy: ' + d.name,   // v260
+        SHOP_ITEMS.push({ k: 'x_st_' + k, ext: true, icon: d.icon, get name() { return d.home || homeOf(k) ? 'Markiza: kupcy przy domku' : 'Stragan przy: ' + d.name; },   // v260/v266
             desc: () => { const s = S(); return s && s.own ? 'Mieszkańcy kupują tu po 1 sztuce za ' + st2Price(k) + ' (jak na skupie). Zostawia min. ' + s.min + ' dla tragarzy.' : 'Mieszkańcy przychodzą prosto do zakładu i płacą do kasy obok (po ' + st2Price(k) + ' za sztukę)'; },
             price: () => stallCost(k), status: () => { const s = S(); return !s ? 'lock' : s.own ? 'own' : d.ok() && (!(d.home || homeOf(k)) || homeBuilt(k)) ? 'ok' : 'lock'; },
             get lockText() { return (d.home || homeOf(k)) && homeHired(k) && !homeBuilt(k) ? 'najpierw domek pomocnika' : 'najpierw pomocnik'; },
@@ -11965,20 +11968,40 @@ window.onerror = function(msg, src, line, col, err) {
     };
     const upLeft = rk => Req.left(rk);
     const upHave = rk => { const l = upLeft(rk); return Object.keys(l).every(r => haveRes(r) >= l[r]); };
+    // v266: MATERIAŁY Z PLECAKA PO TROCHU – przycisk w menu oddaje tyle, ile masz (nie trzeba przynosić wszystkiego naraz).
+    // Gdy materiały są w komplecie, ten sam przycisk płaci monety (jeśli ulepszenie ich wymaga).
+    const upCan = rk => { const l = upLeft(rk); return Object.keys(l).some(r => haveRes(r) > 0); };
+    const matBtn = rk => '<span class="ts-give">oddaj</span>' + Object.entries(upLeft(rk)).map(([r, n]) => `<span class="ts-mat"><img src="${Icons.url(RES_ICON[r] || r, 28)}">${n}</span>`).join('');
+    function upGive(rk) {
+        const l = upLeft(rk), tp = playerGroup.position.clone(); tp.y = 0.2; tp.z += 1.4; let n = 0;
+        for (const r in l) for (let i = 0; i < l[r] && haveRes(r) > 0; i++) {
+            const rr = r === 'crystal' && !((state.player.crystal | 0) > 0) ? 'gems' : r;
+            if (IT2[rr]) Items2.take(rr, tp); else giveItemTo(rr, tp);
+            const st = Req.st(rk); st[r] = (st[r] || 0) + 1; n++;
+        }
+        return n;
+    }
+    // o: { rk(), base() – 'ok' | 'lock' | 'own' | 'max' bez patrzenia na materiały, lock() – napis przy 'lock', coins() – monety po materiałach (0 = bez), pay() – koniec }
+    function matItem(it, o) {
+        const done = () => Req.ok(o.rk());
+        it.price = () => done() ? o.coins() : 0;
+        it.btn = () => done() ? `<img src="${Icons.url('coin', 28)}">${o.coins()}` : matBtn(o.rk());
+        it.status = () => { const b = o.base(); return b !== 'ok' ? b : done() || upCan(o.rk()) ? 'ok' : 'lock'; };
+        Object.defineProperty(it, 'lockText', { configurable: true, enumerable: true, get() { return o.base() !== 'ok' ? o.lock() : 'przynieś na plecach: ' + needTxt(upLeft(o.rk())); } });
+        it.apply = () => {
+            if (o.base() !== 'ok') return;
+            if (!done()) { upGive(o.rk()); if (!done() || o.coins() > 0) return; }   // po trochu; monety – następnym kliknięciem (cena liczy się przy kliknięciu)
+            o.pay();
+        };
+        return it;
+    }
     Object.keys(UPD).forEach(rk => { const D = UPD[rk];
-        SHOP_ITEMS.push({ k: 'x_up_' + rk, ext: true, icon: D.icon,
+        SHOP_ITEMS.push(matItem({ k: 'x_up_' + rk, ext: true, icon: D.icon,
             get name() { return D.name(); }, get hidden() { return !UPG[rk]; },
-            desc: () => { const E = UPG[rk], l = upLeft(rk); return D.desc() + (E && !E.b.done() && Object.keys(l).length ? '. Z plecaka: ' + needTxt(l) : ''); },
-            price: () => { const E = UPG[rk]; return E ? Math.max(0, E.b.cost() - E.b.paid()) : 0; },
-            status: () => { const E = UPG[rk]; return !E ? 'lock' : E.b.done() ? 'max' : upHave(rk) ? 'ok' : 'lock'; },
-            get lockText() { const l = upLeft(rk); return Object.keys(l).length ? 'przynieś na plecach: ' + needTxt(l) : 'niedostępne'; },
-            apply: () => {
-                const E = UPG[rk]; if (!E || E.b.done() || !upHave(rk)) return;
-                const l = upLeft(rk), tp = playerGroup.position.clone(); tp.y = 0.2; tp.z += 1.4;
-                for (const r in l) for (let i = 0; i < l[r] && haveRes(r) > 0; i++) { const rr = r === 'crystal' && !((state.player.crystal | 0) > 0) ? 'gems' : r; if (IT2[rr]) Items2.take(rr, tp); else giveItemTo(rr, tp); const s = Req.st(rk); s[r] = (s[r] || 0) + 1; }
-                let g = 200000; while (!E.b.done() && E.b.paid() < E.b.cost() && g-- > 0) E.b.add();
-                if (!E.b.done() && E.b.paid() >= E.b.cost()) E.b.finish();
-            } }); });
+            desc: () => { const E = UPG[rk], l = upLeft(rk); return D.desc() + (E && !E.b.done() && Object.keys(l).length ? '. Z plecaka: ' + needTxt(l) + ' (oddajesz, ile masz), potem monety' : ''); } },
+            { rk: () => rk, base: () => { const E = UPG[rk]; return !E ? 'lock' : E.b.done() ? 'max' : 'ok'; }, lock: () => 'niedostępne',
+              coins: () => { const E = UPG[rk]; return E ? Math.max(0, E.b.cost() - E.b.paid()) : 0; },
+              pay: () => { const E = UPG[rk]; if (!E) return; let g = 200000; while (!E.b.done() && E.b.paid() < E.b.cost() && g-- > 0) E.b.add(); if (!E.b.done() && E.b.paid() >= E.b.cost()) E.b.finish(); } })); });
 
     // v259: MAKS ryb i MAKS kamieni (dawne ramki na ziemi) – w menu RYBAK i KOPALNIA
     const EXPX = {
@@ -11988,19 +12011,12 @@ window.onerror = function(msg, src, line, col, err) {
             name: n => 'MAKS kamieni: ' + n + ' → ' + (n + 15), desc: () => 'Więcej miejsca na kamienie przy kopalni', toast: n => '⛏️ Maks kamieni: ' + n + '!' }
     };
     Object.keys(EXPX).forEach(k => { const D = EXPX[k], cur = () => (D.S().maxOut | 0) || D.base;
-        SHOP_ITEMS.push({ k, ext: true, icon: D.icon,
+        SHOP_ITEMS.push(matItem({ k, ext: true, icon: D.icon,
             get name() { return D.name(cur()); },
-            desc: () => { const l = upLeft(D.rk); return D.desc() + (Object.keys(l).length ? '. Z plecaka: ' + needTxt(l) : ''); },
-            price: () => { const S = D.S(); return Math.max(1, (S.expandCost | 0) - (S.expandPaid | 0)); },
-            status: () => !D.ok() ? 'lock' : upHave(D.rk) ? 'ok' : 'lock',
-            get lockText() { if (!D.ok()) return D.lock; const l = upLeft(D.rk); return Object.keys(l).length ? 'przynieś na plecach: ' + needTxt(l) : 'niedostępne'; },
-            apply: () => {
-                if (!D.ok() || !upHave(D.rk)) return;
-                const l = upLeft(D.rk), tp = playerGroup.position.clone(); tp.y = 0.2; tp.z += 1.4;
-                for (const r in l) for (let i = 0; i < l[r] && haveRes(r) > 0; i++) { if (IT2[r]) Items2.take(r, tp); else giveItemTo(r, tp); }
-                const S = D.S(); S.maxOut = cur() + 15; S.expandPaid = 0; S.expandCost = Math.ceil((S.expandCost | 0) * 2);
-                if (curCtx === localCtx()) showToast(D.toast(S.maxOut));
-            } }); });
+            desc: () => { const l = upLeft(D.rk); return D.desc() + (Object.keys(l).length ? '. Z plecaka: ' + needTxt(l) + ' (oddajesz, ile masz), potem monety' : ''); } },
+            { rk: () => D.rk, base: () => D.ok() ? 'ok' : 'lock', lock: () => D.lock,
+              coins: () => { const S = D.S(); return Math.max(1, (S.expandCost | 0) - (S.expandPaid | 0)); },
+              pay: () => { const S = D.S(); S.maxOut = cur() + 15; S.expandPaid = 0; S.expandCost = Math.ceil((S.expandCost | 0) * 2); if (curCtx === localCtx()) showToast(D.toast(S.maxOut)); } })); });
 
     // ---------- PANEL ROZBUDOWA: co należy do którego zakładu ----------
     const FAC_UI = {
@@ -13170,17 +13186,9 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     { const it = SHOP_ITEMS.find(i => i.k === 'x_hlp_ws_mason');
       if (it) {
         const own = () => !!(state.w2.ws_mason && state.w2.ws_mason.own), hired = () => !!(state.w2.ws_mason && state.w2.ws_mason.hlp);
-        it.price = () => 0;
-        it.btn = () => Object.entries(Req.left('hlp_mason')).map(([r, n]) => `<img src="${Icons.url(RES_ICON[r] || r, 28)}">${n}`).join(' ') || '✔';
-        it.desc = () => hired() ? 'Pracuje sam' : 'Za bale drewna i trawę – będzie pracował sam (domek dla niego osobno, niżej)';
-        it.status = () => !own() ? 'lock' : hired() ? 'own' : upHave('hlp_mason') ? 'ok' : 'lock';
-        Object.defineProperty(it, 'lockText', { configurable: true, get() { return !own() ? 'najpierw kup zakład' : 'przynieś na plecach: ' + needTxt(Req.left('hlp_mason')); } });
-        it.apply = () => {
-            if (!own() || hired() || !upHave('hlp_mason')) return;
-            const l = Req.left('hlp_mason'), tp = playerGroup.position.clone(); tp.y = 0.2; tp.z += 1.4;
-            for (const r in l) for (let i = 0; i < l[r] && haveRes(r) > 0; i++) { giveItemTo(r, tp); const s = Req.st('hlp_mason'); s[r] = (s[r] || 0) + 1; }
-            if (Req.ok('hlp_mason')) { const S = state.w2.ws_mason; S.hlp = 1; S.hpaid = 0; if (curCtx === localCtx()) showToast('👷 Pomocnik zatrudniony – pracuje sam'); }
-        };
+        it.desc = () => hired() ? 'Pracuje sam' : 'Za bale drewna i trawę (oddajesz z plecaka, ile masz) – będzie pracował sam; domek dla niego osobno, niżej';
+        matItem(it, { rk: () => 'hlp_mason', base: () => !own() ? 'lock' : hired() ? 'own' : 'ok', lock: () => 'najpierw kup zakład', coins: () => 0,
+            pay: () => { const S = state.w2.ws_mason; S.hlp = 1; S.hpaid = 0; if (curCtx === localCtx()) showToast('👷 Pomocnik zatrudniony – pracuje sam'); } });
       } }
 
     // v259: dawne ramki MAKS z oryginału (ryby, kamienie) – nie pokazują się i nie zbierają towaru na ziemi; kupno w menu Rozbudowa
@@ -13244,23 +13252,15 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
 
     // v265: DOMEK POMOCNIKA i REKLAMA – w menu ROZBUDOWA każdego zakładu
     {
-        const matBtn = rk => Object.entries(Req.left(rk)).map(([r, n]) => `<img src="${Icons.url(RES_ICON[r] || r, 28)}">${n}`).join(' ') || '✔';
         const AFTER = { mason: 'x_hlp_ws_mason', sawmill: 'x_hlp_sawmill', sickle: 'x_hlp_sickle', herb: 'x_hlp_herb', fishing: 'x_hlp_fishing', wheat: 'x_hlp_wheat', hunt: 'x_up_hunter' };
         const PANEL = { mason: 'ws_mason' };
         HOME_KEYS.forEach(k => {
             const rk = 'home_' + k;
             Req.def(rk, { lvl: () => homeBuilt(k) ? 1 : 0, need: () => HOME_NEED });
-            SHOP_ITEMS.push({ k: 'x_home_' + k, ext: true, icon: 'house', name: 'Domek pomocnika',
-                desc: () => homeBuilt(k) ? 'Domek z bali stoi. Z markizą kupcy przychodzą prosto tutaj' : 'Domek z bali obok zakładu. Potem dokupisz markizę – kupcy przyjdą prosto do domku. Z plecaka: ' + needTxt(Req.left(rk)),
-                price: () => 0, btn: () => matBtn(rk), ownText: '✔ stoi',
-                status: () => homeBuilt(k) ? 'own' : !homeHired(k) ? 'lock' : upHave(rk) ? 'ok' : 'lock',
-                get lockText() { return !homeHired(k) ? 'najpierw pomocnik' : 'przynieś na plecach: ' + needTxt(Req.left(rk)); },
-                apply: () => {
-                    if (homeBuilt(k) || !homeHired(k) || !upHave(rk)) return;
-                    const l = Req.left(rk), tp = playerGroup.position.clone(); tp.y = 0.2; tp.z += 1.4;
-                    for (const r in l) for (let i = 0; i < l[r] && haveRes(r) > 0; i++) { giveItemTo(r, tp); const st = Req.st(rk); st[r] = (st[r] || 0) + 1; }
-                    if (Req.ok(rk)) { state.w2.homes[k] = 1; if (curCtx === localCtx()) showToast('🏠 Domek pomocnika stoi! Teraz możesz kupić markizę – kupcy przyjdą do domku'); }
-                } });
+            SHOP_ITEMS.push(matItem({ k: 'x_home_' + k, ext: true, icon: 'house', name: 'Domek pomocnika', ownText: '✔ stoi',
+                desc: () => homeBuilt(k) ? 'Domek z bali stoi. Z markizą kupcy przychodzą prosto tutaj' : 'Domek z bali obok zakładu. Potem dokupisz markizę – kupcy przyjdą prosto do domku. Z plecaka: ' + needTxt(Req.left(rk)) + ' (oddajesz, ile masz)' },
+                { rk: () => rk, base: () => homeBuilt(k) ? 'own' : !homeHired(k) ? 'lock' : 'ok', lock: () => 'najpierw pomocnik', coins: () => 0,
+                  pay: () => { state.w2.homes[k] = 1; if (curCtx === localCtx()) showToast('🏠 Domek pomocnika stoi! Teraz możesz kupić markizę – kupcy przyjdą do domku'); } }));
             const D = FAC_UI[PANEL[k] || k]; if (!D) return;
             const i = D.it.indexOf(AFTER[k]); D.it.splice(i >= 0 ? i + 1 : 0, 0, 'x_home_' + k); PANEL_ONLY.add('x_home_' + k);
         });
@@ -13323,6 +13323,21 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     };
     { const _pile = Items2.pile; Items2.pile = function (store, key, x, z, n) { _pile.apply(this, arguments); if (n > 0 && key && key.indexOf('coin') !== 0) PileLab.add(key, x, z, n); }; }
     w2mod({ key: 'pilelab', render() { PileLab.run(); } });
+
+    // v266: ROZBUDOWA SZAŁASU (chata z bali, dom) – w menu namiotu też można oddawać materiały po trochu, potem monety
+    { const _it = ShopX.items.bind(ShopX);
+      ShopX.items = function () { return _it().map(i => {
+          if (i.k !== 'x_hut') return i;
+          const H = () => state.w2.hut, nx = () => HUT[H().lvl | 0], E = () => UPG.hutx;
+          return matItem({ k: 'x_hut', ext: true, icon: 'house', name: nx() ? 'Rozbudowa szałasu: ' + nx().name : 'Dwór gotowy',
+              desc: () => nx() ? 'Wszyscy pomocnicy pracują o 20% szybciej (każdy poziom). Z plecaka: ' + (needTxt(upLeft('hutx')) || 'komplet') + ' (oddajesz, ile masz), potem monety' : 'Twój szałas to już dwór – pomocnicy +60%' },
+              { rk: () => 'hutx', base: () => !nx() ? 'max' : E() ? 'ok' : 'lock', lock: () => 'najpierw postaw namiot',
+                coins: () => { const e = E(); return e ? Math.max(0, e.b.cost() - e.b.paid()) : 0; },
+                pay: () => { const e = E(); if (!e) return; let g = 200000; while (!e.b.done() && e.b.paid() < e.b.cost() && g-- > 0) e.b.add(); if (!e.b.done() && e.b.paid() >= e.b.cost()) e.b.finish(); } });
+      }); };
+      // napisy w namiocie odświeżają się też po oddaniu materiałów
+      const _rf = Shop.refresh; let ex = '';
+      Shop.refresh = function () { const k = JSON.stringify([state.req && state.req.hutx, state.w2 && state.w2.hut, state.w2 && state.w2.hutx, ['wood', 'planks', 'blocks', 'glass', 'crystal', 'gems'].map(r => haveRes(r))]); if (k !== ex) { ex = k; this.last = ''; } return _rf.apply(this, arguments); }; }
 
     init();
 
