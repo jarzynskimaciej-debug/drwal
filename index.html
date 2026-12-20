@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v281</title>
+    <title>Gra Idle Drwal v282</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v281';
+    const GAME_VERSION = 'v282';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -5728,6 +5728,15 @@ window.onerror = function(msg, src, line, col, err) {
             c.fillStyle = 'rgba(255,255,255,0.25)'; c.beginPath(); c.ellipse(-16, 12, 6, 14, -0.3, 0, 6.283); c.fill();
             c.fillStyle = '#8D3B2A'; [[-6, 14], [6, 22], [15, 10], [3, 5], [-12, 28], [13, 31]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 3.2, 0, 6.283); c.fill(); });
         };
+        // v282: WILK – szara głowa z uszami i żółtymi oczami
+        D.wolf = c => {
+            c.beginPath(); c.moveTo(-30, -36); c.lineTo(-18, -10); c.lineTo(-6, -14); c.lineTo(6, -14); c.lineTo(18, -10); c.lineTo(30, -36); c.lineTo(34, 2); c.lineTo(22, 24); c.lineTo(0, 42); c.lineTo(-22, 24); c.lineTo(-34, 2); c.closePath(); fillOl(c, '#8A8F94', 4);
+            c.beginPath(); c.moveTo(-12, 14); c.quadraticCurveTo(0, 46, 12, 14); c.closePath(); fillOl(c, '#D5D8DB', 3);
+            ell(c, 0, 20, 7, 5); c.fillStyle = '#222'; c.fill();
+            [-1, 1].forEach(s => { ell(c, s * 13, 2, 6, 4); c.fillStyle = '#FFD54F'; c.fill(); ell(c, s * 13, 2, 2, 3.5); c.fillStyle = '#222'; c.fill(); });
+            c.beginPath(); c.moveTo(-26, -30); c.lineTo(-19, -14); c.lineTo(-12, -16); c.closePath(); c.fillStyle = '#5A5F64'; c.fill();
+            c.beginPath(); c.moveTo(26, -30); c.lineTo(19, -14); c.lineTo(12, -16); c.closePath(); c.fill();
+        };
         // v280: KAMIENIE – obłe, polne, brązowoszare z plamkami (bloki to ciosane szare kostki – teraz się nie mylą)
         D.stone = c => {
             const rock = (x, y, rx, ry, a, col) => { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 6.283); fillOl(c, col, 3.5);
@@ -6482,7 +6491,7 @@ window.onerror = function(msg, src, line, col, err) {
         { k: 'por_herb', icon: 'herb', name: 'Tragarz trawy', desc: 'Kosi trawę i nosi ją do ZIÓŁ', price: 250, fac: 'herb' },
         { k: 'por_threshing', icon: 'wheat', name: 'Tragarz zboża', desc: 'Nosi pszenicę z pola do MŁÓCENIA', price: 300, fac: 'threshing' },
         { k: 'por_stone', icon: 'stone', name: 'Tragarz kamieni', desc: 'Nosi kamienie z kopalni na SKUP – gdy skup jest poszerzony (10 zostawia dla Ciebie)', price: 300, fac: 'stone' },
-        { k: 'wage', icon: 'coin', name: 'Podwyżka', desc: 'Pomocnicy, tragarze i górnik pracują szybciej; od 3. poziomu pomocnicy mają pałki na rozbójników', price: 200 }
+        { k: 'wage', icon: 'coin', name: 'Podwyżka', desc: 'Pomocnicy, tragarze i górnik pracują szybciej; od 3. poziomu pomocnicy mają pałki na wilki', price: 200 }
     ];
     const Shop = {
         open: false,
@@ -9172,13 +9181,13 @@ window.onerror = function(msg, src, line, col, err) {
     // i DESZCZ (deszcz napełnia balę). Pora dnia i pogoda liczone z czasu gry
     // i ziarna świata – u wszystkich graczy tak samo.
     // =====================================================================
-    const BANDIT = { FIRST: 240, MIN: 200, VAR: 160, SPEED: 3.2, STUN: 180, CLUB: 3, SCARE: 6.5 };
+    const BANDIT = { FIRST: 240, MIN: 200, VAR: 160, SPEED: 5.2, STUN: 180, CLUB: 3, SCARE: 6.5 };   // v282: zamiast łobuza – wataha szarych wilków, przybiega z lasu
     const Bandits = w2mod({
         key: 'bandit',
-        defaults() { return { next: 0, on: 0, x: 0, z: 0, tx: 0, tz: 0, fac: '', st: '', t: 0, block: {}, beaten: 0, chased: 0, by: -1, hx: 0, hz: 0 }; },
+        defaults() { return { next: 0, on: 0, x: 0, z: 0, tx: 0, tz: 0, fac: '', st: '', t: 0, block: {}, beaten: 0, chased: 0, by: -1, hx: 0, hz: 0, ex: 0, ez: 0 }; },
         restore(v) { const o = mergeNum(this.defaults(), v); o.on = 0; o.st = ''; o.block = {}; o.next = 0; state.w2.bandit = o; },
         R: null,
-        reset() { if (this.R && this.R.stars && this.R.stars.parent) this.R.stars.parent.remove(this.R.stars); this.R = { mesh: null, club: {} }; },
+        reset() { if (this.R && this.R.stars && this.R.stars.parent) this.R.stars.parent.remove(this.R.stars); this.R = { mesh: null, club: {}, pack: [], fire: {} }; },
         S() { return state.w2.bandit; },
         clubs() { return (state.wage | 0) >= BANDIT.CLUB; },
         guard(k) { const D = state.w2 && state.w2.bdef; return !!(D && D[k]); },   // v273: obrona kupiona w menu zakładu
@@ -9194,10 +9203,12 @@ window.onerror = function(msg, src, line, col, err) {
                 S.next = now + BANDIT.MIN + rand() * BANDIT.VAR;
                 const t = this.targets(); if (!t.length) return;
                 S.fac = t[Math.floor(rand() * t.length)];
-                const side = Math.floor(rand() * 4);
-                S.x = side === 0 ? -47 : side === 1 ? 47 : -40 + rand() * 80; S.z = side === 2 ? -47 : side === 3 ? 22 : -40 + rand() * 60;
+                // v282: wilki wybiegają z lasu na najbliższym skraju kupionego terenu i tam uciekają
+                const fp = this.facPos(S.fac), sd = rand() < 0.5 ? -1 : 1, e = fp && typeof BuyerEdge !== 'undefined' ? BuyerEdge.from(fp, sd) : null;
+                if (e) { S.x = e[0]; S.z = e[1]; } else { S.x = sd < 0 ? -52 : 52; S.z = fp ? fp.z : 0; }
+                S.ex = S.x; S.ez = S.z;
                 S.on = 1; S.st = 'GO';
-                showToast(this.clubs() || this.guard(S.fac) ? '🦹 Łobuz idzie na: ' + facilities[S.fac].title + ' – pomocnik ma pałkę, przegoni go' : '🦹 Łobuz idzie na pomocnika przy: ' + facilities[S.fac].title + '! Przegoń go (podejdź) albo kup „Obronę przed łobuzem” w menu zakładu');
+                showToast(this.guard(S.fac) ? '🐺 Wilki biegną na: ' + facilities[S.fac].title + ' – ognisko je odstraszy' : this.clubs() ? '🐺 Wilki biegną na: ' + facilities[S.fac].title + ' – pomocnik ma pałkę, przegoni je' : '🐺 Wilki biegną na pomocnika przy: ' + facilities[S.fac].title + '! Przegoń je (podbiegnij) albo rozpal „Ognisko przed wilkami” w menu zakładu');
                 return;
             }
             const p = this.facPos(S.fac); if (!p) { S.on = 0; return; }
@@ -9207,66 +9218,78 @@ window.onerror = function(msg, src, line, col, err) {
                     const dx = c.group.position.x - S.x, dz = c.group.position.z - S.z, d2 = dx * dx + dz * dz;
                     if (d2 < 2.6 * 2.6) {   // v227: gracz bije łobuza – chwila „BACH!”, łobuz odskakuje, potem ucieka
                         const L = Math.sqrt(d2) || 1; S.st = 'HIT'; S.t = now + 1.2; S.by = c.slot; S.hx = -dx / L; S.hz = -dz / L; S.chased++;
-                        showToast('💥 BACH! Łobuz dostaje lanie!'); break;
+                        showToast('💥 Przeganiasz wilki!'); break;
                     }
                 }
             }
             if (S.st === 'GO') {
                 const dx = p.x - S.x, dz = p.z - S.z, d = Math.sqrt(dx * dx + dz * dz);
-                if ((this.clubs() || this.guard(S.fac)) && d < BANDIT.SCARE) { S.st = 'RUN'; S.chased++; showToast('🏏 Pomocnik z pałką przegonił łobuza!'); return; }
+                if ((this.clubs() || this.guard(S.fac)) && d < BANDIT.SCARE) { S.st = 'RUN'; S.chased++; showToast(this.guard(S.fac) ? '🔥 Wilki boją się ognia – zawróciły do lasu!' : '🏏 Pomocnik z pałką przegonił wilki!'); return; }
                 if (d < 1.2) { S.st = 'BEAT'; S.t = now + 2.0; return; }
                 const st = BANDIT.SPEED * DT; S.x += dx / d * st; S.z += dz / d * st;
             } else if (S.st === 'BEAT') {
-                if (now >= S.t) { S.block[S.fac] = now + BANDIT.STUN; S.beaten++; S.st = 'RUN'; showToast('💫 Rozbójnik pobił pomocnika – ' + facilities[S.fac].title + ' stoi przez ' + Math.round(BANDIT.STUN / 60) + ' min'); }
+                if (now >= S.t) { S.block[S.fac] = now + BANDIT.STUN; S.beaten++; S.st = 'RUN'; showToast('💫 Wilki napadły pomocnika – ' + facilities[S.fac].title + ' stoi przez ' + Math.round(BANDIT.STUN / 60) + ' min'); }
             } else if (S.st === 'HIT') {
                 if (now > S.t - 0.4) { S.x += S.hx * 3.5 * DT; S.z += S.hz * 3.5 * DT; }   // lanie z bliska, odskok po ostatnim ciosie
                 const hc = players.find(q => q.slot === S.by);   // bijący gracz patrzy na łobuza
                 if (hc && hc.group) hc.group.rotation.y = Math.atan2(S.x - hc.group.position.x, S.z - hc.group.position.z);
-                if (now >= S.t) { S.st = 'RUN'; showToast('💪 Łobuz dostał lanie i uciekł!'); }
+                if (now >= S.t) { S.st = 'RUN'; showToast('💪 Wilki uciekły do lasu!'); }
             } else if (S.st === 'RUN') {
-                const ex = S.x < 0 ? -52 : 52, dx = ex - S.x, d = Math.abs(dx), st = BANDIT.SPEED * 1.6 * DT;
-                if (d < st) { S.on = 0; S.st = ''; } else S.x += (dx > 0 ? 1 : -1) * st;
+                const hasE = S.ex || S.ez, ex = hasE ? S.ex : (S.x < 0 ? -52 : 52), ez = hasE ? S.ez : S.z, dx = ex - S.x, dz = ez - S.z, d = Math.sqrt(dx * dx + dz * dz), st = BANDIT.SPEED * 1.4 * DT;
+                if (d < st + 0.01) { S.on = 0; S.st = ''; } else { S.x += dx / d * st; S.z += dz / d * st; }   // v282: z powrotem do lasu, skąd przybiegły
             }
         },
         render(now) {
-            const S = this.S();
+            const S = this.S(), R = this.R;
+            if (!R.pack) R.pack = []; if (!R.fire) R.fire = {};
             if (S.on) {
-                if (!this.R.mesh || this.R.mesh.parent !== scene) {
-                    this.R.mesh = createVillagerMesh(0x263238, 0x212121);
-                    const mask = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.14, 0.64), new THREE.MeshLambertMaterial({ color: 0x111111 })); mask.position.y = 0.92; this.R.mesh.add(mask);
-                    const club = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.11, 0.8, 6), new THREE.MeshLambertMaterial({ color: 0x5D4037 })); club.position.set(0.5, 0.4, 0.2); club.rotation.z = -0.6; this.R.mesh.add(club);
-                    scene.add(this.R.mesh);
-                }
-                const m = this.R.mesh, run = S.st === 'RUN';
-                m.visible = true;
-                m.position.set(S.x, 0.75 + Math.abs(Math.sin(now * (run ? 16 : 10))) * 0.12, S.z);
-                const p = this.facPos(S.fac);
-                if (p && !run) m.rotation.y = Math.atan2(p.x - S.x, p.z - S.z); else m.rotation.y = S.x < 0 ? -Math.PI / 2 : Math.PI / 2;
-                if (S.st === 'BEAT') m.rotation.z = Math.sin(now * 20) * 0.2; else m.rotation.z = 0;
-                m.rotation.x = 0;
-                if (S.st === 'HIT') {   // v227: łobuz obrywa – kiwa się, odchyla, nad głową gwiazdki
-                    m.rotation.z = Math.sin(now * 30) * 0.45; m.rotation.x = -0.3;
-                    m.rotation.y = Math.atan2(-S.hx, -S.hz);   // łobuz patrzy na bijącego
-                    const c = players.find(q => q.slot === S.by);   // ręce bijącego (tylko wygląd)
+                while (R.pack.length < 3) { const w = wolfMesh(); w.scale.setScalar(R.pack.length ? 0.9 : 1.05); scene.add(w); R.pack.push(w); }
+                const run = S.st === 'RUN', p = this.facPos(S.fac);
+                let fx, fz;
+                if (run) { const hasE = S.ex || S.ez; fx = (hasE ? S.ex : (S.x < 0 ? -52 : 52)) - S.x; fz = (hasE ? S.ez : S.z) - S.z; }
+                else if (S.st === 'HIT') { fx = -S.hx; fz = -S.hz; }
+                else { fx = p ? p.x - S.x : 1; fz = p ? p.z - S.z : 0; }
+                const fl = Math.sqrt(fx * fx + fz * fz) || 1; fx /= fl; fz /= fl;
+                const ang = Math.atan2(fx, fz), px = -fz, pz = fx, sp = run ? 22 : S.st === 'GO' ? 18 : 10;
+                R.pack.forEach((w, i) => {
+                    if (w.parent !== scene) scene.add(w);
+                    w.visible = true;
+                    let x, z, a = ang;
+                    if (S.st === 'BEAT' && p) { const an = now * 1.4 + i * 2.094; x = p.x + Math.cos(an) * 1.25; z = p.z + Math.sin(an) * 1.25; a = Math.atan2(p.x - x, p.z - z); }
+                    else { const back = i ? 1.0 : 0, side = i === 1 ? 0.75 : i === 2 ? -0.75 : 0; x = S.x - fx * back + px * side; z = S.z - fz * back + pz * side; }
+                    const ph = now * sp + i * 1.7, hop = S.st === 'BEAT' ? Math.max(0, Math.sin(now * 9 + i * 2)) * 0.25 : Math.abs(Math.sin(ph)) * 0.07;
+                    w.position.set(x, hop, z); w.rotation.set(0, a, S.st === 'HIT' ? Math.sin(now * 30 + i) * 0.35 : 0);
+                    const L = w.userData.legs, k = S.st === 'BEAT' ? 0.35 : 0.75;
+                    if (L) { const sw = Math.sin(ph) * k; L[0].rotation.x = sw; L[3].rotation.x = sw; L[1].rotation.x = -sw; L[2].rotation.x = -sw; }
+                    if (w.userData.head) w.userData.head.rotation.x = S.st === 'BEAT' ? -0.25 + Math.sin(now * 9 + i * 2) * 0.25 : run ? 0.15 : 0;
+                    if (w.userData.tail) w.userData.tail.rotation.x = run ? -1.5 : -0.9 + Math.sin(now * 6 + i) * 0.15;
+                });
+                if (S.st === 'HIT') {
+                    const c = players.find(q => q.slot === S.by);   // ręce przeganiającego (tylko wygląd)
                     if (c && c.rig && c.rig.arms) { const w = Math.sin(now * 24); c.rig.arms[0].rotation.x = -1.7 + w * 1.1; c.rig.arms[1].rotation.x = -1.7 - w * 1.1; }
-                    let st = this.R.stars;
-                    if (!st) { st = this.R.stars = new THREE.Group(); const geo = new THREE.OctahedronGeometry(0.12, 0), mat = new THREE.MeshBasicMaterial({ color: 0xFFD54F }); for (let k = 0; k < 4; k++) st.add(new THREE.Mesh(geo, mat)); }
+                    let st = R.stars;
+                    if (!st) { st = R.stars = new THREE.Group(); const geo = new THREE.OctahedronGeometry(0.12, 0), mat = new THREE.MeshBasicMaterial({ color: 0xFFD54F }); for (let k = 0; k < 4; k++) st.add(new THREE.Mesh(geo, mat)); }
                     if (st.parent !== scene) scene.add(st);
-                    st.visible = true; st.position.set(S.x, 2.0, S.z);
+                    st.visible = true; st.position.set(S.x, 1.3, S.z);
                     st.children.forEach((s, k) => { const an = now * 5 + k * 1.571; s.position.set(Math.cos(an) * 0.55, 0.1 * Math.sin(now * 9 + k), Math.sin(an) * 0.55); });
-                } else if (this.R.stars) this.R.stars.visible = false;
-                FloatLab.show('bandit', S.x, 2.4, S.z, 'bandit', S.st === 'HIT' ? '💥 BACH!' : run ? 'ucieka!' : 'rozbójnik', 0.8, S.st === 'HIT' ? '#FFD54F' : '#FF8A80');
-            } else { if (this.R.mesh) this.R.mesh.visible = false; if (this.R.stars) this.R.stars.visible = false; }
+                } else if (R.stars) R.stars.visible = false;
+                FloatLab.show('bandit', S.x, 1.9, S.z, 'wolf', S.st === 'HIT' ? '💥 BACH!' : run ? 'uciekają!' : 'wilki!', 0.8, S.st === 'HIT' ? '#FFD54F' : '#FF8A80');
+            } else { R.pack.forEach(w => { w.visible = false; }); if (R.stars) R.stars.visible = false; }
             // pobity zakład: gwiazdki nad nim
             for (const k in S.block) {
                 const p = this.facPos(k); if (!p) continue;
-                FloatLab.show('stun' + k, p.x, 2.6, p.z, 'bandit', '💫 ' + Math.max(0, Math.ceil(S.block[k] - now)) + ' s', 0.85, '#FFAB91');
+                FloatLab.show('stun' + k, p.x, 2.6, p.z, 'wolf', '💫 ' + Math.max(0, Math.ceil(S.block[k] - now)) + ' s', 0.85, '#FFAB91');
             }
             // pałki przy pomocnikach (od 3. podwyżki)
             const all = this.clubs();
             this.targets().forEach(k => {
                 let c = this.R.club[k];
-                const p = this.facPos(k), on = all || this.guard(k); if (!p) return;
+                const p = this.facPos(k), on = all; if (!p) return;
+                // v282: ognisko przed pomocnikiem (obrona przed wilkami kupiona w menu zakładu)
+                let f = R.fire[k]; const fon = this.guard(k);
+                if (fon && !f) { f = R.fire[k] = campfireMesh(); scene.add(f); }
+                if (f) { if (f.parent !== scene) scene.add(f); f.visible = fon; f.position.set(p.x + 0.65, 0, p.z - 0.25);
+                    if (fon) f.userData.fl.forEach((m, i) => { const q = 0.85 + Math.sin(now * (9 + i * 3) + i) * 0.18; m.scale.set(q, 0.8 + Math.sin(now * (11 + i * 2) + i * 2) * 0.25, q); }); }
                 if (on && !c) { c = this.R.club[k] = bakeItem('club', () => { const g = new THREE.Group(); const h = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, 0.9, 6), new THREE.MeshLambertMaterial({ color: 0x6D4C41 })); h.position.y = 0.45; g.add(h); return g; }); scene.add(c); }
                 if (c) { if (c.parent !== scene) scene.add(c); c.visible = on; c.position.set(p.x + 0.9, 0.35, p.z - 1.0); c.rotation.z = -0.5; }
             });
@@ -9411,6 +9434,36 @@ window.onerror = function(msg, src, line, col, err) {
             apply: () => { if (!nx || !haveAll(nx.need)) return; Object.keys(nx.need).forEach(k => { state.player[k] -= nx.need[k]; }); H.lvl = lv + 1; if (curCtx === localCtx()) showToast('🏡 ' + nx.name + ' stoi!'); } });
         return out;
     };
+
+    // v282: SZARY WILK (nogi, głowa i ogon do animacji) i MAŁE OGNISKO (obrona przed wilkami)
+    function wolfMesh() {
+        const g = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
+        const fur = M(0x8A8F94), back = M(0x62676C), belly = M(0xC5C9CD), dark = M(0x2B2B2B), eye = new THREE.MeshBasicMaterial({ color: 0xFFD54F });
+        const add = (geo, m, x, y, z, par) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; (par || g).add(o); return o; };
+        add(new THREE.BoxGeometry(0.36, 0.36, 0.95), fur, 0, 0.55, 0);
+        add(new THREE.BoxGeometry(0.3, 0.1, 0.85), back, 0, 0.75, -0.02);
+        add(new THREE.BoxGeometry(0.28, 0.1, 0.7), belly, 0, 0.38, 0.02);
+        const head = new THREE.Group(); head.position.set(0, 0.8, 0.55); g.add(head);
+        add(new THREE.BoxGeometry(0.32, 0.3, 0.32), fur, 0, 0, 0, head);
+        add(new THREE.BoxGeometry(0.2, 0.15, 0.26), belly, 0, -0.06, 0.25, head);
+        add(new THREE.BoxGeometry(0.08, 0.07, 0.06), dark, 0, -0.01, 0.39, head);
+        [-0.09, 0.09].forEach(x => { add(new THREE.BoxGeometry(0.06, 0.05, 0.02), eye, x, 0.06, 0.165, head); const e = add(new THREE.ConeGeometry(0.07, 0.18, 4), back, x, 0.21, -0.04, head); e.rotation.y = Math.PI / 4; });
+        const tail = new THREE.Group(); tail.position.set(0, 0.66, -0.46); g.add(tail); add(new THREE.CylinderGeometry(0.05, 0.08, 0.5, 6), back, 0, 0, -0.22, tail).rotation.x = Math.PI / 2;
+        const legs = [];
+        [[-0.12, 0.33], [0.12, 0.33], [-0.12, -0.33], [0.12, -0.33]].forEach(([x, z]) => { const pv = new THREE.Group(); pv.position.set(x, 0.42, z); g.add(pv); add(new THREE.BoxGeometry(0.09, 0.42, 0.09), fur, 0, -0.21, 0, pv); legs.push(pv); });
+        g.userData.legs = legs; g.userData.head = head; g.userData.tail = tail;
+        return g;
+    }
+    function campfireMesh() {
+        const g = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
+        const st = [M(0x8E8A80), M(0x7A766E), M(0x9E9A90)], lg = M(0x6D4224);
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13, 0), st[i % 3]); s.position.set(Math.cos(a) * 0.42, 0.08, Math.sin(a) * 0.42); g.add(s); }
+        [0, 1, 2].forEach(i => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.6, 6), lg); l.rotation.set(Math.PI / 2 - 0.35, i * 2.094, 0); l.position.set(Math.sin(i * 2.094) * 0.12, 0.12, Math.cos(i * 2.094) * 0.12); g.add(l); });
+        const fl = [];
+        [[0xFF6F00, 0.2, 0.55, 0], [0xFFA000, 0.15, 0.45, 0.06], [0xFFD54F, 0.09, 0.32, -0.05]].forEach(([c, r, h, dx]) => { const f = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.92 })); f.position.set(dx, 0.14 + h / 2, -dx); g.add(f); fl.push(f); });
+        g.userData.fl = fl;
+        return g;
+    }
 
     // =====================================================================
     // v217 – ROZWÓJ GRACZA: mini-zadania (zbierz 100 drewna, 50 ryb…) dają
@@ -13035,7 +13088,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // ---------- v250: KONIEC GRY WOLNIEJ – droższa końcówka karczmy i jej stanowisk produkcji ----------
     (function lateTavern() {
         TAV.EXP_COST[1] = 3500; TAV.EXP_REQ[1] = { planks: 80, blocks: 20 };                       // TARAS (poziom 2, prawe skrzydło)
-        TAV.EXP_COST[2] = 6000; TAV.EXP_REQ[2] = { planks: 120, blocks: 60, glass: 20 };            // KARCZMA III (poziom 3)
+        TAV.EXP_COST[2] = 3000; TAV.EXP_REQ[2] = { planks: 100, blocks: 30 };            // KARCZMA III / SALA W DÓŁ (poziom 3) – v282: taniej, bez szkła
         if (TAV.EXP_COST.length > 3) { TAV.EXP_COST[3] = 9000; TAV.EXP_REQ[3] = { planks: 150, blocks: 80, glass: 30, wine: 10 }; }   // TARAS II (poziom 4)
         TAV.GRILL_UP[1] = 2500; TAV.GRILL_STONE[1] = 150;                                           // GRILL III
         TAV.WAITER_COST[2] = 1500; TAV.WAITER_COST[3] = 2500;                                       // 3. i 4. kelner
@@ -13351,7 +13404,8 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 const H = HOMES[k], A = homeAt(k), lv = homeLvl(k), show = !!A && lv >= 1 && H.vis(); let o = this.R[k];
                 if (!show && !o) continue;
                 if (!o) { o = this.R[k] = { h: null, lv: -1, a: masonAwningMesh() }; scene.add(o.a); }
-                if (show && o.lv !== lv) { if (o.h && o.h.parent) o.h.parent.remove(o.h); o.h = masonHouseMesh(k, lv); scene.add(o.h); o.lv = lv; }   // v276: dom rośnie z etapem
+                if (show && o.lv !== lv) { if (o.h && o.h.parent) o.h.parent.remove(o.h); if (o.lv >= 0 && lv > o.lv) o.t = performance.now() + 20000; o.h = masonHouseMesh(k, lv); scene.add(o.h); o.lv = lv; }   // v276: dom rośnie z etapem
+                if (show && A && o.t && performance.now() < o.t) FloatLab.show('hnew' + k, A.c.x, lv === 1 ? 3.2 : 5.2, A.c.z, 'house', lv === 1 ? 'SZAŁAS' : lv === 4 ? 'DOM Z KAMIENIA' : 'NOWY DOM', 0.9, '#A5D6A7');
                 const st = H.stall(), aw = show && !!(st && st.own);
                 if (o.h) o.h.visible = show; o.a.visible = aw;
                 if (A) { if (o.h) o.h.position.set(A.c.x, 0, A.c.z); o.a.position.set(A.c.x, 0, A.c.z); }
@@ -13814,11 +13868,11 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // pomocnik dostaje pałkę i sam przegania łobuza, zanim ten go pobije (jak pałki z Podwyżki od 3. poziomu, ale dla jednego zakładu)
     w2mod({ key: 'bdef', defaults() { return {}; }, restore(v) { const o = {}; if (v && typeof v === 'object') Object.keys(v).forEach(k => { if (/^[a-z0-9_]+$/.test(k) && v[k]) o[k] = 1; }); state.w2.bdef = o; } });
     ['sawmill', 'sickle', 'herb', 'threshing'].forEach(k => {
-        SHOP_ITEMS.push({ k: 'x_def_' + k, ext: true, icon: 'bandit', name: 'Obrona przed łobuzem',
-            desc: () => Bandits.guard(k) ? 'Pomocnik ma pałkę – sam przegania łobuza, zakład nie stanie' : Bandits.clubs() ? 'Pomocnicy mają już pałki z Podwyżki (od 3. poziomu)' : 'Pomocnik dostaje pałkę i sam przegania łobuza – bez tego łobuz go pobije i zakład stoi 3 minuty',
-            price: () => 300, ownText: '✔ ma pałkę', lockText: 'najpierw pomocnik',
-            status: () => Bandits.guard(k) || Bandits.clubs() ? 'own' : facilities[k] && facilities[k].unlocked && facilities[k].helperUnlocked ? 'ok' : 'lock',
-            apply: () => { if (Bandits.guard(k)) return; if (!state.w2.bdef) state.w2.bdef = {}; state.w2.bdef[k] = 1; if (curCtx === localCtx()) showToast('🏏 Pomocnik przy: ' + facilities[k].title + ' ma pałkę – łobuz nie ma szans'); } });
+        SHOP_ITEMS.push({ k: 'x_def_' + k, ext: true, icon: 'grill', name: 'Ognisko przed wilkami',   // v282: zamiast pałki na łobuza
+            desc: () => Bandits.guard(k) ? 'Przed pomocnikiem płonie ognisko – wilki boją się ognia i zawracają, zakład nie stanie' : 'Małe ognisko przed pomocnikiem: wilki boją się ognia i zawracają do lasu. Bez ognia wilki napadają pomocnika i zakład stoi 3 minuty' + (Bandits.clubs() ? ' (pałki z Podwyżki też je przeganiają)' : ''),
+            price: () => 300, ownText: '✔ ognisko płonie', lockText: 'najpierw pomocnik',
+            status: () => Bandits.guard(k) ? 'own' : facilities[k] && facilities[k].unlocked && facilities[k].helperUnlocked ? 'ok' : 'lock',
+            apply: () => { if (Bandits.guard(k)) return; if (!state.w2.bdef) state.w2.bdef = {}; state.w2.bdef[k] = 1; if (curCtx === localCtx()) showToast('🔥 Ognisko płonie przed pomocnikiem przy: ' + facilities[k].title + ' – wilki nie podejdą'); } });
         const D = FAC_UI[k]; if (!D) return;
         let i = D.it.indexOf('x_home_' + k); if (i < 0) i = D.it.indexOf('x_hlp_' + k);
         D.it.splice(i >= 0 ? i + 1 : 0, 0, 'x_def_' + k); PANEL_ONLY.add('x_def_' + k);
@@ -13891,10 +13945,10 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // v276: SZAŁAS – 1. etap domu pomocnika: stożek z żerdzi przykryty gałęziami, z wejściem od frontu
     // =====================================================================
     function szalasMesh(kind) {
-        return bakeItem('szalas_' + (kind || 'x'), () => {
+        return bakeItem('szalas2_' + (kind || 'x'), () => {
             const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
             const add = (g, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); r.add(o); return o; };
-            const pole = M(0x8B5A2B), bark = M(0x6D4C41), leafA = M(0x6E7F3A), leafB = M(0x5B6B2E), leafC = M(0x7D8B44), hole = M(0x2B1D12), ground = M(0x7A6A4F);
+            const pole = M(0x8B5A2B), bark = M(0x6D4C41), leafA = M(0xB8956A), leafB = M(0x9C7A4E), leafC = M(0xCFAE78), hole = M(0x2B1D12), ground = M(0x7A6A4F);   // v282: suche gałęzie i słoma – widać go na trawie
             const BW = 1.55, L = 1.45, H = 2.35, ang = Math.atan2(H, BW), S = Math.hypot(BW, H);
             // dwie połacie z gałęzi (kalenica wzdłuż z, wejście od frontu +z)
             [-1, 1].forEach(sg => {
@@ -14187,7 +14241,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // =====================================================================
     // v281: SALA KARCZMY W DÓŁ od razu po zbudowaniu karczmy i kupnie wybrzeża (cena = rozbudowy, które przeskakujesz)
     // =====================================================================
-    function expDownCost() { const l = Math.max(0, Math.min(2, (Tavern.T && Tavern.T.level) | 0)); let s = 0; for (let i = l; i <= 2; i++) s += TAV.EXP_COST[i] | 0; return s; }
+    function expDownCost() { return TAV.EXP_COST[2] | 0; }   // v282: 3000 bez względu na poziom – chodzi o miejsce na budowanie
     Req.def('tav_expd', { lvl: () => Tavern.T.level, need: () => TAV.EXP_REQ[2] });
 
     // =====================================================================
