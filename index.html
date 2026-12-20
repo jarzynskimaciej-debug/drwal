@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v268</title>
+    <title>Gra Idle Drwal v269</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -414,6 +414,10 @@
         .ts-bw .ts-buy { justify-content: center; }
         .ts-bw .ts-tog { margin-left: 0; padding: 6px 8px; font-size: 13px; text-align: center; white-space: nowrap; }
         .ts-bw .ts-own, .ts-bw .ts-lock { text-align: center; white-space: normal; }
+        /* v269: przyciski surowców (jak przy tragarzach): ikona, oddane/potrzeba · ↓ile zrzucisz */
+        .ts-bw .ts-mtog { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+        .ts-mtog img { width: 20px; height: 20px; }
+        .ts-mtog:disabled { opacity: 0.55; cursor: default; }
         /* v233: nagłówek namiotu w pełni kryje przewijaną listę; panel mieści się w szerokości ekranu */
         #tent-shop { box-sizing: border-box; }
         #tent-shop .ts-head { background: #18120A; isolation: isolate; will-change: transform; }
@@ -862,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v268';
+    const GAME_VERSION = 'v269';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -6495,7 +6499,9 @@ window.onerror = function(msg, src, line, col, err) {
                 let desc = it.ext ? it.desc() : it.desc;
                 if (it.k === 'wage') desc += ` (poziom ${state.wage | 0}/10, teraz +${Math.round((Wage.m() - 1) * 100)}%)`;
                 let btn;
-                if (s === 'own') btn = '<span class="ts-own">' + (it.ownText || '✔ pracuje') + '</span>' + (it.toggle ? `<button class="ts-tog" data-k="${it.toggle.k}">${it.toggle.label()}</button>` : '') + (it.toggle2 ? `<button class="ts-tog" data-k="${it.toggle2.k}">${it.toggle2.label()}</button>` : '');
+                const custom = it.rowBtn ? it.rowBtn(bank, mine) : null;   // v269: własne przyciski (surowce osobno)
+                if (custom) btn = custom;
+                else if (s === 'own') btn = '<span class="ts-own">' + (it.ownText || '✔ pracuje') + '</span>' + (it.toggle ? `<button class="ts-tog" data-k="${it.toggle.k}">${it.toggle.label()}</button>` : '') + (it.toggle2 ? `<button class="ts-tog" data-k="${it.toggle2.k}">${it.toggle2.label()}</button>` : '');
                 else if (s === 'max') btn = '<span class="ts-own">✔ maks.</span>';
                 else if (s === 'lock' && it.ext) btn = `<span class="ts-lock">${it.lockText || 'niedostępne'}</span>`;
                 else if (s === 'lock') btn = `<span class="ts-lock">${it.fac === 'stone' ? 'najpierw zatrudnij GÓRNIKA' : 'najpierw kup ' + (facilities[it.fac] ? facilities[it.fac].title : '')}</span>`;
@@ -11992,6 +11998,29 @@ window.onerror = function(msg, src, line, col, err) {
         }
         return n;
     }
+    // v269: jeden surowiec naraz – tyle, ile masz na plecach (najwyżej brakującą liczbę)
+    function upGiveRes(rk, r) {
+        const n0 = upLeft(rk)[r] | 0; if (!n0) return 0;
+        const tp = playerGroup.position.clone(); tp.y = 0.2; tp.z += 1.4; let n = 0;
+        for (let i = 0; i < n0 && haveRes(r) > 0; i++) {
+            const rr = r === 'crystal' && !((state.player.crystal | 0) > 0) ? 'gems' : r;
+            if (IT2[rr]) Items2.take(rr, tp); else giveItemTo(rr, tp);
+            const st = Req.st(rk); st[r] = (st[r] || 0) + 1; n++;
+        }
+        return n;
+    }
+    // przyciski jak u tragarzy: każdy surowiec osobno – „oddane/potrzeba · ↓ile zrzucisz teraz”; monety (jeśli są) – osobny przycisk, aktywny po surowcach
+    function matRow(it, o, bank, mine) {
+        if (o.base() !== 'ok') return null;
+        const rk = o.rk(), need = Req.need(rk), st = Req.peek(rk) || {}, ok = Req.ok(rk), coins = o.coins(), keys = Object.keys(need).filter(r => need[r] > 0);
+        if (!keys.length && coins <= 0) return null;
+        let h = coins > 0 ? `<button class="ts-buy" data-k="${it.k}" ${ok && bank + mine >= coins ? '' : 'disabled'}><img src="${Icons.url('coin', 28)}">${coins}</button>` : '';
+        keys.forEach(r => {
+            const got = Math.min(need[r], st[r] | 0), left = need[r] - got, give = Math.min(left, haveRes(r));
+            h += `<button class="ts-tog ts-mtog" data-k="g:${it.k}:${r}" ${give > 0 ? '' : 'disabled'}><img src="${Icons.url(RES_ICON[r] || r, 28)}">${got}/${need[r]}${left > 0 ? ' · ↓' + give : ' ✔'}</button>`;
+        });
+        return h;
+    }
     // o: { rk(), base() – 'ok' | 'lock' | 'own' | 'max' bez patrzenia na materiały, lock() – napis przy 'lock', coins() – monety po materiałach (0 = bez), pay() – koniec }
     function matItem(it, o) {
         const done = () => Req.ok(o.rk());
@@ -12004,12 +12033,14 @@ window.onerror = function(msg, src, line, col, err) {
             if (!done()) { upGive(o.rk()); if (!done() || o.coins() > 0) return; }   // po trochu; monety – następnym kliknięciem (cena liczy się przy kliknięciu)
             o.pay();
         };
+        it.rowBtn = (bank, mine) => matRow(it, o, bank, mine);
+        it.give = r => { if (o.base() !== 'ok' || done()) return; upGiveRes(o.rk(), r); if (done() && o.coins() <= 0) o.pay(); };   // przycisk jednego surowca
         return it;
     }
     Object.keys(UPD).forEach(rk => { const D = UPD[rk];
         SHOP_ITEMS.push(matItem({ k: 'x_up_' + rk, ext: true, icon: D.icon,
             get name() { return D.name(); }, get hidden() { return !UPG[rk]; },
-            desc: () => { const E = UPG[rk], l = upLeft(rk); return D.desc() + (E && !E.b.done() && Object.keys(l).length ? '. Z plecaka: ' + needTxt(l) + ' (oddajesz, ile masz), potem monety' : ''); } },
+            desc: () => { const E = UPG[rk], l = upLeft(rk); return D.desc() + (E && !E.b.done() && Object.keys(l).length ? '. Najpierw surowce (przyciski obok, po trochu), potem monety' : ''); } },
             { rk: () => rk, base: () => { const E = UPG[rk]; return !E ? 'lock' : E.b.done() ? 'max' : 'ok'; }, lock: () => 'niedostępne',
               coins: () => { const E = UPG[rk]; return E ? Math.max(0, E.b.cost() - E.b.paid()) : 0; },
               pay: () => { const E = UPG[rk]; if (!E) return; let g = 200000; while (!E.b.done() && E.b.paid() < E.b.cost() && g-- > 0) E.b.add(); if (!E.b.done() && E.b.paid() >= E.b.cost()) E.b.finish(); } })); });
@@ -12024,10 +12055,19 @@ window.onerror = function(msg, src, line, col, err) {
     Object.keys(EXPX).forEach(k => { const D = EXPX[k], cur = () => (D.S().maxOut | 0) || D.base;
         SHOP_ITEMS.push(matItem({ k, ext: true, icon: D.icon,
             get name() { return D.name(cur()); },
-            desc: () => { const l = upLeft(D.rk); return D.desc() + (Object.keys(l).length ? '. Z plecaka: ' + needTxt(l) + ' (oddajesz, ile masz), potem monety' : ''); } },
+            desc: () => { const l = upLeft(D.rk); return D.desc() + (Object.keys(l).length ? '. Najpierw surowce (przyciski obok, po trochu), potem monety' : ''); } },
             { rk: () => D.rk, base: () => D.ok() ? 'ok' : 'lock', lock: () => D.lock,
               coins: () => { const S = D.S(); return Math.max(1, (S.expandCost | 0) - (S.expandPaid | 0)); },
               pay: () => { const S = D.S(); S.maxOut = cur() + 15; S.expandPaid = 0; S.expandCost = Math.ceil((S.expandCost | 0) * 2); if (curCtx === localCtx()) showToast(D.toast(S.maxOut)); } })); });
+
+    { const _item = Shop.item.bind(Shop);
+      Shop.item = function (k) {
+          if (typeof k === 'string' && k.indexOf('g:') === 0) {
+              const p = k.split(':'), base = _item(p[1]), r = p[2];
+              return base && base.give && r ? { k, ext: true, free: true, hidden: true, apply: () => base.give(r) } : null;
+          }
+          return _item(k);
+      }; }
 
     // ---------- PANEL ROZBUDOWA: co należy do którego zakładu ----------
     const FAC_UI = {
@@ -13197,7 +13237,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     { const it = SHOP_ITEMS.find(i => i.k === 'x_hlp_ws_mason');
       if (it) {
         const own = () => !!(state.w2.ws_mason && state.w2.ws_mason.own), hired = () => !!(state.w2.ws_mason && state.w2.ws_mason.hlp);
-        it.desc = () => hired() ? 'Pracuje sam' : 'Za bale drewna i trawę (oddajesz z plecaka, ile masz) – będzie pracował sam; domek dla niego osobno, niżej';
+        it.desc = () => hired() ? 'Pracuje sam' : 'Za bale drewna i trawę (przyciski obok, po trochu) – będzie pracował sam; domek dla niego osobno, niżej';
         matItem(it, { rk: () => 'hlp_mason', base: () => !own() ? 'lock' : hired() ? 'own' : 'ok', lock: () => 'najpierw kup zakład', coins: () => 0,
             pay: () => { const S = state.w2.ws_mason; S.hlp = 1; S.hpaid = 0; if (curCtx === localCtx()) showToast('👷 Pomocnik zatrudniony – pracuje sam'); } });
       } }
@@ -13269,7 +13309,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             const rk = 'home_' + k;
             Req.def(rk, { lvl: () => homeBuilt(k) ? 1 : 0, need: () => HOME_NEED });
             SHOP_ITEMS.push(matItem({ k: 'x_home_' + k, ext: true, icon: 'house', name: 'Domek pomocnika', ownText: '✔ stoi',
-                desc: () => homeBuilt(k) ? 'Domek z bali stoi. Z markizą kupcy przychodzą prosto tutaj' : 'Domek z bali obok zakładu. Potem dokupisz markizę – kupcy przyjdą prosto do domku. Z plecaka: ' + needTxt(Req.left(rk)) + ' (oddajesz, ile masz)' },
+                desc: () => homeBuilt(k) ? 'Domek z bali stoi. Z markizą kupcy przychodzą prosto tutaj' : 'Domek z bali obok zakładu. Potem dokupisz markizę – kupcy przyjdą prosto do domku. Surowce oddajesz przyciskami obok, po trochu' },
                 { rk: () => rk, base: () => homeBuilt(k) ? 'own' : !homeHired(k) ? 'lock' : 'ok', lock: () => 'najpierw pomocnik', coins: () => 0,
                   pay: () => { state.w2.homes[k] = 1; if (curCtx === localCtx()) showToast('🏠 Domek pomocnika stoi! Teraz możesz kupić markizę – kupcy przyjdą do domku'); } }));
             const D = FAC_UI[PANEL[k] || k]; if (!D) return;
@@ -13341,7 +13381,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
           if (i.k !== 'x_hut') return i;
           const H = () => state.w2.hut, nx = () => HUT[H().lvl | 0], E = () => UPG.hutx;
           return matItem({ k: 'x_hut', ext: true, icon: 'house', name: nx() ? 'Rozbudowa szałasu: ' + nx().name : 'Dwór gotowy',
-              desc: () => nx() ? 'Wszyscy pomocnicy pracują o 20% szybciej (każdy poziom). Z plecaka: ' + (needTxt(upLeft('hutx')) || 'komplet') + ' (oddajesz, ile masz), potem monety' : 'Twój szałas to już dwór – pomocnicy +60%' },
+              desc: () => nx() ? 'Wszyscy pomocnicy pracują o 20% szybciej (każdy poziom). Najpierw surowce (przyciski obok, po trochu), potem monety' : 'Twój szałas to już dwór – pomocnicy +60%' },
               { rk: () => 'hutx', base: () => !nx() ? 'max' : E() ? 'ok' : 'lock', lock: () => 'najpierw postaw namiot',
                 coins: () => { const e = E(); return e ? Math.max(0, e.b.cost() - e.b.paid()) : 0; },
                 pay: () => { const e = E(); if (!e) return; let g = 200000; while (!e.b.done() && e.b.paid() < e.b.cost() && g-- > 0) e.b.add(); if (!e.b.done() && e.b.paid() >= e.b.cost()) e.b.finish(); } });
