@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v292</title>
+    <title>Gra Idle Drwal v293</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v292';
+    const GAME_VERSION = 'v293';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -3624,7 +3624,7 @@ window.onerror = function(msg, src, line, col, err) {
         Z0: -12, FZ: -9.3,
         TABLE_PLANKS: [6, 6, 8, 8, 10, 10, 12, 12, 14, 14, 16, 16, 18, 18, 20, 20], GRILL_STONE: [40, 80], EXP_REQ: [{ planks: 40, stone: 30 }, { planks: 60 }, { planks: 80, blocks: 40, glass: 10 }],
         WAITER_TWINE: [5, 10, 15, 20], PORTER_TWINE: 10, MUSIC_TWINE: 15, BREW_REQ: { planks: 20, stone: 20 },
-        SPICE_CAP: 20, SPICE_PER_HERB: 3, SPICE: [-3.4, -9.3], BREW_W_CAP: 12,
+        SPICE_CAP: 20, SPICE_PER_HERB: 3, SPICE: [-9, -3.2], BREW_W_CAP: 12,
         PRICE: 6, VIP_PRICE: 10, PATIENCE: 110, VIP_PATIENCE: 90, SPEED: 5.5, WSPEED: 7.0,
         // browar: pszenica z pola -> piwo pszeniczne
         BREW_COST: 450, BREW_IN: [-12.0, 3.1], BREW_WIN: [-9.0, 3.1], BREW_OUT: [-1.9, 3.1], BAR_PICK: [0.2, 3.1], BREW_DROP: [-13.8, 3.1],   // v229: ramki odsunięte od płotu
@@ -4000,8 +4000,8 @@ window.onerror = function(msg, src, line, col, err) {
                 }
             });
             addZone({
-                key: 'waiter', rk: 'tav_waiter', x: 0.8, z: TAV.FZ, w: 3.8, h: 3.8, color: 0x90A4AE, icon: 'waiter', label: () => (TAV.WAITERS[T.waiters] || TAV.WAITERS[0])[0].toUpperCase() + ' ' + ((T.waiters | 0) + 1) + '/4',   // v289: maks 4
-                visible: () => !!state.tavern.kominekBuilt && tablesOwned() >= 1 && T.waiters < 4,
+                key: 'waiter', rk: 'tav_waiter', x: 0.8, z: TAV.FZ, w: 3.8, h: 3.8, color: 0x90A4AE, icon: 'waiter', label: () => (TAV.WAITERS[T.waiters] || TAV.WAITERS[0])[0].toUpperCase() + ' ' + ((T.waiters | 0) + 1) + '/3',   // v293: maks 3
+                visible: () => !!state.tavern.kominekBuilt && tablesOwned() >= 1 && T.waiters < 3,
                 total: () => TAV.WAITER_COST[T.waiters], paid: () => T.waiterPaid, add: () => { T.waiterPaid++; },
                 done: () => {
                     const i = T.waiters; spawnWaiter(i); T.waiters++; T.waiterPaid = 0;
@@ -4031,7 +4031,7 @@ window.onerror = function(msg, src, line, col, err) {
             });
             addZone({   // v236: TARAS II – podest dalej w dół mapy, w stronę morza
                 key: 'exp3', rk: 'tav_exp3', x: 13.2, z: TAV.FZ, w: 3.8, h: 3.8, color: 0xFFCC80, icon: 'deck', label: () => 'TARAS II',
-                visible: () => T.level === 3 && levelTablesDone(3),
+                visible: () => false,   // v293: TARAS II usunięty z gry
                 total: () => TAV.EXP_COST[3], paid: () => T.expPaid, add: () => { T.expPaid++; },
                 done: () => {
                     T.level = 4; T.expPaid = 0; buildLevel4(); buildFence(R.grp); clearPlants(); maskDeco();
@@ -4071,7 +4071,7 @@ window.onerror = function(msg, src, line, col, err) {
             addZone({ key: 'brewIn', x: TAV.BREW_IN[0], z: TAV.BREW_IN[1], w: 2.6, h: 2.6, color: 0xF4D03F, pay: false, icon: 'wheat', label: () => 'PSZENICA', visible: () => !!T.brew.own });
             addZone({ key: 'brewWater', x: TAV.BREW_WIN[0], z: TAV.BREW_WIN[1], w: 2.6, h: 2.6, color: 0x64B5F6, pay: false, icon: 'water', label: () => 'WODA', visible: () => !!T.brew.own });
             addZone({ key: 'brewOut', x: TAV.BREW_OUT[0], z: TAV.BREW_OUT[1], w: 2.8, h: 2.6, color: 0xFFB74D, pay: false, icon: 'beer', label: () => 'PIWO', visible: () => !!T.brew.own });
-            addZone({ key: 'spice', x: TAV.SPICE[0], z: TAV.SPICE[1], w: 3.8, h: 3.8, color: 0x8BC34A, pay: false, icon: 'spice', label: () => 'PRZYPRAWY', visible: () => !!(state.tavern && state.tavern.kominekBuilt) });
+            addZone({ key: 'spice', x: TAV.SPICE[0], z: TAV.SPICE[1], w: 3, h: 3, color: 0x8BC34A, pay: false, icon: 'spice', label: () => 'PRZYPRAWY', visible: () => !!(state.tavern && state.tavern.kominekBuilt) });
             R.kasaZone = addZone({ key: 'kasa', x: TAV.KASA[0], z: TAV.KASA[1], w: 3.4, h: 3.4, color: 0xFFD54F, pay: false, icon: 'kasa', label: () => 'KASA', visible: () => tablesOwned() >= 1 });
         }
         function syncZones() {
@@ -4169,7 +4169,7 @@ window.onerror = function(msg, src, line, col, err) {
                 let ci = 0;
                 const runX = (x1, x2, z) => { for (let r = 0; r < 2; r++) { let x = x1 + (r ? 0.3 : 0); if (r) P.push(box(0.3, 0.32, 0.38, x1 + 0.15, 0.17, z, cols[ci++ % 5])); while (x < x2 - 0.01) { const l = Math.min(0.6, x2 - x); P.push(box(l - 0.03, 0.32, 0.38, x + l / 2, 0.17 + r * 0.34, z, cols[ci++ % 5])); x += l; } } P.push(box(x2 - x1, 0.07, 0.46, (x1 + x2) / 2, 0.71, z, 0x8F8C84)); };
                 const runZ = (z1, z2, x) => { for (let r = 0; r < 2; r++) { let z = z1 + (r ? 0.3 : 0); if (r) P.push(box(0.38, 0.32, 0.3, x, 0.17, z1 + 0.15, cols[ci++ % 5])); while (z < z2 - 0.01) { const l = Math.min(0.6, z2 - z); P.push(box(0.38, 0.32, l - 0.03, x, 0.17 + r * 0.34, z + l / 2, cols[ci++ % 5])); z += l; } } P.push(box(0.46, 0.07, z2 - z1, x, 0.71, (z1 + z2) / 2, 0x8F8C84)); };
-                for (let x = xmin; x < xmax - 0.001; x += 3) { if (!inGap(x + 1.5)) runX(x, x + 3, zmin); if (!southGap(x + 1.5)) runX(x, x + 3, zmax); }
+                wallSegs(xmin, xmax).forEach(([a, b, c]) => { if (!inGap(c)) runX(a, b, zmin); if (!southGap(c)) runX(a, b, zmax); });   // v293: równo z wejściami
                 runZ(zmin, zmax, xmin); runZ(zmin, zmax, xmax);
                 // słupki na rogach i przy wejściach
                 [[xmin, zmin], [xmax, zmin], [xmin, zmax], [xmax, zmax], [3, zmin], [6, zmin], [-12, zmin], [-9, zmin]].forEach(([x, z]) => {
@@ -4181,9 +4181,9 @@ window.onerror = function(msg, src, line, col, err) {
             }
             // v275: zamiast płotka – zarys ściany jak w „domku dla lalek” (Simsy): wiemy, że ściana tam jest, ale widać wszystko ponad nią
             const inTerr = x => !!(T && T.level >= 4 && x > TAV.TERR_X[0] + 0.01 && x < TAV.TERR_X[1] - 0.01);
-            for (let x = xmin; x < xmax - 0.001; x += 3) { if (!inGap(x + 1.5)) cutWallX(P, x, x + 3, zmin); if (!southGap(x + 1.5)) cutWallX(P, x, x + 3, zmax); }
+            wallSegs(xmin, xmax).forEach(([a, b, c]) => { if (!inGap(c)) cutWallX(P, a, b, zmin); if (!southGap(c)) cutWallX(P, a, b, zmax); });   // v293: równo z wejściami
             cutWallZ(P, zmin, zmax, xmin); cutWallZ(P, zmin, zmax, xmax);
-            for (let x = xmin; x <= xmax + 0.001; x += 3) { cutBeam(P, x, zmin); if (!inTerr(x)) cutBeam(P, x, zmax); }
+            wallPosts(xmin, xmax).forEach(x => { cutBeam(P, x, zmin); if (!inTerr(x)) cutBeam(P, x, zmax); });
             for (let z = zmin + 3; z <= zmax - 3 + 0.001; z += 3) { cutBeam(P, xmin, z); cutBeam(P, xmax, z); }
             const m = vmesh(mergeC(P)); m.userData.tfence = true; grp.add(m);
             maskDeco();
@@ -4731,6 +4731,7 @@ window.onerror = function(msg, src, line, col, err) {
             R.brewIn.forEach((m, i) => { if (m.parent === R.grp) m.position.copy(brewInPos(i)); });
             R.brewOut.forEach((m, i) => { if (m.parent === R.grp) m.position.copy(brewOutPos(i)); });
             R.kasaStack.forEach((m, i) => { if (m.parent === R.grp) m.position.copy(kasaPos(i)); });
+            if (R.kasaDesk) R.kasaDesk.position.set(TAV.KASA[0] - 0.4, 0, TAV.KASA[1] - 1.45);   // v293: lada kasy razem z ramką KASA
         }
         function restoreBrewPiles() {
             for (let i = 0; i < Math.min(T.brew.in, 24); i++) { const m = createWheatMesh(true); m.position.copy(brewInPos(i)); R.grp.add(m); R.brewIn.push(m); }
@@ -5000,7 +5001,7 @@ window.onerror = function(msg, src, line, col, err) {
             }
             playerBrewery(lx, lz, now);
             // zioła jako przyprawy do grilla
-            if (state.tavern.kominekBuilt && (T.spice | 0) < spiceCap() && ((state.player.herbs | 0) > 0 || (state.player.spice | 0) > 0) && now > state.timers.nextDrop && inZone(lx, lz, TAV.SPICE, 3.8, 3.8)) {
+            if (state.tavern.kominekBuilt && (T.spice | 0) < spiceCap() && ((state.player.herbs | 0) > 0 || (state.player.spice | 0) > 0) && now > state.timers.nextDrop && inZone(lx, lz, TAV.SPICE, 3, 3)) {
                 state.timers.nextDrop = now + config.dropCooldown;
                 const tp = new THREE.Vector3(gp.x + TAV.SPICE[0], 0, gp.z + TAV.SPICE[1]);
                 if ((state.player.herbs | 0) > 0) { giveItemTo('herbs', tp); T.spice = (T.spice | 0) + 1; }
@@ -5243,11 +5244,11 @@ window.onerror = function(msg, src, line, col, err) {
                   for (let i = n0; i < Math.min(st0.length, n0 + OLD.length); i++) TAB_REFUND += st0[i] ? OLD[i - n0] : int(sp0[i], 0, OLD[i - n0]); }
                 T.tables = TAV.TABLES.map((_, i) => arr(s.tables)[i] ? 1 : 0);
                 T.tablePaid = TAV.TABLES.map((t, i) => int(arr(s.tablePaid)[i], 0, t[3]));
-                T.level = int(s.level, 0, 4);   // v236: TARAS II
+                T.level = int(s.level, 0, 4); if (T.level >= 4) { T.level = 3; TAB_REFUND += terrRefund293(); }   // v293: TARAS II usunięty – zwrot do SCHOWKA
                 T.expPaid = int(s.expPaid, 0, 100000); T.expdPaid = int(s.expdPaid, 0, 100000);
                 T.grillLvl = int(s.grillLvl, 1, 3);
                 T.grillPaid = int(s.grillPaid, 0, 100000);
-                T.waiters = int(s.waiters, 0, 4);
+                T.waiters = int(s.waiters, 0, 4); if (T.waiters > 3) { TAB_REFUND += (T.waiters - 3) * ((TAV.WAITER_COST && TAV.WAITER_COST[3]) || 1000); T.waiters = 3; }   // v293: najwyżej 3 kelnerów
                 T.waiterPaid = int(s.waiterPaid, 0, 100000);
                 T.porter = s.porter ? 1 : 0; T.porterPaid = int(s.porterPaid, 0, TAV.PORTER_COST);
                 T.music = s.music ? 1 : 0; T.musicPaid = int(s.musicPaid, 0, TAV.MUSIC_COST);
@@ -6364,7 +6365,7 @@ window.onerror = function(msg, src, line, col, err) {
     function haveRes(res) { return res === 'water' ? (state.water ? state.water.collected : 0) : res === 'crystal' ? (state.player.crystal || 0) + (state.player.gems || 0) : (state.player[res] || 0); }   // v243: kryształy z kopalni też
     function takeRes(res) { if (res === 'water') { if (state.water) state.water.collected--; } else state.player[res]--; }
     // gracz blokuje zbieranie danego towaru (klik w wierszu plecaka)
-    function PB(type) { return !!(curCtx && curCtx.block && curCtx.block[type]); }
+    function PB(type) { if (curCtx && curCtx.block && curCtx.block[type]) return true; return bpFull(type); }   // v293: + limit 1000 na plecach
     const Wage = { m() { return 1 + 0.25 * Math.max(0, Math.min(10, state.wage | 0)); } };
 
     // przedmiot z plecaka leci na ramkę i znika
@@ -8997,7 +8998,7 @@ window.onerror = function(msg, src, line, col, err) {
             const L = localCtx(), lp = L && L.group ? L.group.position : null;
             const inside = !!(lp && inRect(lp, HUNT.X, HUNT.Z, 4.2, 4.2));
             if (inside) { if (!R.inT) R.inT = performance.now(); } else R.inT = 0;
-            this.ui(inside && performance.now() - R.inT > 900 && !(L.menu));
+            this.ui(false);   // v293: bez mini-gry – na ambonie strzelasz sam
         },
         stars(i, x, z, now, off) {
             const R = this.R; R.st = R.st || [];
@@ -11079,7 +11080,7 @@ window.onerror = function(msg, src, line, col, err) {
                      put() { const s = Req.st('wheatSeed'); s.water = (s.water | 0) + 1; } },
         brewWheat: { pos() { const g = worldObjects.tavernGroup; return g ? RP_PT(g.position.x + TAV.BREW_IN[0], g.position.z + TAV.BREW_IN[1] - 1.6) : null; },
                      room() { const T = Tavern.T; return T && T.brew && T.brew.own ? Math.max(0, TAV.BREW_CAP_IN - (T.brew.in | 0)) : 0; }, put() { Tavern.brewPut('wheat'); } },
-        tavSpice: { pos() { const g = worldObjects.tavernGroup; return g ? RP_PT(g.position.x + TAV.SPICE[0], g.position.z + TAV.SPICE[1] + 2.4) : null; },
+        tavSpice: { pos() { const g = worldObjects.tavernGroup; return g ? RP_PT(g.position.x + TAV.SPICE[0] - 2.3, g.position.z + TAV.SPICE[1]) : null; },
                     room() { const T = Tavern.T; return T && state.tavern && state.tavern.kominekBuilt ? Math.max(0, Tavern.spiceCap() - (T.spice | 0)) : 0; }, put() { Tavern.T.spice = (Tavern.T.spice | 0) + 1; } },
         palIn: { pos() { return RP_PT(PAL.X - 4.2, PAL.Z + 2.4); }, room() { const S = state.w2.pal; return S && S.own ? Math.max(0, inCap('pal', PAL.CAP) - (S.in | 0)) : 0; }, put() { state.w2.pal.in++; } },
         skupBread: { pos() { const p = wpos(worldObjects.woodZone); return p ? RP_PT(p.x - 2.5, p.z + 2.2) : null; }, room() { return skupHasRoom('bread') ? 99 : 0; },
@@ -11488,7 +11489,7 @@ window.onerror = function(msg, src, line, col, err) {
         Object.keys(TAVSTOCK).forEach(k => { const d = TAVSTOCK[k]; if (d.lz === undefined) d.lz = TAV.FZ;
             unit('ts_' + k, d.title, [[d, ['lx'], ['lz']]], ['tavstock', 'wineshelf'], { frames() { const m = mod('tavstock'); return m && m.R && m.R.f && m.R.f[k] ? [m.R.f[k]] : []; } }); });
         // ramki w środku karczmy – współrzędne względem karczmy
-        const TZ = { brewIn: 'BREW_IN', brewWater: 'BREW_WIN', brewOut: 'BREW_OUT', spice: 'SPICE', kasa: 'KASA' };
+        const TZ = { brewIn: 'BREW_IN', brewWater: 'BREW_WIN', brewOut: 'BREW_OUT', kasa: 'KASA' };   // v293: PRZYPRAWY jeżdżą razem z ramką ryb
         Object.keys(TZ).forEach(k => { if (!TAV[TZ[k]]) return;
             unit('tv_' + k, k === 'kasa' ? 'KASA' : k === 'spice' ? 'PRZYPRAWY' : 'BROWAR', [[TAV[TZ[k]], [0], [1]]], k === 'brewWater' ? ['brewwater'] : [], {
                 local: true, zone: k, post() { if (Tavern.applyLayout) Tavern.applyLayout(); },
@@ -13521,7 +13522,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     }
 
     // v254: KAMIEŃ – najwyżej 200 na plecach każdego gracza; kopanie i odbiór z kopalni bez rozpędzania
-    const STONE_MAX = 200;
+    const STONE_MAX = 1000;   // v293: jak każdy towar
     function stoneRoom() {
         if ((state.player.stone | 0) < STONE_MAX) return true;
         if (!curCtx || curCtx === localCtx()) { const t = performance.now(); if (t > (stoneRoom.t || 0)) { stoneRoom.t = t + 6000; showToast('🎒 Masz już ' + STONE_MAX + ' kamieni na plecach – więcej nie uniesiesz'); } }
@@ -14399,10 +14400,10 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             return r;
         },
         post() { grillOffApply(true); } });
-    MV.add('tv_grillIn', 'RYBY DO GRILLA', [[GIN, ['X'], ['Z']]], [], { local: true, zone: 'grillin',
-        frames() { return grillOn() ? [{ x: -9 + GIN.X, z: GIN.Z, w: 3, h: 3, vis: true }] : []; },
-        onOff() { TAV.PORTER_DROP[0] = GRILL_BASE.DROP[0] + GIN.X; TAV.PORTER_DROP[1] = GRILL_BASE.DROP[1] + GIN.Z; },
-        post() { grillOffApply(true); } });
+    MV.add('tv_grillIn', 'RYBY I PRZYPRAWY', [[GIN, ['X'], ['Z']]], [], { local: true, zone: 'spice',
+        frames() { return grillOn() ? [{ x: -9 + GIN.X, z: GIN.Z, w: 3, h: 3, vis: true }, { x: -9 + GIN.X, z: GIN.Z - 3.2, w: 3, h: 3, vis: true }] : []; },
+        onOff() { TAV.PORTER_DROP[0] = GRILL_BASE.DROP[0] + GIN.X; TAV.PORTER_DROP[1] = GRILL_BASE.DROP[1] + GIN.Z; TAV.SPICE[0] = -9 + GIN.X; TAV.SPICE[1] = -3.2 + GIN.Z; },   // v293: PRZYPRAWY nad rybami
+        post() { grillOffApply(true); if (Tavern.applyLayout) Tavern.applyLayout(); } });
     MV.add('tv_grillOut', 'PIECZONE RYBY', [[GOUT, ['X'], ['Z']]], [], { local: true, zone: 'grillout',
         frames() { return grillOn() ? [{ x: -1 + GOUT.X, z: GOUT.Z, w: 3, h: 3, vis: true }] : []; },
         onOff() { TAV.PICKUP[0] = GRILL_BASE.PICKUP[0] + GOUT.X; TAV.PICKUP[1] = GRILL_BASE.PICKUP[1] + GOUT.Z; },
@@ -15076,6 +15077,56 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     { const D = FAC_UI.hunt; if (D) { let i = D.it.indexOf('x_st_hunt'); if (i < 0) i = D.it.length; D.it.splice(i, 0, 'x_hskin', 'x_hsk_cap', 'x_hsk_spd'); } }
     ['x_hskin', 'x_hsk_cap', 'x_hsk_spd'].forEach(k => PANEL_ONLY.add(k));
 
+    // =====================================================================
+    // v293: TARAS II usunięty z gry – karczma z tarasem wraca do poziomu III, zwrot (9000 + materiały) do SCHOWKA
+    // =====================================================================
+    function terrRefund293() {
+        const req = (TAV.EXP_REQ && TAV.EXP_REQ[3]) || {}, V = { planks: 2, blocks: 3, glass: 10, wine: 30, stone: 1, wood: 1 };
+        let v = (TAV.EXP_COST && TAV.EXP_COST[3]) || 9000;
+        Object.keys(req).forEach(k => { v += (req[k] | 0) * (V[k] || 2); });
+        return v;
+    }
+    // v293: odcinki murku / ściany liczone równo z wejściami od drogi (brama 3–6, tylne wejście −12…−9)
+    function wallSegs(x0, x1) { const r = []; for (let a = Math.floor(x0 / 3) * 3; a < x1 - 0.001; a += 3) { const p = Math.max(a, x0), q = Math.min(a + 3, x1); if (q - p > 0.05) r.push([p, q, a + 1.5]); } return r; }
+    function wallPosts(x0, x1) { const r = [x0]; for (let a = Math.ceil((x0 + 0.05) / 3) * 3; a < x1 - 0.05; a += 3) r.push(a); r.push(x1); return r; }
+    // v293: na plecach najwyżej 1000 sztuk każdego towaru (kamień też); monety bez limitu
+    const BP_MAX = 1000;
+    function bpFull(type) {
+        if (!state || !state.player || type === 'coins' || type === 'coin') return false;
+        const p = state.player, n = type === 'water' ? (state.water ? state.water.collected | 0 : 0) : type === 'herb' ? (p.herbs | 0) : type === 'plank' ? (p.planks | 0) : (p[type] | 0);
+        if (n < BP_MAX) return false;
+        if (!curCtx || curCtx === localCtx()) { const t = performance.now(); if (t > (bpFull.t || 0)) { bpFull.t = t + 6000; showToast('🎒 Masz już ' + BP_MAX + ' na plecach – więcej tego nie uniesiesz'); } }
+        return true;
+    }
+    // v293: polowanie bez mini-gry – stojąc na ambonie strzelasz sam (co 2,5 s, kołczan przyspiesza)
+    {   const H = W2.mods.find(m => m.key === 'hunt');
+        if (H && H.playerStep) { const ps0 = H.playerStep;
+            H.playerStep = function (now, pos) {
+                ps0.call(this, now, pos);
+                if (!Areas.has('east') || !inRect(pos, HUNT.X, HUNT.Z, 4.2, 4.2) || now < (state.player.huntT || 0)) return;
+                state.player.huntT = now + 2.5 * (1 - 0.15 * Gear.lvl('kolczan'));
+                if (PB('meat')) return;
+                this.kill(now);
+                Items2.give('meat', new THREE.Vector3(HUNT.CX - 4, 0.6, HUNT.CZ + 4));
+            }; } }
+    // v293: jednorazowo po wczytaniu – ramki z tarasu wracają: w Świecie 1 to, co taras odsunął, staje tam, gdzie stało;
+    // ramki karczmy, które zostały na dawnym tarasie (poza salą), wchodzą do środka
+    const W1_SEED = 2647702135, W1_UNDO = { ws2_huta: [0, 0], vine: [0, 0], ws2_winery: [-26, 10.5] };
+    w2mod({ key: 'fix293',
+        defaults() { return { done: 0, n: 0 }; },
+        restore(v) { const o = mergeNum(this.defaults(), v); o.done = o.done ? 1 : 0; o.n = 0; state.w2.fix293 = o; },
+        update() {
+            const S = state.w2.fix293; if (!S || S.done) return;
+            if (++S.n < 180) return;   // po 3 s – ramki zdążą się ułożyć
+            S.done = 1;
+            const lay = W2.mods.find(q => q.key === 'layout'); if (!lay || !lay.cmd2) return;
+            if ((worldSeed >>> 0) === W1_SEED) Object.keys(W1_UNDO).forEach(id => {
+                const c = MV.cur(id), t = W1_UNDO[id]; if (!c || c[1] <= t[1]) return;
+                if (MV.ok(id, t[0] - c[0], t[1] - c[1])) lay.cmd2({ k: 'layout', u: id, x: t[0], z: t[1] });
+            });
+            MV.units().filter(id => /^(tv_|tz_|tu_)/.test(id)).forEach(id => { if (/^poza/.test(MV.why(id, 0, 0))) mvFix(id); });
+        } });
+
     // v286: widoczność ramek wina i ulepszeń liczona w symulacji (nie tylko przy rysowaniu) – auto-miejsce i sprawdzanie tak samo u wszystkich
     ['tavup', 'tavstock'].forEach(key => { const m = W2.mods.find(q => q.key === key); if (!m) return; const u0 = m.update;
         m.update = function (now) { if (u0) u0.call(this, now); const R = this.R; if (R && R.f) for (const k in R.f) { const f = R.f[k]; if (f) f.vis = !!this.vis(k); } }; });
@@ -15109,7 +15160,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             const n = on ? Math.min(6, T.spice | 0) : 0;
             while (R.pile.length > n) { const m = R.pile.pop(); if (m.parent) m.parent.remove(m); }
             while (R.pile.length < n) { const m = spicePouch(); scene.add(m); R.pile.push(m); }
-            R.pile.forEach((m, i) => m.position.set(sx - 1.4 + i * 0.56, 0.02, sz - 1.5));   // rządek z tyłu ramki – napis widać
+            R.pile.forEach((m, i) => m.position.set(sx - 1.2 + i * 0.48, 0.02, sz - 1.2));   // rządek z tyłu ramki – napis widać
             const s = on ? (T.spice | 0) : -1;
             if (on && R.last >= 0 && s < R.last) {
                 const gx = tg.position.x - 5 + GRILLOFF.X, gz = tg.position.z + GRILLOFF.Z;
@@ -16017,7 +16068,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     function getPlayerStonePos(index) { return new THREE.Vector3(0.0, 0.5 + index * 0.3, -0.4); }
     function getPlayerFishPos(index) { return new THREE.Vector3(0.4, 0.5 + index * 0.2, -0.4); }
     function getPlayerRoastedFishPos(index) { return new THREE.Vector3(0.4, 0.5 + index * 0.2, 0.0); }
-    function getPlayerWheatPos(index) { return new THREE.Vector3(-0.3, 0.5 + index * 0.25, 0.3); }
+    function getPlayerWheatPos(index) { return new THREE.Vector3(-0.15, 0.5 + index * 0.25, -0.3); }   // v293: na plecach, jak reszta
     function getPlayerWheatBagPos(index) { return new THREE.Vector3(0.3, 0.5 + index * 0.28, 0.3); }
 
     function getTotalPlayerItems() { 
