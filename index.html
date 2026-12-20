@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v289</title>
+    <title>Gra Idle Drwal v290</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v289';
+    const GAME_VERSION = 'v290';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -4052,7 +4052,7 @@ window.onerror = function(msg, src, line, col, err) {
             });
             addZone({
                 key: 'porter', rk: 'tav_porter', x: -11.8, z: TAV.FZ, w: 3.8, h: 3.8, color: 0xAED581, icon: 'porter', label: () => 'TRAGARZ',
-                visible: () => !!state.tavern.kominekBuilt && !!state.fishing.unlocked && !T.porter,
+                visible: () => !!state.tavern.kominekBuilt && (!!state.fishing.unlocked || seaFishOn()) && !T.porter,
                 total: () => TAV.PORTER_COST, paid: () => T.porterPaid, add: () => { T.porterPaid++; },
                 done: () => { T.porter = 1; T.porterPaid = 0; spawnPorter(); showToast('🧺 Tragarz nosi ryby, pszenicę, zioła i wodę do karczmy'); }
             });
@@ -4778,15 +4778,27 @@ window.onerror = function(msg, src, line, col, err) {
         function wheatOutWorld() { const v = new THREE.Vector3(); worldObjects.wheatOutZone.getWorldPosition(v); return [v.x, v.z + 3.4]; }
         function herbOutWorld() { const v = new THREE.Vector3(); worldObjects.herbZoneOut.getWorldPosition(v); return [v.x, v.z + 2.2]; }
         function waterWorld() { const v = new THREE.Vector3(); worldObjects.waterZone.getWorldPosition(v); return [v.x + 1.0, v.z + 1.0]; }
+        // v290: skąd ryby – bliżej z domu tragarza (jezioro przez tylną bramę albo morze przez południową stronę)
+        function southPt() { return toWorld([TAV.AX, (T.level >= 4 ? TAV.DECK_Z4 : T.level >= 3 ? TAV.DECK_Z3 : 6) + 1.2]); }
+        function fishSrc(fishOK) {
+            const L = fishOK ? worldObjects.visualFishStack.length : 0, M = seaFishN();
+            if (M <= 0) return 'lake'; if (L <= 0) return 'sea';
+            const d = (a, b) => Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]));
+            const h = toWorld(TAV.PORTER_HOME), g = toWorld(TAV.BACK_GATE), s = southPt();
+            return d(h, s) + d(s, seaFishPt()) < d(h, g) + d(g, fishOutWorld()) ? 'sea' : 'lake';
+        }
         function srcWorld(kind) { return kind === 'wheat' ? wheatOutWorld() : kind === 'herb' ? herbOutWorld() : kind === 'water' ? waterWorld() : fishOutWorld(); }
         function porterTake(p) {
             let m = null;
             if (p.kind === 'water') m = waterDropMesh();
             else if (p.kind === 'herb') { const f = facilities.herb; m = f.visualsOut.pop(); if (!m) return; f.output = Math.max(0, f.output - 1); }
+            else if (p.kind === 'fish' && p.src === 'sea') { const F = sfS(); if ((F.out | 0) <= 0) return; F.out--; m = meshForItem('fish'); }   // v290: z GOTOWE rybaka morskiego
             else { const stack = p.kind === 'wheat' ? worldObjects.visualWheatStack : worldObjects.visualFishStack; m = stack.pop(); }
             if (!m) return;
             const sp = new THREE.Vector3();
-            if (p.kind === 'water') { const w = waterWorld(); sp.set(w[0] - 1, 0.4, w[1] - 1); } else { m.getWorldPosition(sp); if (m.parent) m.parent.remove(m); }
+            if (p.kind === 'water') { const w = waterWorld(); sp.set(w[0] - 1, 0.4, w[1] - 1); }
+            else if (p.kind === 'fish' && p.src === 'sea') { const P = sfPos(); sp.set(P.out[0], 0.4, P.out[1]); }
+            else { m.getWorldPosition(sp); if (m.parent) m.parent.remove(m); }
             m.visible = true; scene.add(m); m.position.copy(sp);
             const k = p.carry.length; p.carry.push(m);
             const lp = new THREE.Vector3(0, 0.66 + k * 0.13, -0.52);
@@ -4831,11 +4843,11 @@ window.onerror = function(msg, src, line, col, err) {
                 : p.kind === 'water' ? TAV.BREW_W_CAP - (T.brew.water | 0) - p.carry.length
                 : cap - fac.input - p.carry.length;
             const pileNow = () => p.kind === 'wheat' ? worldObjects.visualWheatStack.length : p.kind === 'herb' ? facilities.herb.visualsOut.length
-                : p.kind === 'water' ? 99 : worldObjects.visualFishStack.length;
+                : p.kind === 'water' ? 99 : p.src === 'sea' ? seaFishN() : worldObjects.visualFishStack.length;
             switch (p.state) {
                 case 'HOME': {
                     const need = {
-                        fish: fishOK && worldObjects.visualFishStack.length > 0 && fac.input < cap,
+                        fish: ((fishOK && worldObjects.visualFishStack.length > 0) || seaFishN() > 0) && fac.input < cap,   // v290: jezioro albo morze
                         wheat: wheatOK && worldObjects.visualWheatStack.length > 0 && T.brew.in < TAV.BREW_CAP_IN - 4,
                         herb: herbOK && facilities.herb.visualsOut.length > 0 && (T.spice | 0) < 6,
                         water: waterOK && (T.brew.water | 0) < TAV.BREW_W_CAP - 4
@@ -4845,7 +4857,7 @@ window.onerror = function(msg, src, line, col, err) {
                     const start = Math.max(0, order.indexOf(p.kind));
                     let kind = null;
                     for (let k = 1; k <= order.length; k++) { const c = order[(start + k) % order.length]; if (need[c]) { kind = c; break; } }
-                    if (kind) { p.kind = kind; p.path = [toWorld(TAV.BACK_GATE), srcWorld(kind)]; p.state = 'TO_FISH'; }
+                    if (kind) { p.kind = kind; p.src = kind === 'fish' ? fishSrc(fishOK) : 'lake'; p.path = p.src === 'sea' ? [southPt(), seaFishPt()] : [toWorld(TAV.BACK_GATE), srcWorld(kind)]; p.state = 'TO_FISH'; }
                     break;
                 }
                 case 'TO_FISH':
@@ -4854,9 +4866,9 @@ window.onerror = function(msg, src, line, col, err) {
                 case 'LOAD': {
                     p.t -= DT; if (p.t > 0) break;
                     if (p.carry.length < 6 && room() > 0 && pileNow() > 0) { porterTake(p); p.t = p.kind === 'water' ? 0.45 : 0.18; break; }
-                    if (p.carry.length > 0) { p.path = dropPath(p.kind); p.state = 'TO_GRILL'; break; }
+                    if (p.carry.length > 0) { p.path = p.src === 'sea' ? [southPt(), toWorld(TAV.PORTER_DROP)] : dropPath(p.kind); p.state = 'TO_GRILL'; break; }
                     p.wait -= DT;
-                    if (p.wait <= 0) { p.path = [toWorld(TAV.BACK_GATE), toWorld(TAV.PORTER_HOME)]; p.state = 'TO_HOME'; }
+                    if (p.wait <= 0) { p.path = [p.src === 'sea' ? southPt() : toWorld(TAV.BACK_GATE), toWorld(TAV.PORTER_HOME)]; p.state = 'TO_HOME'; }
                     break;
                 }
                 case 'TO_GRILL':
@@ -11160,12 +11172,13 @@ window.onerror = function(msg, src, line, col, err) {
                     if (S.n === 0 && zzzOn('rp:' + r.key + ':' + i)) break;   // v236: śpi
                     S.t = now + 1;
                     if (S.n > 0) { if (dst.room() > 0 && dst.pos()) S.st = 3; break; }
-                    if (dst.room() > 0 && src.avail() > 0 && src.pos(r) && dst.pos()) S.st = 1;
+                    if (src.pick) src.pick(S, hm);
+                    if (dst.room() > 0 && src.avail(S) > 0 && src.pos(r, S) && dst.pos()) S.st = 1;
                     break;
-                case 1: { const q = src.pos(r); if (!q) { S.st = 0; break; } if (wpWalk(S, q.x, q.z, sp)) { S.st = 2; S.t = now + src.t; } break; }
+                case 1: { const q = src.pos(r, S); if (!q) { S.st = 0; break; } if (wpWalk(S, q.x, q.z, sp)) { S.st = 2; S.t = now + src.t; } break; }
                 case 2:   // ładuje
                     if (now < S.t) break;
-                    if (S.n < Math.min(rpCap(r), dst.room()) && src.avail() > 0) { src.take(); S.n++; S.t = now + src.t / Wage.m(); }
+                    if (S.n < Math.min(rpCap(r), dst.room()) && src.avail(S) > 0) { src.take(S); S.n++; S.t = now + src.t / Wage.m(); }
                     else S.st = S.n > 0 ? 3 : 0;
                     break;
                 case 3: { const q = dst.pos(); if (!q) { S.st = 0; break; } if (wpWalk(S, q.x, q.z, sp)) { S.st = 4; S.t = now + 0.25; } break; }
@@ -14643,6 +14656,25 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         if (S && S.own && Areas.has('south')) { const P = sfPos(); out.push({ k: 'seafish', title: 'RYBAK MORSKI', x: P.hut[0], z: P.hut[1], pts: [P.hut, P.out] }); }
         return out; };
       const _f = FacUp.fixOther; FacUp.fixOther = function (f) { if (f !== 'seafish') return _f.apply(this, arguments); const S = sfS(); if (S) { S.st = 0; S.t0 = simNow; } return true; }; }
+
+    // =====================================================================
+    // v290: TRAGARZE RYB biorą też z rybaka morskiego – z bliższego miejsca, gdzie są ryby (jezioro albo GOTOWE przy chacie rybaka)
+    // =====================================================================
+    function seaFishOn() { const S = typeof sfS === 'function' ? sfS() : null; return !!(S && S.own && S.boat && Areas.has('south')); }
+    function seaFishN() { return seaFishOn() ? (sfS().out | 0) : 0; }
+    function seaFishPt() { const P = sfPos(); return [P.out[0], P.out[1] - 2.2]; }
+    { const lakeN = () => (state.fishing && state.fishing.unlocked && worldObjects.visualFishStack) ? worldObjects.visualFishStack.length : 0;
+      const lakePt = () => { const p = wpos(worldObjects.fishingZoneOut); return p ? [p.x, p.z + 2.0] : null; };
+      const d2 = (a, b) => Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]));
+      RP_SRC.fish = { t: 0.22,
+          // przed wyjściem: bliższe miejsce, w którym są ryby
+          pick(S, hm) { const L = lakeN(), M = seaFishN(), lp = lakePt(); if (!S) return;
+              if (L > 0 && M > 0 && lp && hm) S.fs = d2([hm.x, hm.z], seaFishPt()) < d2([hm.x, hm.z], lp) ? 1 : 0; else S.fs = (M > 0 && !(L > 0)) ? 1 : 0; },
+          pos(r, S) { const q = (S && S.fs) ? seaFishPt() : lakePt(); return q ? RP_PT(q[0], q[1]) : null; },
+          avail(S) { return S ? (S.fs ? seaFishN() : lakeN()) : lakeN() + seaFishN(); },
+          take(S) { if (S && S.fs) { const F = sfS(); if ((F.out | 0) > 0) F.out--; return; }
+              const m = worldObjects.visualFishStack.pop(); if (m) { m.userData = m.userData || {}; m.userData.isDead = true; if (m.parent) m.parent.remove(m); } } };
+      const rF = RP.find(q => q.key === 'karF'); if (rF) { const ok0 = rF.ok; rF.ok = () => ok0() || (tavOK() && seaFishOn()); } }
 
     // v286: widoczność ramek wina i ulepszeń liczona w symulacji (nie tylko przy rysowaniu) – auto-miejsce i sprawdzanie tak samo u wszystkich
     ['tavup', 'tavstock'].forEach(key => { const m = W2.mods.find(q => q.key === key); if (!m) return; const u0 = m.update;
