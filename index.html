@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v266</title>
+    <title>Gra Idle Drwal v267</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -862,7 +862,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v266';
+    const GAME_VERSION = 'v267';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -3044,12 +3044,20 @@ window.onerror = function(msg, src, line, col, err) {
                 case 'start': this.onStart(d); break;
                 case 'wait': this.status('Pokój jest zajęty łączeniem innego gracza – zaraz spróbuję…'); break;
                 case 'reject': {
-                    const newer = d.reason === 'ver' && verNum(d.ver) > verNum(GAME_VERSION);
-                    if (newer && /^https?:$/.test(location.protocol)) {
-                        const code = this.code;
+                    const ver = d.reason === 'ver', sv = verNum(d.ver), mine = verNum(GAME_VERSION), code = this.code;
+                    const isSrv = !!d.srv || /^DRWAL\d?$/.test(code || '');   // v267: serwer to nie kolega
+                    if (ver && sv > mine && /^https?:$/.test(location.protocol)) {
                         this.fail('Na serwerze jest nowsza wersja gry (' + cleanName(d.ver) + ') – odświeżam grę i dołączam…');
                         setTimeout(() => { location.href = location.pathname + '?dolacz=' + encodeURIComponent(code) + '&v=' + encodeURIComponent(cleanName(d.ver)); }, 1800);
-                    } else this.fail(d.reason === 'ver' ? ('Kolega ma inną wersję gry (' + cleanName(d.ver) + '). Musicie mieć tę samą – najprościej grać z linku do gry.') : 'Pokój odrzucił połączenie.');
+                    } else if (ver && isSrv && sv < mine) {
+                        // v267: serwer ma jeszcze starszą wersję – właśnie przechodzi na nową; telefon czeka i dołącza sam
+                        const n = (this.verWait && this.verWait.code === code ? this.verWait.n : 0) + 1;
+                        this.verWait = { code, n };
+                        if (n <= 30) {
+                            this.fail('Serwer ma jeszcze starszą wersję gry (' + cleanName(d.ver) + ') i właśnie przechodzi na nową (' + GAME_VERSION + '). Dołączę sam za chwilę…' + (n > 1 ? ' (próba ' + n + ')' : ''));
+                            setTimeout(() => { if (this.active || this.role || !this.verWait || this.verWait.code !== code) return; const ci = this.el('op-code'); if (ci) ci.value = code; this.join(); }, 12000);
+                        } else { this.verWait = null; this.fail('Serwer wciąż ma starszą wersję gry (' + cleanName(d.ver) + '). Sprawdź, czy laptop z serwerem jest włączony.'); }
+                    } else this.fail(!ver ? 'Pokój odrzucił połączenie.' : isSrv ? 'Serwer ma inną wersję gry (' + cleanName(d.ver) + ').' : sv < mine ? 'Kolega ma starszą wersję gry (' + cleanName(d.ver) + ') – niech otworzy grę od nowa z linku.' : 'Kolega ma inną wersję gry (' + cleanName(d.ver) + ').');
                 } break;
                 case 'busy': this.fail('Pokój jest pełny (6 graczy).'); break;
                 case 'bye': if (this.active) {
@@ -3062,8 +3070,10 @@ window.onerror = function(msg, src, line, col, err) {
         onHello(rec, d) {
             if (this.role !== 'host') return;
             if (d.ver !== GAME_VERSION) {
-                this.sendTo(rec, { k: 'reject', reason: 'ver', ver: GAME_VERSION });
-                this.status('Kolega ma inną wersję gry (' + cleanName(d.ver) + ').', true);
+                const srv = !!(this.srv && Server.on);
+                this.sendTo(rec, { k: 'reject', reason: 'ver', ver: GAME_VERSION, srv: srv ? 1 : 0 });
+                this.status((srv ? 'Gracz' : 'Kolega') + ' ma inną wersję gry (' + cleanName(d.ver) + ').', true);
+                if (srv && verNum(d.ver) > verNum(GAME_VERSION)) Server.updNow();   // v267: gracz ma nowszą wersję – serwer sprawdza od razu, nie czeka 5 minut
                 setTimeout(() => { try { rec.conn.close(); } catch (e) {} }, 600);
                 return;
             }
@@ -3161,7 +3171,7 @@ window.onerror = function(msg, src, line, col, err) {
             if (L.size > 900) { for (const k of L.keys()) { if (k < t - 900) L.delete(k); else break; } }
         },
         beginJoin(d) {
-            Welcome.fresh = false;
+            Welcome.fresh = false; this.verWait = null;
             this.active = true; this.starting = false;
             this.srv = !!d.srv;
             this.slot = d.slot | 0;
@@ -9764,6 +9774,7 @@ window.onerror = function(msg, src, line, col, err) {
             this.ui(true);
         },
         // ---------- nowa wersja gry na stronie (link) – serwer zapisuje świat i przechodzi na nią sam ----------
+        updNow() { const t = Date.now(); if (t - (this._updAt || 0) < 15000) return; this._updAt = t; this.updCheck(); },   // v267: gdy dobija się gracz z nowszą wersją
         updCheck() {
             if (!this.on || !/^https?:$/.test(location.protocol)) return;
             fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
