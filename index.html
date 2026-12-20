@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v275</title>
+    <title>Gra Idle Drwal v276</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v275';
+    const GAME_VERSION = 'v276';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -4047,7 +4047,7 @@ window.onerror = function(msg, src, line, col, err) {
             addZone({ key: 'brewIn', x: TAV.BREW_IN[0], z: TAV.BREW_IN[1], w: 2.6, h: 2.6, color: 0xF4D03F, pay: false, icon: 'wheat', label: () => 'PSZENICA', visible: () => !!T.brew.own });
             addZone({ key: 'brewWater', x: TAV.BREW_WIN[0], z: TAV.BREW_WIN[1], w: 2.6, h: 2.6, color: 0x64B5F6, pay: false, icon: 'water', label: () => 'WODA', visible: () => !!T.brew.own });
             addZone({ key: 'brewOut', x: TAV.BREW_OUT[0], z: TAV.BREW_OUT[1], w: 2.8, h: 2.6, color: 0xFFB74D, pay: false, icon: 'beer', label: () => 'PIWO', visible: () => !!T.brew.own });
-            addZone({ key: 'spice', x: TAV.SPICE[0], z: TAV.SPICE[1], w: 3.8, h: 3.8, color: 0x8BC34A, pay: false, icon: 'herb', label: () => 'PRZYPRAWY', visible: () => !!(state.tavern && state.tavern.kominekBuilt) });
+            addZone({ key: 'spice', x: TAV.SPICE[0], z: TAV.SPICE[1], w: 3.8, h: 3.8, color: 0x8BC34A, pay: false, icon: 'spice', label: () => 'PRZYPRAWY', visible: () => !!(state.tavern && state.tavern.kominekBuilt) });
             R.kasaZone = addZone({ key: 'kasa', x: TAV.KASA[0], z: TAV.KASA[1], w: 3.4, h: 3.4, color: 0xFFD54F, pay: false, icon: 'kasa', label: () => 'KASA', visible: () => tablesOwned() >= 1 });
         }
         function syncZones() {
@@ -5084,7 +5084,7 @@ window.onerror = function(msg, src, line, col, err) {
                 if (z.key === 'brewIn') { z.tp.update(null, 'PSZENICA', null, [{ i: 'wheat', t: T.brew.in + '/' + TAV.BREW_CAP_IN, c: T.brew.in ? null : '#FF8A80' }]); continue; }
                 if (z.key === 'brewWater') { z.tp.update(null, 'WODA', null, [{ i: 'water', t: (T.brew.water | 0) + '/' + TAV.BREW_W_CAP, c: (T.brew.water | 0) ? null : '#FF8A80' }]); continue; }
                 if (z.key === 'brewOut') { z.tp.update('beer', 'PIWO', T.brew.out > 0 ? String(T.brew.out) : 'GOTOWE'); continue; }
-                if (z.key === 'spice') { const sp = T.spice | 0, none = !sp && !(T.spiceLeft | 0); z.tp.update('herb', 'PRZYPRAWY', null, [{ i: 'herb', t: none ? 'BRAK!' : sp + '/' + spiceCap(), c: none ? '#FF8A80' : null }]); continue; }
+                if (z.key === 'spice') { const sp = T.spice | 0, none = !sp && !(T.spiceLeft | 0); z.tp.update('spice', 'PRZYPRAWY', null, [{ i: 'spice', t: none ? 'BRAK!' : sp + '/' + spiceCap(), c: none ? '#FF8A80' : null }]); continue; }
                 z.tp.update(z.icon, z.label(), String(Math.max(0, z.total() - z.paid())), z.rk ? Req.lines(z.rk) : null, true);
             }
             if (R.sign) {
@@ -5707,6 +5707,16 @@ window.onerror = function(msg, src, line, col, err) {
                 .forEach(([x, y, a], i) => leaf(x, y + 6, a, 13, i % 2 ? '#558B2F' : '#7CB342'));
             rr(c, -12, 16, 24, 9, 3); fillOl(c, '#C62828', 3);
         };
+        // v276: PRZYPRAWY (gotowe zioła) – lniany woreczek ze sznurkiem, z wierzchu listki, w środku ziarenka
+        D.spice = c => {
+            const leaf = (x, y, a, s, col) => { c.save(); c.translate(x, y); c.rotate(a); ell(c, 0, -s, s * 0.45, s); fillOl(c, col, 2.5); c.restore(); };
+            [[-13, -20, -0.65], [0, -27, 0], [13, -20, 0.65]].forEach(([x, y, a], i) => leaf(x, y, a, 13, i % 2 ? '#558B2F' : '#7CB342'));
+            c.beginPath(); c.moveTo(-20, -12); c.quadraticCurveTo(-48, 10, -36, 36); c.quadraticCurveTo(0, 50, 36, 36); c.quadraticCurveTo(48, 10, 20, -12); c.closePath(); fillOl(c, '#C49A6C', 4);
+            c.beginPath(); c.moveTo(-20, -12); c.lineTo(-26, -27); c.lineTo(-9, -17); c.lineTo(0, -29); c.lineTo(9, -17); c.lineTo(26, -27); c.lineTo(20, -12); c.closePath(); fillOl(c, '#C49A6C', 3.5);
+            rr(c, -23, -17, 46, 8, 3); fillOl(c, '#6D4C41', 2.5);
+            c.fillStyle = 'rgba(255,255,255,0.25)'; c.beginPath(); c.ellipse(-16, 12, 6, 14, -0.3, 0, 6.283); c.fill();
+            c.fillStyle = '#8D3B2A'; [[-6, 14], [6, 22], [15, 10], [3, 5], [-12, 28], [13, 31]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 3.2, 0, 6.283); c.fill(); });
+        };
         D.stone = c => {
             const rock = (pts, col) => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); fillOl(c, col, 3.5); };
             rock([[-44, 34], [-40, 6], [-22, -6], [-4, 2], [0, 34]], '#8D8D8D');
@@ -5903,7 +5913,6 @@ window.onerror = function(msg, src, line, col, err) {
             c.beginPath(); c.moveTo(-18, 44); c.lineTo(-18, 2); c.quadraticCurveTo(0, -14, 18, 2); c.lineTo(18, 44); c.closePath(); c.fillStyle = '#1B1B1B'; c.fill();
             c.strokeStyle = '#6D4C2F'; c.lineWidth = 7; c.beginPath(); c.moveTo(-20, 44); c.lineTo(-20, -2); c.lineTo(20, -2); c.lineTo(20, 44); c.stroke();
         };
-        D.spice = D.herb;
         D.star = c => {
             c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 18 : 44; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
             c.closePath(); fillOl(c, '#FFD54F', 4);
@@ -6144,7 +6153,7 @@ window.onerror = function(msg, src, line, col, err) {
         };
         // stare nazwy z gry
         const ALIAS = { plank2d: 'plank', snopek2d: 'snop', sawmill: 'saw', fishingRod: 'rod', fish2d: 'fish', mill2d: 'mill', threshing: 'mill',
-            wood2d: 'wood', twine2d: 'twine', plant2d: 'plant', plants: 'plant', herbs: 'herb', planks: 'plank', roastedFish: 'rfish', wheatBags: 'wbag',
+            wood2d: 'wood', twine2d: 'twine', plant2d: 'plant', plants: 'plant', herbs: 'spice', planks: 'plank', roastedFish: 'rfish', wheatBags: 'wbag',
             snopki: 'snop', kominek: 'grill', coins: 'coin', '🍽️': 'table', '🏠': 'house', '🏗️': 'deck', '🔥': 'grill', '🤵': 'waiter', '🧺': 'porter',
             '🎻': 'music', '🍺': 'beer', '🌾': 'wheat', '💧': 'water' };
         function has(t) { return !!D[ALIAS[t] || t]; }
@@ -6281,7 +6290,7 @@ window.onerror = function(msg, src, line, col, err) {
         herbs: 'playerBackpackHerbs', water: 'playerBackpackWater', plants: 'playerBackpackPlants', wheat: 'playerBackpackWheat',
         fish: 'playerBackpackFish', roastedFish: 'playerBackpackRoastedFish', wheatBags: 'playerBackpackWheatBags', beer: 'playerBackpackBeer',
         snopki: 'playerBackpackSnopki', gems: 'playerBackpackGems' };
-    const RES_ICON = { wood: 'wood', planks: 'plank', stone: 'stone', twine: 'twine', herbs: 'herb', water: 'water', plants: 'plant', wheat: 'wheat', coins: 'coin', fish: 'fish' };
+    const RES_ICON = { wood: 'wood', planks: 'plank', stone: 'stone', twine: 'twine', herbs: 'spice', water: 'water', plants: 'plant', wheat: 'wheat', coins: 'coin', fish: 'fish' };
     function haveRes(res) { return res === 'water' ? (state.water ? state.water.collected : 0) : res === 'crystal' ? (state.player.crystal || 0) + (state.player.gems || 0) : (state.player[res] || 0); }   // v243: kryształy z kopalni też
     function takeRes(res) { if (res === 'water') { if (state.water) state.water.collected--; } else state.player[res]--; }
     // gracz blokuje zbieranie danego towaru (klik w wierszu plecaka)
@@ -6650,7 +6659,8 @@ window.onerror = function(msg, src, line, col, err) {
                     if (now < p.t || zzzOn('cp:' + p.k)) break;   // v236: śpi
                     p.t = now + 1.0;
                     if (isStone) { if (state.skup.expansions >= 1 && worldObjects.visualStoneOutStack.length > STONE_KEEP && getOrAllocateSkupSlot('stone') !== -1) { p.tgt = 'stones'; p.st = 'GO'; } break; }
-                    if (fac.input >= inCap(p.k, MAX_IN)) break;   // v243: większy magazyn
+                    p.shed = 0;
+                    if (fac.input >= inCap(p.k, MAX_IN)) { if (!(p.d.src === 'tree' && typeof Shed !== 'undefined' && Shed.room())) break; p.shed = 1; }   // v243: większy magazyn; v276: piła pełna – bale do składziku
                     if (p.d.src === 'tree') { const t = pickTree(p); if (t) { p.tgt = t; p.st = 'GO'; } }
                     else if (p.d.src === 'grass') { const q = pickPlant(p); if (q) { p.tgt = q; p.st = 'GO'; } }
                     else if (worldObjects.visualWheatStack && worldObjects.visualWheatStack.length > 0 && worldObjects.wheatOutZone) { p.tgt = 'pile'; p.st = 'GO'; }
@@ -6702,11 +6712,12 @@ window.onerror = function(msg, src, line, col, err) {
                     break;
                 }
                 case 'BACK':
-                    if (walk(p, isStone ? ip.x - 3.2 : ip.x, isStone ? ip.z : ip.z + 1.6, sp)) { p.st = 'DROP'; p.t = now + 0.2; }
+                    { const sd = p.shed ? Shed.drop() : null;
+                      if (walk(p, sd ? sd.x : isStone ? ip.x - 3.2 : ip.x, sd ? sd.z : isStone ? ip.z : ip.z + 1.6, sp)) { p.st = 'DROP'; p.t = now + 0.2; } }
                     break;
                 case 'DROP':
                     if (now < p.t) break;
-                    if (p.carry.length) { if (isStone) { if (!deliverSkup(p)) { p.t = now + 1.0; break; } } else deliverOne(p); p.t = now + 0.16; }
+                    if (p.carry.length) { if (isStone) { if (!deliverSkup(p)) { p.t = now + 1.0; break; } } else if (p.shed) Shed.put(p); else deliverOne(p); p.t = now + 0.16; }
                     else { p.st = 'HOME'; p.t = now + 0.6; }
                     break;
             }
@@ -8554,7 +8565,7 @@ window.onerror = function(msg, src, line, col, err) {
     const STALL_FAC = {
         sawmill: { name: 'PIŁA', item: 'planks', price: 3, dx: 8.4, dz: 0, icon: 'plank' },
         sickle: { name: 'SIERP', item: 'twine', price: 3, dx: 0, dz: 5.4, icon: 'twine' },
-        herb: { name: 'ZIOŁA', item: 'herbs', price: 3, dx: 8.4, dz: 0, icon: 'herb' },
+        herb: { name: 'ZIOŁA', item: 'herbs', price: 3, dx: 8.4, dz: 0, icon: 'spice' },
         threshing: { name: 'MŁYN', item: 'wheatBags', price: 6, dx: 8.4, dz: 0, icon: 'wbag' }
     };
     const STALL_COST = 1500, STALL_MINS = [0, 5, 10, 20];
@@ -12020,7 +12031,7 @@ window.onerror = function(msg, src, line, col, err) {
         hunttw: { icon: 'meat', name: () => 'Nowa ambona', desc: () => 'Kolejny myśliwy – więcej dziczyzny (ambon: ' + (1 + (state.w2.hunt.tw | 0)) + '/' + (1 + TOWERS.length) + ')' },
         hunter: { icon: 'helper', name: () => 'Pomocnik: myśliwy', desc: () => 'Myśliwy sam poluje z ambony' },
         brewx: { icon: 'wheat', name: () => 'MAKS pszenicy w browarze', desc: () => 'Więcej miejsca na pszenicę przy browarze' },
-        spicex: { icon: 'herb', name: () => 'MAKS przypraw', desc: () => 'Więcej miejsca na przyprawy w karczmie' }
+        spicex: { icon: 'spice', name: () => 'MAKS przypraw', desc: () => 'Więcej miejsca na przyprawy w karczmie' }
     };
     const upLeft = rk => Req.left(rk);
     const upHave = rk => { const l = upLeft(rk); return Object.keys(l).every(r => haveRes(r) >= l[r]); };
@@ -13099,15 +13110,18 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // =====================================================================
     // v261: domek z bali (drewno i kamień z naszej kopalni – bez cegieł i farb), ok. 2× większy
     const MHOME = { DX: 1.0, DZ: -4.6 };
-    function masonHouseMesh(kind) {
-        kind = kind || 'mason';
-        return bakeItem('cabin3_' + kind, () => {
+    // v276: poziomy domu pomocnika: 1 szałas, 2 drewniany dom, 3 dom na kamiennym fundamencie z kominem, 4 dom z kamienia
+    function masonHouseMesh(kind, lv) {
+        kind = kind || 'mason'; lv = lv | 0;
+        if (lv === 1) return szalasMesh(kind);
+        return bakeItem('cabin3_' + kind + (lv ? '_' + lv : ''), () => {
             const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
             const logA = M(0x8B5A2B), logB = M(0x7A4E25), endM = M(0xC9A06B), dark = M(0x4E342E), doorM = M(0x6B4423), hole = M(0x2B1D12),
-                  shut = M(0x7A4E25), gab = M(0x9C6B3C), roofM = M(kind === 'mine' ? 0x46535A : 0x5D4037), shing = M(kind === 'mine' ? 0x5F7480 : 0x795548), stoneM = M(0x9E9A90), stone2 = M(0x8E8A80), blk = M(0xB4B2A9);
+                  shut = M(0x7A4E25), gab = M(0x9C6B3C), stoneM = M(0x9E9A90), stone2 = M(0x8E8A80), blk = M(0xB4B2A9);
             const add = (g, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); r.add(o); return o; };
-            const ST = kind === 'tent2', W = 3.8, D = 3.0, R = 0.17, Y0 = ST ? 0.62 : 0.3, STEP = 0.32, ROWS = 7;   // v265: tent2 – na kamiennym fundamencie z bloków
-            const SW = kind === 'mine', WT = SW ? 0.26 : R;   // v270: chata górnika z polnych kamieni (w kolorach skał przy kopalni)
+            const ST = lv ? lv === 3 : kind === 'tent2', W = 3.8, D = 3.0, R = 0.17, Y0 = ST ? 0.62 : 0.3, STEP = 0.32, ROWS = 7;   // v265: tent2 – na kamiennym fundamencie z bloków
+            const SW = lv ? lv === 4 : kind === 'mine', WT = SW ? 0.26 : R;   // v270: chata z polnych kamieni (w kolorach skał); v276: 4. poziom każdego domu
+            const roofM = M(SW ? 0x46535A : 0x5D4037), shing = M(SW ? 0x5F7480 : 0x795548);
             const logG = new THREE.CylinderGeometry(R, R, 1, 8), capG = new THREE.CylinderGeometry(R * 0.8, R * 0.8, 0.03, 8);
             const log = (len, x, y, z, alongX, m) => {
                 const o = add(logG, m, x, y, z, alongX ? 0 : Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); o.scale.set(1, len, 1);
@@ -13213,9 +13227,10 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         render() {
             const d = WSHOPS.mason, S = state.w2.ws_mason; if (!d || !S) return;
             const st = state.w2.stalls2 && state.w2.stalls2.mason, stOwn = !!(st && st.own);
-            const show = !!S.own && d.vis() && !!S.hlp && homeBuilt('mason'), R = this.R;   // v265: domek to osobne ulepszenie po pomocniku
+            const show = !!S.own && d.vis() && !!S.hlp && homeBuilt('mason'), R = this.R, lv = homeLvl('mason');   // v265: domek to osobne ulepszenie po pomocniku
             if (!show && !R.h) return;
-            if (!R.h) { R.h = masonHouseMesh(); scene.add(R.h); R.a = masonAwningMesh(); scene.add(R.a); }
+            if (!R.a) { R.a = masonAwningMesh(); scene.add(R.a); }
+            if (show && R.lv !== lv) { if (R.h && R.h.parent) R.h.parent.remove(R.h); R.h = masonHouseMesh('mason', lv); scene.add(R.h); R.lv = lv; }   // v276: etapy domu
             const x = d.X + MHOME.DX, z = d.Z + MHOME.DZ;
             R.h.visible = show; R.a.visible = show && stOwn;
             R.h.position.set(x, 0, z); R.a.position.set(x, 0, z);
@@ -13264,30 +13279,41 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         };
     }
     // v265: DOMEK to osobne ulepszenie po pomocniku (menu ROZBUDOWA: bale drewna i deski); markiza z kupcami – dopiero przy domku
-    const HOME_KEYS = ['mason', 'sawmill', 'sickle', 'herb', 'fishing', 'wheat', 'hunt', 'mine'], HOME_NEED = { wood: 100, planks: 50 };
-    function homeBuilt(k) { const H = state.w2 && state.w2.homes; return !!(H && H[k]); }
+    const HOME_KEYS = ['mason', 'sawmill', 'sickle', 'herb', 'fishing', 'wheat', 'hunt', 'mine'];
+    // v276: 4 ETAPY DOMU POMOCNIKA – szałas, drewniany dom, kamienny fundament z kominem, dom z kamienia (bez siana i słomy)
+    const HOME_LV = [
+        { name: 'Szałas', need: { wood: 40, planks: 15 }, toast: '🛖 Szałas pomocnika stoi!' },
+        { name: 'Drewniany dom', need: { wood: 150, planks: 100 }, toast: '🏠 Drewniany dom pomocnika stoi!' },
+        { name: 'Kamienny fundament i komin', need: { stone: 120, herbs: 40, blocks: 20 }, toast: '🧱 Dom pomocnika na kamiennym fundamencie – z kominem!' },
+        { name: 'Dom z kamienia', need: { blocks: 100, stone: 150, planks: 60 }, toast: '🏰 Dom pomocnika z kamienia stoi!' }
+    ];
+    function homeLvl(k) { const H = state.w2 && state.w2.homes; return H ? Math.max(0, Math.min(4, H[k] | 0)) : 0; }
+    function homeBuilt(k) { return homeLvl(k) >= 1; }
     function homeHired(k) { return k === 'mason' ? !!(state.w2 && state.w2.ws_mason && state.w2.ws_mason.hlp) : !!(homeOf(k) && homeOf(k).hired()); }
     const homeStall = k => k === 'sawmill' || k === 'sickle' || k === 'herb' ? state.w2.stalls && state.w2.stalls[k] : state.w2.stalls2 && state.w2.stalls2[k];
     w2mod({
         key: 'homes',
-        defaults() { const o = { mig: 0, mig2: 0 }; HOME_KEYS.forEach(k => { o[k] = 0; }); return o; },
-        restore(v) { const o = mergeNum(this.defaults(), v); HOME_KEYS.forEach(k => { o[k] = o[k] ? 1 : 0; }); o.mig = o.mig ? 1 : 0; o.mig2 = o.mig2 ? 1 : 0; state.w2.homes = o; },
+        defaults() { const o = { mig: 0, mig2: 0, mig3: 0 }; HOME_KEYS.forEach(k => { o[k] = 0; }); return o; },
+        restore(v) { const o = mergeNum(this.defaults(), v); HOME_KEYS.forEach(k => { o[k] = Math.max(0, Math.min(4, o[k] | 0)); }); o.mig = o.mig ? 1 : 0; o.mig2 = o.mig2 ? 1 : 0; o.mig3 = o.mig3 ? 1 : 0; state.w2.homes = o; },
         // stary zapis: gdzie była już markiza (stragan), domek zostaje – kupcy dalej przychodzą (v270: też stragan kopalni)
         update() {
             const H = state.w2.homes; if (!H) return;
             if (!H.mig) { H.mig = 1; H.mig2 = 1; HOME_KEYS.forEach(k => { const st = homeStall(k); if (st && st.own) H[k] = 1; }); }
             if (!H.mig2) { H.mig2 = 1; const st = homeStall('mine'); if (st && st.own) H.mine = 1; }
+            // v276: dotychczasowy domek z bali to 2. etap (drewniany dom); kamienna chata górnika – 4. etap (dom z kamienia)
+            if (!H.mig3) { H.mig3 = 1; HOME_KEYS.forEach(k => { if (H[k] === 1) H[k] = k === 'mine' ? 4 : 2; }); }
         },
         R: null,
         reset() { this.R = {}; },
         render() {
             for (const k in HOMES) {
-                const H = HOMES[k], A = homeAt(k), show = !!A && homeBuilt(k) && H.vis(); let o = this.R[k];
+                const H = HOMES[k], A = homeAt(k), lv = homeLvl(k), show = !!A && lv >= 1 && H.vis(); let o = this.R[k];
                 if (!show && !o) continue;
-                if (!o) { o = this.R[k] = { h: masonHouseMesh(k), a: masonAwningMesh() }; scene.add(o.h); scene.add(o.a); }
+                if (!o) { o = this.R[k] = { h: null, lv: -1, a: masonAwningMesh() }; scene.add(o.a); }
+                if (show && o.lv !== lv) { if (o.h && o.h.parent) o.h.parent.remove(o.h); o.h = masonHouseMesh(k, lv); scene.add(o.h); o.lv = lv; }   // v276: dom rośnie z etapem
                 const st = H.stall(), aw = show && !!(st && st.own);
-                o.h.visible = show; o.a.visible = aw;
-                if (A) { o.h.position.set(A.c.x, 0, A.c.z); o.a.position.set(A.c.x, 0, A.c.z); }
+                if (o.h) o.h.visible = show; o.a.visible = aw;
+                if (A) { if (o.h) o.h.position.set(A.c.x, 0, A.c.z); o.a.position.set(A.c.x, 0, A.c.z); }
             }
         }
     });
@@ -13368,11 +13394,13 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         const PANEL = { mason: 'ws_mason' };
         HOME_KEYS.forEach(k => {
             const rk = 'home_' + k;
-            Req.def(rk, { lvl: () => homeBuilt(k) ? 1 : 0, need: () => HOME_NEED });
-            SHOP_ITEMS.push(matItem({ k: 'x_home_' + k, ext: true, icon: 'house', name: 'Domek pomocnika', ownText: '✔ stoi',
-                desc: () => homeBuilt(k) ? 'Domek z bali stoi. Z markizą kupcy przychodzą prosto tutaj' : 'Domek z bali obok zakładu. Potem dokupisz markizę – kupcy przyjdą prosto do domku. Surowce oddajesz przyciskami obok, po trochu' },
-                { rk: () => rk, base: () => homeBuilt(k) ? 'own' : !homeHired(k) ? 'lock' : 'ok', lock: () => 'najpierw pomocnik', coins: () => 0,
-                  pay: () => { state.w2.homes[k] = 1; if (curCtx === localCtx()) showToast('🏠 Domek pomocnika stoi! Teraz możesz kupić markizę – kupcy przyjdą do domku'); } }));
+            Req.def(rk, { lvl: () => homeLvl(k), need: () => (HOME_LV[homeLvl(k)] || HOME_LV[3]).need });
+            SHOP_ITEMS.push(matItem({ k: 'x_home_' + k, ext: true, icon: 'house', ownText: '✔ dom z kamienia',
+                get name() { const l = homeLvl(k); return 'Dom pomocnika: ' + (l >= 4 ? 'z kamienia' : HOME_LV[l].name.toLowerCase()); },
+                desc: () => { const l = homeLvl(k); if (l >= 4) return 'Pomocnik mieszka w domu z kamienia (etap 4 z 4)' + (homeStall(k) && homeStall(k).own ? '. Z markizą kupcy przychodzą prosto tutaj' : '');
+                    return (l ? 'Teraz: ' + HOME_LV[l - 1].name.toLowerCase() + '. ' : '') + 'Etap ' + (l + 1) + ' z 4. Surowce oddajesz przyciskami obok, po trochu' + (l === 0 ? '. Przy domu dokupisz markizę – kupcy przyjdą prosto do niego' : ''); } },
+                { rk: () => rk, base: () => homeLvl(k) >= 4 ? 'max' : !homeHired(k) ? 'lock' : 'ok', lock: () => 'najpierw pomocnik', coins: () => 0,
+                  pay: () => { const l = homeLvl(k); if (l >= 4) return; state.w2.homes[k] = l + 1; if (curCtx === localCtx()) showToast(HOME_LV[l].toast + (l === 0 ? ' Teraz możesz kupić markizę – kupcy przyjdą do domu' : '')); } }));
             const D = FAC_UI[PANEL[k] || k]; if (!D) return;
             const i = D.it.indexOf(AFTER[k]); D.it.splice(i >= 0 ? i + 1 : 0, 0, 'x_home_' + k); PANEL_ONLY.add('x_home_' + k);
         });
@@ -13603,7 +13631,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     { const GN = {
           sawmill: ['deski', 'desek', 'plank', 'sawmill', ['x_cap_sawmill', 'x_spd_sawmill'], () => !!(facilities.sawmill && facilities.sawmill.unlocked), 'najpierw kup piłę', 'piła stoi'],
           sickle: ['dratwa', 'dratwy', 'twine', 'sickle', ['x_cap_sickle', 'x_spd_sickle'], () => !!(facilities.sickle && facilities.sickle.unlocked), 'najpierw kup sierp', 'sierp stoi'],
-          herb: ['zioła', 'ziół', 'herb', 'herb', ['x_cap_herb', 'x_spd_herb'], () => !!(facilities.herb && facilities.herb.unlocked), 'najpierw kup suszarnię', 'suszarnia stoi'],
+          herb: ['zioła', 'ziół', 'spice', 'herb', ['x_cap_herb', 'x_spd_herb'], () => !!(facilities.herb && facilities.herb.unlocked), 'najpierw kup suszarnię', 'suszarnia stoi'],
           threshing: ['worki i snopki', 'worków i snopków', 'wbag', 'threshing', ['x_cap_threshing', 'x_up_mill2', 'x_spd_threshing'], () => !!(facilities.threshing && facilities.threshing.unlocked), 'najpierw kup młyn', 'młyn stoi'],
           campfire: ['pieczone ryby', 'pieczonych ryb', 'rfish', 'campfire', ['x_cap_campfire', 'x_spd_campfire'], () => !!(facilities.campfire && facilities.campfire.unlocked), 'najpierw kup ognisko', 'ognisko stoi'],
           wheat: ['pszenica', 'pszenicy', 'wheat', 'wheat', ['x_up_fieldx', 'x_spd_wheat'], () => !!(state.wheatField && state.wheatField.helperUnlocked), 'najpierw pomocnik na polu', 'pomocnik nie zbiera'],
@@ -13817,6 +13845,162 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 });
             } });
     }
+
+    // =====================================================================
+    // v276: SZAŁAS – 1. etap domu pomocnika: stożek z żerdzi przykryty gałęziami, z wejściem od frontu
+    // =====================================================================
+    function szalasMesh(kind) {
+        return bakeItem('szalas_' + (kind || 'x'), () => {
+            const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
+            const add = (g, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); r.add(o); return o; };
+            const pole = M(0x8B5A2B), bark = M(0x6D4C41), leafA = M(0x6E7F3A), leafB = M(0x5B6B2E), leafC = M(0x7D8B44), hole = M(0x2B1D12), ground = M(0x7A6A4F);
+            const BW = 1.55, L = 1.45, H = 2.35, ang = Math.atan2(H, BW), S = Math.hypot(BW, H);
+            // dwie połacie z gałęzi (kalenica wzdłuż z, wejście od frontu +z)
+            [-1, 1].forEach(sg => {
+                add(new THREE.BoxGeometry(S + 0.25, 0.14, 2 * L + 0.3), leafA, sg * BW / 2, H / 2, 0, 0, 0, -sg * ang);
+                for (let i = 0; i < 4; i++) { const t = 0.18 + i * 0.22; add(new THREE.BoxGeometry(0.5, 0.1, 2 * L + 0.36), i % 2 ? leafB : leafC, sg * BW * (1 - t), H * t + 0.07, 0, 0, 0, -sg * ang); }
+            });
+            // żerdzie na szczycie (krzyżują się nad kalenicą) i kalenica
+            [-L, L].forEach(z => [-1, 1].forEach(sg => { const o = add(new THREE.CylinderGeometry(0.06, 0.07, S + 0.7, 6), pole, sg * (BW / 2 - 0.12), H / 2 + 0.15, z + (z > 0 ? 0.12 : -0.12)); o.rotation.z = sg * (Math.PI / 2 - ang); }));
+            const rid = add(new THREE.CylinderGeometry(0.07, 0.07, 2 * L + 0.6, 6), bark, 0, H + 0.05, 0, Math.PI / 2, 0, 0);
+            // tył zamknięty gałęziami, z przodu ciemne wejście
+            const tri = (z, m, s) => { const sh = new THREE.Shape(); sh.moveTo(-BW * s, 0); sh.lineTo(BW * s, 0); sh.lineTo(0, H * s); sh.lineTo(-BW * s, 0); const o = new THREE.Mesh(new THREE.ShapeGeometry(sh), m); o.position.set(0, 0, z); r.add(o); return o; };
+            tri(-L + 0.02, leafB, 0.98).rotation.y = Math.PI;
+            tri(L - 0.05, hole, 0.62);
+            [-1, 1].forEach(sg => add(new THREE.BoxGeometry(0.5, 1.1, 0.08), leafC, sg * 0.78, 0.55, L + 0.02, 0, 0, sg * 0.5));
+            // kilka gałązek i dwa bale obok wejścia, wydeptana ziemia
+            add(new THREE.CylinderGeometry(1.9, 1.9, 0.02, 14), ground, 0, 0.01, 0.4);
+            [[1.75, 0.95], [1.85, 0.6]].forEach(([x, z], i) => add(new THREE.CylinderGeometry(0.15, 0.15, 1.1, 8), pole, x, 0.16 + i * 0.02, z, Math.PI / 2, 0.15 * i, 0));
+            [[-1.7, 0.9, 0.5], [-1.95, 0.4, -0.3]].forEach(([x, z, a]) => add(new THREE.CylinderGeometry(0.03, 0.04, 0.9, 5), bark, x, 0.08, z, Math.PI / 2, a, 0));
+            r.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+            return r;
+        });
+    }
+
+    // =====================================================================
+    // v276: SKŁADZIK DREWNA przy domu stolarza (piła). Gdy piła ma pełną ramkę, tragarz drewna dalej ścina
+    // i odkłada bale pod daszek składziku. Gracz wchodzi na składzik i bierze stamtąd drewno na plecy.
+    // =====================================================================
+    GOT.shed = [300, 100];   // v276: składzik mieści 300 bali (+100 za ulepszenie)
+    const SHED = { W: 2.6, D: 3.0, DX: -3.55 };
+    const Shed = {
+        vis() { return !!(facilities.sawmill && facilities.sawmill.unlocked && homeAt('sawmill')); },   // ramka stoi od zakupu piły; bale znosi tragarz drewna
+        at() { const A = homeAt('sawmill'); return A ? { x: A.c.x + SHED.DX, z: A.c.z } : null; },
+        cap() { return gotCap('shed'); },
+        n() { return (state.w2.shed && state.w2.shed.n) | 0; },
+        room() { return this.vis() && this.n() < this.cap(); },
+        drop() { const a = this.at(); return a ? { x: a.x - SHED.W / 2 - 0.7, z: a.z + 0.6 } : null; },
+        // tragarz odkłada bal (symulacja: licznik; obraz: bal leci pod daszek i znika w stosie)
+        put(p) {
+            const m = p.carry.pop(), a = this.at(); if (!m) return;
+            const S = state.w2.shed; S.n = Math.min(this.cap(), (S.n | 0) + 1);
+            const sp = new THREE.Vector3(); m.getWorldPosition(sp); if (m.parent) m.parent.remove(m); scene.add(m); m.position.copy(sp); m.visible = true;
+            const tg = a ? new THREE.Vector3(a.x, 0.6, a.z) : sp.clone();
+            spawnJumpAnimation(m, sp, () => tg, 0.35, 1.2, () => { if (m.parent) m.parent.remove(m); });
+        }
+    };
+    function shedMesh() {
+        return bakeItem('shed276', () => {
+            const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
+            const add = (g, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); r.add(o); return o; };
+            const post = M(0x6D4C41), roof = M(0x8D6E63), roof2 = M(0x795548), floor = M(0x5D4037);
+            const HW = SHED.W / 2, HD = SHED.D / 2, YI = 2.75, YO = 2.05;
+            // słupki: wyższe przy domu (prawa strona), niższe na zewnątrz
+            [[HW - 0.1, YI], [-HW + 0.1, YO]].forEach(([x, h]) => [-HD + 0.12, HD - 0.12].forEach(z => add(new THREE.BoxGeometry(0.16, h, 0.16), post, x, h / 2, z)));
+            [HW - 0.1, -HW + 0.1].forEach((x, i) => add(new THREE.BoxGeometry(0.14, 0.14, SHED.D), post, x, (i ? YO : YI) - 0.05, 0));
+            // daszek z desek opadający od domu
+            const run = SHED.W + 0.5, drop = YI - YO, th = Math.atan2(drop, run), len = Math.hypot(run, drop);
+            add(new THREE.BoxGeometry(len, 0.08, SHED.D + 0.5), roof, 0, (YI + YO) / 2 + 0.06, 0, 0, 0, th);
+            for (let i = 0; i < 6; i++) { const z = -HD - 0.2 + i * ((SHED.D + 0.4) / 5); add(new THREE.BoxGeometry(len + 0.02, 0.03, 0.08), roof2, 0, (YI + YO) / 2 + 0.11, z, 0, 0, th); }
+            // podest pod bale
+            [-0.8, 0, 0.8].forEach(x => add(new THREE.BoxGeometry(0.2, 0.1, SHED.D - 0.3), floor, x, 0.05, 0));
+            r.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+            return r;
+        });
+    }
+    w2mod({
+        key: 'shed',
+        defaults() { return { n: 0 }; },
+        restore(v) { state.w2.shed = { n: Math.max(0, Math.min(10000, (v && v.n) | 0)) }; },
+        R: null,
+        reset() { this.R = { g: null, logs: [], f: null }; },
+        build() { this.R.f = mkFrame(0, 0, SHED.W + 0.2, SHED.D + 0.2, 0x8D6E63); this.R.f.vis = false; },
+        playerStep(now, pos) {
+            const S = state.w2.shed; if (!S || (S.n | 0) <= 0 || !Shed.vis()) return;
+            const a = Shed.at(); if (!a || !inRect(pos, a.x, a.z, SHED.W + 0.4, SHED.D + 0.4)) return;
+            if (PB('wood') || getTotalPlayerItems() >= config.maxPlayerItems) return;
+            const T = state.timers; if (now <= (T.nextShed || 0)) return;
+            T.nextShed = now + 0.12;
+            S.n--;
+            state.player.wood++;   // jak przy ścinaniu: bal leci na plecy
+            const m = new THREE.Mesh(geoLog, matLog), sp = new THREE.Vector3(a.x, 0.7, a.z); m.position.copy(sp); scene.add(m);
+            const idx = worldObjects.playerBackpackWood.length; worldObjects.playerBackpackWood.push(m);
+            const pg = playerGroup;
+            spawnJumpAnimation(m, sp, () => { const l = getPlayerWoodPos(idx); pg.localToWorld(l); return l; }, 0.4, 2, () => { pg.add(m); m.position.copy(getPlayerWoodPos(idx)); m.rotation.set(0, 0, 0); });
+        },
+        render() {
+            const R = this.R, vis = Shed.vis(), a = vis ? Shed.at() : null;
+            if (R.f) R.f.vis = !!a;
+            if (!a) { if (R.g) R.g.visible = false; return; }
+            if (!R.g || R.g.parent !== scene) { R.g = new THREE.Group(); R.g.add(shedMesh()); scene.add(R.g); R.logs = []; }
+            R.g.visible = true; R.g.position.set(a.x, 0, a.z);
+            if (R.f) { R.f.zone.position.set(a.x, R.f.zone.position.y, a.z); R.f.tp.mesh.position.set(a.x, 0.06, a.z); }
+            // stos bali: 6 w rzędzie, warstwami (widać najwyżej 36)
+            const n = Shed.n(), show = Math.min(36, n);
+            while (R.logs.length < show) { const i = R.logs.length, m = new THREE.Mesh(geoLog, matLog); m.rotation.x = Math.PI / 2; m.scale.set(1.15, 1.9, 1.15); m.position.set(-0.85 + (i % 6) * 0.34 + (Math.floor(i / 6) % 2) * 0.12, 0.25 + Math.floor(i / 6) * 0.27, 0); m.castShadow = true; R.g.add(m); R.logs.push(m); }
+            while (R.logs.length > show) { const m = R.logs.pop(); R.g.remove(m); }
+            if (R.f) R.f.tp.update(n ? [] : ['SKŁADZIK', 'drewno'], n ? null : 'wood');
+            if (n) FloatLab.show('shedlab', a.x, 3.3, a.z, 'wood', n + '/' + Shed.cap(), 0.85);
+        }
+    });
+    // większy składzik – w menu PIŁY
+    SHOP_ITEMS.push({ k: 'x_shed', ext: true, icon: 'wood', name: 'Większy składzik drewna',
+        desc: () => { const L = (state.w2.capo && state.w2.capo.shed) | 0; return 'Pod daszkiem przy domu stolarza mieści się ' + Shed.cap() + ' bali' + (L < 30 ? ', po ulepszeniu ' + (Shed.cap() + GOT.shed[1]) : '') + '. Tragarz drewna odkłada tu bale, gdy piła ma pełno; ty wchodzisz i bierzesz drewno na plecy (poziom ' + L + '/30)'; },
+        price: () => 300, lockText: 'najpierw tragarz drewna',
+        status: () => !Shed.vis() ? 'lock' : ((state.w2.capo && state.w2.capo.shed) | 0) >= 30 ? 'max' : 'ok',
+        apply: () => { if (!state.w2.capo) state.w2.capo = {}; state.w2.capo.shed = Math.min(30, ((state.w2.capo.shed) | 0) + 1); if (curCtx === localCtx()) showToast('🪵 Składzik mieści teraz ' + Shed.cap() + ' bali'); } });
+    { const D = FAC_UI.sawmill; if (D) { let i = D.it.indexOf('x_capo_sawmill'); if (i < 0) i = D.it.indexOf('x_home_sawmill'); D.it.splice(i >= 0 ? i + 1 : D.it.length, 0, 'x_shed'); PANEL_ONLY.add('x_shed'); } }
+
+    // =====================================================================
+    // v276: BRODZENIE – pomocnicy i inni ludzie z mapy też moczą nogi w jeziorze: coraz głębiej, aż po pas (jak gracz).
+    // W morzu da się wejść najwyżej 2 m od brzegu – dalej nie puszcza; efekt ten sam.
+    // =====================================================================
+    const SEAW = { DEEP: 2.0 };
+    {
+        const _d = Wade.depth.bind(Wade);
+        Wade.depth = function (x, z) {
+            const a = _d(x, z);
+            if (typeof SEA === 'undefined' || z <= SEA.SHORE || !Areas.has('south')) return a;
+            if (state.w2 && state.w2.port && state.w2.port.own && x > -2.45 && x < 2.45) return a;   // pomost portu – sucho
+            return Math.max(a, Math.min(1, (z - SEA.SHORE) / SEAW.DEEP));
+        };
+        const _rects = Areas.rects.bind(Areas);
+        Areas.rects = function () { const r = _rects(); if (this.has('south')) r.push([-48, 48, 78, SEA.SHORE + SEAW.DEEP]); return r; };
+        const _cv = createVillagerMesh;
+        createVillagerMesh = function () { const m = _cv.apply(this, arguments); if (m && m.userData) m.userData.npc = 1; return m; };
+    }
+    w2mod({
+        key: 'npcwade',
+        R: null,
+        reset() { this.R = { rip: [] }; },
+        render() {
+            const R = this.R, t = performance.now() / 1000, ch = scene.children; let u = 0;
+            for (let i = 0; i < ch.length; i++) {
+                const o = ch[i], ud = o.userData; if (!ud || !ud.npc) continue;
+                const p = o.position;
+                if (ud.wy === undefined || Math.abs(p.y - ud.wy) > 1e-6) ud.wb = p.y;   // wysokość ustawiona przez kod postaci
+                const d = o.visible ? Wade.depth(p.x, p.z) : 0;
+                p.y = ud.wb - Wade.SINK * d; ud.wy = p.y;
+                if (d < 0.04 || !o.visible) continue;
+                let r = R.rip[u]; if (!r || r.parent !== scene) { r = R.rip[u] = Wade.makeRipple(); scene.add(r); }
+                u++; r.visible = true; r.position.set(p.x, 0.04, p.z);
+                const k = Math.min(1, d / 0.6), ph = (i % 7) * 0.4;
+                r.children[0].scale.setScalar(1 + Math.sin(t * 3.2 + ph) * 0.06); r.children[0].material.opacity = 0.55 * k;
+                const w = (t * 0.9 + ph) % 1; r.children[1].scale.setScalar(1 + w * 1.8); r.children[1].material.opacity = 0.45 * (1 - w) * k;
+            }
+            for (let i = u; i < R.rip.length; i++) if (R.rip[i]) R.rip[i].visible = false;
+        }
+    });
 
     init();
 
