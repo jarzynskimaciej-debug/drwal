@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v286</title>
+    <title>Gra Idle Drwal v287</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v286';
+    const GAME_VERSION = 'v287';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -4412,13 +4412,13 @@ window.onerror = function(msg, src, line, col, err) {
             const shirt = noble ? 0x4A148C : vip ? 0x6A1B9A : VILLAGER_SHIRTS[Math.floor(rand() * VILLAGER_SHIRTS.length)];
             const hat = noble ? 0xFFD54F : vip ? null : (rand() < 0.5 ? TAV.HATS[Math.floor(rand() * TAV.HATS.length)] : null);
             const pp = makePerson(noble || vip ? 'vip' : 'guest', shirt, hat);
-            const s = seatInfo(si), rz = roadLocalZ(), sx = east ? 40 : -40, gz = (T.level >= 4 ? TAV.DECK_Z4 : T.level >= 3 ? TAV.DECK_Z3 : 6) + 1.2;
+            const s = seatInfo(si), rz = roadLocalZ(), sx = tavEdgeX(east ? 1 : -1),   /* v287: z brzegu całej mapy */ gz = (T.level >= 4 ? TAV.DECK_Z4 : T.level >= 3 ? TAV.DECK_Z3 : 6) + 1.2;
             const g = {
                 id: ++T.seq, pp, seat: si, s, x: port ? TAV.AX : sx, z: port ? portLocalZ() : rz, face: port ? Math.PI : (east ? -Math.PI / 2 : Math.PI / 2),
                 path: port ? [[TAV.AX, gz], [TAV.AX, s.cz], [s.sx, s.cz], [s.sx, s.sz]] : [[TAV.AX, rz], [TAV.AX, s.cz], [s.sx, s.cz], [s.sx, s.sz]],
                 state: 'IN', t: 0, eatT: 1, nf, nb, gf: 0, gb: 0, inf: 0, inb: 0, vip: vip || !!noble, noble: !!noble, wine, rare, stew, roast, port, pat: 0,
                 maxPat: Math.round((noble ? TAV.VIP_PATIENCE + 40 : vip ? TAV.VIP_PATIENCE : TAV.PATIENCE) * (TavUp.has('okna') ? 1.25 : 1)),
-                sitAt: 0, quick: false, exitX: -sx, plate: [], bubbleKind: null, bubble: null
+                sitAt: 0, quick: false, exitX: tavEdgeX(east ? -1 : 1), plate: [], bubbleKind: null, bubble: null
             };
             R.seatOwner[si] = g.id;
             const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: bubbleTex('f1'), depthTest: false, transparent: true }));
@@ -4503,7 +4503,7 @@ window.onerror = function(msg, src, line, col, err) {
                 const g = R.guests[i];
                 switch (g.state) {
                     case 'IN':
-                        if (followPath(g, TAV.SPEED)) { g.state = 'WAIT'; g.sitAt = now; g.pat = g.maxPat; g.face = g.s.face; setBubble(g, bubbleKindFor(g)); }
+                        if (followPath(g, TAV.SPEED * edgeBoost(R.grp.position.x + g.x, R.grp.position.z + g.z))) { g.state = 'WAIT'; g.sitAt = now; g.pat = g.maxPat; g.face = g.s.face; setBubble(g, bubbleKindFor(g)); }
                         break;
                     case 'WAIT':
                         // skończyło się wino / rzadkie ryby – gość weźmie zwykłe
@@ -4523,7 +4523,7 @@ window.onerror = function(msg, src, line, col, err) {
                         if (g.t <= 0) startOut(g);
                         break;
                     case 'OUT':
-                        if (followPath(g, TAV.SPEED)) {
+                        if (followPath(g, TAV.SPEED * edgeBoost(R.grp.position.x + g.x, R.grp.position.z + g.z))) {
                             if (g.pp.root.parent) g.pp.root.parent.remove(g.pp.root);
                             g.bubble.material.dispose();
                             R.guests.splice(i, 1);
@@ -8675,7 +8675,7 @@ window.onerror = function(msg, src, line, col, err) {
                 continue;
             }
             const tx = b.st === 'OUT' ? b.ox : laneX(p, b), tz = b.st === 'OUT' ? (b.oz !== undefined ? b.oz : C.exitZ(p)) : b.st === 'UP' ? p.z + STALL_AT : p.z + 1.6;
-            const dx = tx - b.nx, dz = tz - b.nz, dist = Math.sqrt(dx * dx + dz * dz), step = 3.6 * DT;
+            const dx = tx - b.nx, dz = tz - b.nz, dist = Math.sqrt(dx * dx + dz * dz), step = 3.6 * DT * edgeBoost(b.nx, b.nz);   // v287: po niekupionym terenie szybciej
             if (dist <= step) {
                 b.nx = tx; b.nz = tz;
                 if (b.st === 'IN') b.st = 'UP';
@@ -14456,6 +14456,37 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             if (!tavOpenNow()) FloatLab.show('tavshut', tg.position.x + 4.5, 3.4, tg.position.z + TAV.Z0, 'beer', 'ZAMKNIĘTE', 1.0);
             if (S.at && this.R.shown !== S.at && simNow - S.at < 8) { this.R.shown = S.at; showToast('🍺 Karczma znów otwarta. Gdy na serwerze nie ma żadnego gracza, karczma jest zamknięta (brak menadżera) – goście nie przychodzą, kelnerzy nie pracują.'); }
         } });
+
+    // =====================================================================
+    // v287: WYBRZEŻE tańsze – 400 monet, bez desek i kamieni (do kupienia od razu na starcie)
+    // =====================================================================
+    AREAS.south.cost = 400; AREAS.south.req = {};
+
+    // =====================================================================
+    // v287: WIEŚNIACY I GOŚCIE PRZYCHODZĄ Z ZEWNĄTRZ – z brzegu całej mapy (jakby wszystko było kupione),
+    // nie ze środka przy granicy niekupionych terenów; po niekupionym terenie idą szybciej (tempo handlu bez zmian)
+    // =====================================================================
+    function fullRects() { const r = [[-48, 48, -48, 48]]; for (const k in AREAS) r.push(AREAS[k].rect); return r; }
+    function edgeBoost(x, z) { return (typeof Areas !== 'undefined' && Areas.rects && !Areas.rects().some(r => x >= r[0] && x <= r[1] && z >= r[2] && z <= r[3])) ? 3 : 1; }
+    BuyerEdge.from = function (p, sd) {
+        const rs = fullRects(), M = 5;
+        let L = p.x, Rr = p.x, B = p.z, T = p.z, grew = true;
+        while (grew) { grew = false; for (const r of rs) if (p.z >= r[2] && p.z <= r[3]) { if (r[0] < L && r[1] >= L) { L = r[0]; grew = true; } if (r[1] > Rr && r[0] <= Rr) { Rr = r[1]; grew = true; } } }
+        grew = true;
+        while (grew) { grew = false; for (const r of rs) if (p.x >= r[0] && p.x <= r[1]) { if (r[2] < B && r[3] >= B) { B = r[2]; grew = true; } if (r[3] > T && r[2] <= T) { T = r[3]; grew = true; } } }
+        const c = [[L - M, p.z, p.x - L + M], [Rr + M, p.z, Rr - p.x + M], [p.x, B - M, p.z - B + M]];
+        if (T + M < 72) c.push([p.x, T + M, T - p.z + M]);   // od morza nikt nie przychodzi
+        c.sort((a, b) => (a[2] - b[2]) || (a[0] - b[0]) || (a[1] - b[1]));
+        const k = (sd > 0 && c[1] && c[1][2] < c[0][2] * 1.6) ? c[1] : c[0];
+        return [k[0], k[1]];
+    };
+    // goście karczmy: z końca drogi na brzegu całej mapy (lokalnie względem karczmy)
+    function tavEdgeX(side) {
+        const tg = worldObjects.tavernGroup, ox = tg ? tg.position.x : 0, z = 25;
+        let L = 0, Rr = 0, grew = true; const rs = fullRects();
+        while (grew) { grew = false; for (const r of rs) if (z >= r[2] && z <= r[3]) { if (r[0] < L && r[1] >= L) { L = r[0]; grew = true; } if (r[1] > Rr && r[0] <= Rr) { Rr = r[1]; grew = true; } } }
+        return (side > 0 ? Rr + 5 : L - 5) - ox;
+    }
 
     // v286: widoczność ramek wina i ulepszeń liczona w symulacji (nie tylko przy rysowaniu) – auto-miejsce i sprawdzanie tak samo u wszystkich
     ['tavup', 'tavstock'].forEach(key => { const m = W2.mods.find(q => q.key === key); if (!m) return; const u0 = m.update;
