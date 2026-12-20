@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v287</title>
+    <title>Gra Idle Drwal v289</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v287';
+    const GAME_VERSION = 'v289';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -4000,8 +4000,8 @@ window.onerror = function(msg, src, line, col, err) {
                 }
             });
             addZone({
-                key: 'waiter', rk: 'tav_waiter', x: 0.8, z: TAV.FZ, w: 3.8, h: 3.8, color: 0x90A4AE, icon: 'waiter', label: () => (TAV.WAITERS[T.waiters] || TAV.WAITERS[0])[0].toUpperCase(),
-                visible: () => !!state.tavern.kominekBuilt && tablesOwned() >= 1 && T.waiters < Math.min(4, T.level + 2),
+                key: 'waiter', rk: 'tav_waiter', x: 0.8, z: TAV.FZ, w: 3.8, h: 3.8, color: 0x90A4AE, icon: 'waiter', label: () => (TAV.WAITERS[T.waiters] || TAV.WAITERS[0])[0].toUpperCase() + ' ' + ((T.waiters | 0) + 1) + '/4',   // v289: maks 4
+                visible: () => !!state.tavern.kominekBuilt && tablesOwned() >= 1 && T.waiters < 4,
                 total: () => TAV.WAITER_COST[T.waiters], paid: () => T.waiterPaid, add: () => { T.waiterPaid++; },
                 done: () => {
                     const i = T.waiters; spawnWaiter(i); T.waiters++; T.waiterPaid = 0;
@@ -4039,10 +4039,10 @@ window.onerror = function(msg, src, line, col, err) {
                 }
             });
             addZone({
-                key: 'barman', rk: 'tav_barman', x: 4.9, z: TAV.FZ, w: 3.8, h: 3.8, color: 0xBCAAA4, icon: 'barman', label: () => 'BARMAN',
-                visible: () => !!T.brew.own && !T.barman,
+                key: 'barman', rk: 'tav_barman', x: 4.9, z: TAV.FZ, w: 3.8, h: 3.8, color: 0xBCAAA4, icon: 'barman', label: () => 'BARMAN ' + ((T.barman | 0) + 1) + '/2',   // v289: maks 2 barmanów
+                visible: () => !!T.brew.own && (T.barman | 0) < 2,
                 total: () => TAV.BARMAN_COST, paid: () => T.barmanPaid, add: () => { T.barmanPaid++; },
-                done: () => { T.barman = 1; T.barmanPaid = 0; spawnBarman(); showToast('🍺 Barman nalewa piwo i sam je roznosi – kelnerzy noszą już tylko jedzenie'); }
+                done: () => { T.barman = (T.barman | 0) + 1; T.barmanPaid = 0; spawnBarman(); showToast(T.barman >= 2 ? '🍺 Drugi barman za szynkwasem – piwo i wino szybciej trafia do gości' : '🍺 Barman nalewa piwo i sam je roznosi – kelnerzy noszą już tylko jedzenie'); }
             });
             addZone({
                 key: 'walls', rk: 'tav_walls', x: 17.4, z: TAV.FZ, w: 3.8, h: 3.8, color: 0xB0BEC5, icon: 'wall', label: () => 'MURKI',
@@ -4362,10 +4362,10 @@ window.onerror = function(msg, src, line, col, err) {
             pp.root.position.set(w.x, 0.75, w.z); R.grp.add(pp.root); R.waiters.push(w);
         }
         function spawnBarman() {
-            if (R.waiters.some(w => w.bar)) return;
+            const nb = R.waiters.filter(w => w.bar).length; if (nb >= Math.max(1, T.barman | 0)) return;   // v289: do 2 barmanów
             const pp = makePerson('waiter', 0xECEFF1, 0x5D4037);
-            const h = TAV.BARMAN_HOME;
-            const w = { i: 9, bar: true, pp, x: h[0], z: h[1], face: Math.PI / 2, path: [], state: 'HOME', t: 0, carry: null, guest: null, back: null };
+            const h = nb ? [TAV.BARMAN_HOME[0] + 1.5, TAV.BARMAN_HOME[1]] : TAV.BARMAN_HOME;
+            const w = { i: 9 + nb, home: h, bar: true, pp, x: h[0], z: h[1], face: Math.PI / 2, path: [], state: 'HOME', t: 0, carry: null, guest: null, back: null };
             pp.root.position.set(w.x, 0.75, w.z); R.grp.add(pp.root); R.waiters.push(w);
         }
         function spawnPorter() {
@@ -4598,7 +4598,7 @@ window.onerror = function(msg, src, line, col, err) {
         }
         function updateWaiters(now) {
             for (const w of R.waiters) {
-                const h = w.bar ? TAV.BARMAN_HOME : (TAV.WAITER_HOME[w.i] || TAV.WAITER_HOME[0]);
+                const h = w.bar ? (w.home || TAV.BARMAN_HOME) : (TAV.WAITER_HOME[w.i] || TAV.WAITER_HOME[0]);
                 switch (w.state) {
                     case 'HOME': {
                         let best = null, item = null;
@@ -5141,7 +5141,7 @@ window.onerror = function(msg, src, line, col, err) {
             if (T.level >= 3) buildLevel3();
             if (T.level >= 4) buildLevel4();
             for (let i = 0; i < T.waiters; i++) spawnWaiter(i);
-            if (T.barman) spawnBarman();
+            for (let k = 0; k < (T.barman | 0); k++) spawnBarman();
             if (T.porter) spawnPorter();
             if (T.music) spawnMusician();
             if (T.brew.own) { buildBrewery(false); restoreBrewPiles(); }
@@ -5246,7 +5246,7 @@ window.onerror = function(msg, src, line, col, err) {
                 T.brew = { own: b.own ? 1 : 0, paid: int(b.paid, 0, TAV.BREW_COST), in: int(b.in, 0, 120), out: int(b.out, 0, 60), busy: 0, next: 0, water: int(b.water, 0, 60) };
                 // stare zapisy: grill i browar miały już zapas
                 T.spice = s.spice === undefined ? 12 : int(s.spice, 0, 60); T.spiceLeft = int(s.spiceLeft, 0, TAV.SPICE_PER_HERB);
-                T.barman = s.barman ? 1 : 0; T.barmanPaid = int(s.barmanPaid, 0, TAV.BARMAN_COST);
+                T.barman = s.barman === true ? 1 : int(s.barman, 0, 2); T.barmanPaid = int(s.barmanPaid, 0, TAV.BARMAN_COST);
                 T.walls = s.walls ? 1 : 0; T.wallsPaid = int(s.wallsPaid, 0, TAV.WALLS_COST);
                 T.wine = int(s.wine, 0, TAV.WINE_CAP); T.rare = 0;   // v234: bez rzadkich ryb T.nobles = int(s.nobles, 0, 1e6); T.stew = int(s.stew, 0, 20); T.meatRaw = int(s.meatRaw, 0, TAV.ROAST_CAP); T.roast = int(s.roast, 0, TAV.ROAST_CAP);
                 if (s.spice === undefined && T.brew.own) T.brew.water = Math.max(T.brew.water, 8);
@@ -14487,6 +14487,162 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         while (grew) { grew = false; for (const r of rs) if (z >= r[2] && z <= r[3]) { if (r[0] < L && r[1] >= L) { L = r[0]; grew = true; } if (r[1] > Rr && r[0] <= Rr) { Rr = r[1]; grew = true; } } }
         return (side > 0 ? Rr + 5 : L - 5) - ox;
     }
+
+    // =====================================================================
+    // v288: RYBAK MORSKI na wybrzeżu – chata rybaka, pomost i łódź z rybakiem: wypływa w morze, łowi dużo ryb naraz,
+    // wraca i wykłada je na ramkę GOTOWE (gracz zabiera na plecy). Ulepszenia: większa łódź, szybsza łódź, większe GOTOWE.
+    // =====================================================================
+    const SEAF = { X: 30, Z: 74.5, HUT: 1500, HREQ: { planks: 60, wood: 40 }, BOAT: 1200, BREQ: { planks: 40, twine: 20 }, GO: 10, FISH: 8, CAP0: 12, CAPK: 6 };
+    GOT.seafish = [100, 100];
+    const sfS = () => state.w2.seafish;
+    const sfCap = S => SEAF.CAP0 + SEAF.CAPK * (S.cl | 0);
+    const sfGo = S => SEAF.GO / (1 + 0.25 * (S.sl | 0));
+    const sfPos = () => ({ hut: [SEAF.X, SEAF.Z], out: [SEAF.X + 4.4, SEAF.Z], jx: SEAF.X + 4.4, dock: [SEAF.X + 4.4, SEAF.Z + 11.4], spot: [SEAF.X + 9, SEAF.Z + 23.5] });
+    Req.def('seafish', { lvl: () => sfS().own, need: () => SEAF.HREQ });
+    Req.def('seaboat', { lvl: () => sfS().boat, need: () => SEAF.BREQ });
+    function sfGiveFish(sp) {
+        state.player.fish = (state.player.fish | 0) + 1;
+        const m = meshForItem('fish'); if (!m) return;
+        scene.add(m); m.position.copy(sp);
+        const arr = worldObjects.playerBackpackFish, idx = arr.length; arr.push(m);
+        spawnJumpAnimation(m, sp, () => { const v = getPlayerFishPos(idx); playerGroup.localToWorld(v); return v; }, 0.3, 1.5, () => { playerGroup.add(m); m.position.copy(getPlayerFishPos(idx)); m.rotation.set(0, 0, 0); });
+    }
+    const seaBoatMesh = () => bakeItem('seaboat288', () => {
+        const g = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
+        const add = (geo, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); o.castShadow = true; g.add(o); return o; };
+        const wd = M(0x8B5A2B), wd2 = M(0x6D4224), red = M(0xC62828), sail = M(0xF4EFE2), net = M(0x2E4F3A);
+        add(new THREE.BoxGeometry(1.2, 0.22, 2.6), wd2, 0, 0.11, -0.1);                       // dno
+        [-0.62, 0.62].forEach(x => add(new THREE.BoxGeometry(0.12, 0.5, 2.6), wd, x, 0.36, -0.1));   // burty
+        add(new THREE.BoxGeometry(1.36, 0.5, 0.12), wd, 0, 0.36, -1.4);                        // rufa
+        [-1, 1].forEach(s => add(new THREE.BoxGeometry(0.12, 0.5, 1.05), wd, s * 0.33, 0.36, 1.56, 0, -s * 0.62, 0));   // dziób
+        add(new THREE.BoxGeometry(1.3, 0.07, 2.62), red, 0, 0.6, -0.1);                         // czerwony pas
+        add(new THREE.BoxGeometry(1.15, 0.07, 0.36), wd, 0, 0.42, -0.75);                       // ławka
+        add(new THREE.CylinderGeometry(0.05, 0.06, 2.5, 8), wd2, 0, 1.55, 0.55);                // maszt
+        add(new THREE.BoxGeometry(0.04, 1.55, 1.15), sail, 0, 1.75, 0.0);                      // żagiel
+        add(new THREE.SphereGeometry(0.32, 8, 6), net, 0.25, 0.34, -1.05).scale.set(1.2, 0.45, 1);   // sieć na rufie
+        return g;
+    });
+    const seaHutDeco = () => bakeItem('seahut288', () => {
+        const g = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
+        const add = (geo, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); o.castShadow = true; g.add(o); return o; };
+        const wd = M(0x6D4224), net = M(0x2E4F3A), fish = M(0x90A4AE);
+        // stojak z siecią i suszące się ryby
+        [-0.9, 0.9].forEach(x => add(new THREE.BoxGeometry(0.12, 1.7, 0.12), wd, x - 3.0, 0.85, 2.0));
+        add(new THREE.BoxGeometry(2.0, 0.08, 0.08), wd, -3.0, 1.66, 2.0);
+        add(new THREE.BoxGeometry(1.7, 1.1, 0.03), net, -3.0, 1.08, 2.0);
+        [-0.5, 0, 0.5].forEach(x => add(new THREE.ConeGeometry(0.09, 0.42, 6), fish, x - 3.0, 1.32, 2.12, Math.PI, 0, 0));
+        // beczka i skrzynki
+        add(new THREE.CylinderGeometry(0.34, 0.34, 0.8, 12), M(0x8D5A2B), 2.5, 0.4, 2.3);
+        add(new THREE.BoxGeometry(0.6, 0.45, 0.6), M(0xA1887F), 2.6, 0.23, 1.5); add(new THREE.BoxGeometry(0.5, 0.4, 0.5), M(0x8D6E63), 2.55, 0.65, 1.5, 0, 0.3, 0);
+        return g;
+    });
+    const seaJetty = () => bakeItem('seajetty288', () => {
+        const g = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c }), wd = M(0x8D6E4F), wd2 = M(0x5D4037);
+        const L = 7.6;   // od plaży do łodzi (pomost przesuwa się razem z chatą)
+        const n = Math.round(L / 0.5);
+        for (let i = 0; i < n; i++) { const p = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 0.44), i % 2 ? wd : M(0x9C7A55)); p.position.set(0, 0.32, i * 0.5); p.receiveShadow = true; g.add(p); }
+        for (let i = 0; i <= n; i += 4) [-0.7, 0.7].forEach(x => { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.4, 6), wd2); s.position.set(x, -0.25, i * 0.5); g.add(s); });
+        return g;
+    });
+    w2mod({ key: 'seafish',
+        defaults() { return { own: 0, paid: 0, boat: 0, bpaid: 0, st: 0, t0: 0, load: 0, out: 0, cl: 0, sl: 0, chk: 0, ut: 0 }; },
+        restore(v) {
+            const o = mergeNum(this.defaults(), v); o.own = o.own ? 1 : 0; o.boat = o.boat ? 1 : 0; o.chk = o.chk ? 1 : 0;
+            o.st = 0; o.t0 = 0; o.ut = 0; o.cl = Math.max(0, Math.min(5, o.cl | 0)); o.sl = Math.max(0, Math.min(3, o.sl | 0));
+            o.load = Math.max(0, Math.min(sfCap(o), o.load | 0)); o.out = Math.max(0, Math.min(100000, o.out | 0)); state.w2.seafish = o;
+        },
+        R: null, reset() { this.R = { fh: null, fb: null, piles: {}, hut: null, deco: null, jet: null, boat: null, man: null, net: null, jump: [] }; },
+        build() { const P = sfPos(); this.R.fh = mkFrame(P.hut[0], P.hut[1], 5, 4, 0x4FC3F7); this.R.fb = mkFrame(P.out[0], P.out[1], 3.6, 3.6, 0x4FC3F7); this.R.fh.vis = false; this.R.fb.vis = false; },
+        vis() { const S = sfS(), on = !!(S && Areas.has('south')); return { on, hut: on && !S.own, fb: on && !!S.own }; },
+        update(now) {
+            const S = sfS(), R = this.R; if (!S) return;
+            const v = this.vis(); if (R.fh) R.fh.vis = v.hut; if (R.fb) R.fb.vis = v.fb;   // widoczność liczona w symulacji
+            if (!v.on) return;
+            if (!S.chk) { S.chk = 1; MV.unstick('seafish', false); }   // nowa ramka nie staje na starej
+            if (!S.own || !S.boat) return;
+            const P = sfPos(), cap = gotCap('seafish');
+            if (S.st === 0) {
+                if (S.load > 0) {
+                    if (S.out < cap && now >= S.ut) {
+                        S.ut = now + 0.12; S.load--; S.out++;
+                        const m = meshForItem('fish'); if (m) { const sp = new THREE.Vector3(P.dock[0], 0.8, P.dock[1] - 1.2); m.position.copy(sp); scene.add(m); spawnJumpAnimation(m, sp, () => new THREE.Vector3(P.out[0], 0.4, P.out[1]), 0.5, 1.6, () => { if (m.parent) m.parent.remove(m); }); }
+                    }
+                } else if (S.out < cap) { S.st = 1; S.t0 = now; }   // wypływa
+            } else if (S.st === 1) { if (now >= S.t0 + sfGo(S)) { S.st = 2; S.t0 = now; } }
+            else if (S.st === 2) { if (now >= S.t0 + SEAF.FISH) { S.load = sfCap(S); S.st = 3; S.t0 = now; } }
+            else if (S.st === 3) { if (now >= S.t0 + sfGo(S)) { S.st = 0; S.t0 = now; } }
+        },
+        playerStep(now, pos) {
+            const S = sfS(), R = this.R; if (!S || !Areas.has('south')) return;
+            if (!S.own) { buyStep(R.fh, now, pos, { rk: 'seafish', paid: () => S.paid | 0, cost: () => SEAF.HUT, done: () => !!S.own, add: () => { S.paid = (S.paid | 0) + 1; },
+                finish: () => { S.own = 1; S.paid = 0; if (curCtx === localCtx()) showToast('🎣 Chata rybaka gotowa! Teraz zbuduj łódź przy pomoście.'); } }); return; }
+            if (!S.boat) { buyStep(R.fb, now, pos, { rk: 'seaboat', paid: () => S.bpaid | 0, cost: () => SEAF.BOAT, done: () => !!S.boat, add: () => { S.bpaid = (S.bpaid | 0) + 1; },
+                finish: () => { S.boat = 1; S.bpaid = 0; S.st = 0; S.t0 = now; if (curCtx === localCtx()) showToast('⛵ Łódź rybacka na wodzie! Rybak wypływa w morze i wraca z rybami na ramkę GOTOWE.'); } }); return; }
+            const P = sfPos();
+            if ((S.out | 0) <= 0 || PB('fish') || !inRect(pos, P.out[0], P.out[1], 3.6, 3.6) || now <= (state.timers.nextCollectOut || 0)) return;
+            state.timers.nextCollectOut = now + 0.12; S.out--; sfGiveFish(new THREE.Vector3(P.out[0], 0.4, P.out[1]));
+        },
+        render(now) {
+            const S = sfS(), R = this.R; if (!S || !R.fh) return;
+            const v = this.vis(), P = sfPos();
+            [[R.fh, P.hut], [R.fb, P.out]].forEach(([f, p]) => { if (f.x !== p[0] || f.z !== p[1]) { f.x = p[0]; f.z = p[1]; f.zone.position.set(p[0], f.zone.position.y, p[1]); f.tp.mesh.position.set(p[0], 0.06, p[1]); } });
+            R.fh.vis = v.hut; R.fb.vis = v.fb;
+            if (v.hut) R.fh.tp.update(buyLines('CHATA RYBAKA', 'seafish', SEAF.HUT - (S.paid | 0)), 'fish');
+            if (v.fb) { if (!S.boat) R.fb.tp.update(buyLines('ŁÓDŹ RYBACKA', 'seaboat', SEAF.BOAT - (S.bpaid | 0)), 'fish'); else R.fb.tp.update(S.out ? [] : ['GOTOWE', 'ryby z morza'], S.out ? null : 'fish'); }
+            Items2.pile(R.piles, 'fish', P.out[0], P.out[1], v.fb && S.boat ? Math.min(S.out | 0, 36) : 0, 36, 4);
+            if (v.fb && S.boat && S.out) FloatLab.show('seafishOut', P.out[0], 1.9, P.out[1], 'fish', S.out + '/' + gotCap('seafish'), 0.85);
+            // chata, pomost, łódź z rybakiem
+            const own = v.on && !!S.own;
+            if (own && !R.hut) { R.hut = masonHouseMesh('fisher', 2); scene.add(R.hut); R.deco = seaHutDeco(); scene.add(R.deco); R.jet = seaJetty(); scene.add(R.jet); }
+            [R.hut, R.deco, R.jet].forEach(o => { if (o) o.visible = own; });
+            if (own) { R.hut.position.set(P.hut[0], 0, P.hut[1]); R.hut.rotation.y = 0; R.deco.position.set(P.hut[0], 0, P.hut[1]); R.jet.position.set(P.jx, 0, SEAF.Z + 2.4); }
+            const boat = own && !!S.boat;
+            if (boat && !R.boat) { R.boat = new THREE.Group(); R.boat.add(seaBoatMesh()); R.man = createVillagerMesh(0x1565C0, 0xF9A825); R.man.scale.setScalar(0.85); R.man.position.set(0, 0.95, -0.75); R.boat.add(R.man); scene.add(R.boat);
+                R.net = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.75, 20), new THREE.MeshBasicMaterial({ color: 0x1B3A2A, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })); R.net.rotation.x = -Math.PI / 2; scene.add(R.net); }
+            if (R.boat) R.boat.visible = boat; if (R.net) R.net.visible = false;
+            if (boat) {
+                const go = sfGo(S), t = simNow - S.t0, ease = u => u * u * (3 - 2 * u);
+                let x = P.dock[0], z = P.dock[1], head = 0;
+                if (S.st === 1) { const u = ease(Math.min(1, t / go)); x += (P.spot[0] - P.dock[0]) * u; z += (P.spot[1] - P.dock[1]) * u; head = Math.atan2(P.spot[0] - P.dock[0], P.spot[1] - P.dock[1]); }
+                else if (S.st === 2) { x = P.spot[0]; z = P.spot[1]; head = Math.atan2(P.spot[0] - P.dock[0], P.spot[1] - P.dock[1]) + Math.sin(now * 0.6) * 0.25;
+                    R.net.visible = true; R.net.position.set(x - 2.2, 0.12, z + 0.6); R.net.scale.setScalar(0.85 + 0.15 * Math.sin(now * 1.4)); }
+                else if (S.st === 3) { const u = ease(Math.min(1, t / go)); x = P.spot[0] + (P.dock[0] - P.spot[0]) * u; z = P.spot[1] + (P.dock[1] - P.spot[1]) * u; head = Math.atan2(P.dock[0] - P.spot[0], P.dock[1] - P.spot[1]); }
+                else head = Math.PI;   // przy pomoście dziobem do brzegu
+                R.boat.position.set(x, 0.12 + Math.sin(now * 1.3 + x * 0.3) * 0.07, z); R.boat.rotation.set(Math.sin(now * 1.1) * 0.04, head, Math.sin(now * 0.9 + 1) * 0.05);
+                if (R.man) R.man.rotation.set(S.st === 2 ? 0.25 + Math.sin(now * 3) * 0.2 : 0, S.st === 2 ? -1.2 : 0, 0);
+                // ryby wyskakują przy sieci
+                if (S.st === 2 && Math.random() < 0.04 && R.jump.length < 3) { const m = meshForItem('fish'); if (m) { scene.add(m); R.jump.push({ m, t0: performance.now(), x: x - 2.2 + (Math.random() - 0.5) * 2, z: z + 0.6 + (Math.random() - 0.5) * 2 }); } }
+                if (S.load > 0 && S.st === 3) FloatLab.show('seafishLoad', x, 2.9, z, 'fish', '×' + S.load, 0.8);
+            }
+            const tn = performance.now();
+            R.jump = R.jump.filter(j => { const u = (tn - j.t0) / 700; if (u >= 1) { if (j.m.parent) j.m.parent.remove(j.m); return false; } j.m.position.set(j.x, 0.1 + Math.sin(Math.PI * u) * 1.1, j.z); j.m.rotation.z = u * 6; return true; });
+        } });
+    MV.add('seafish', 'RYBAK MORSKI', [[SEAF, ['X'], ['Z']]], ['seafish'], {
+        lim: (dx, dz) => { const z = SEAF.Z + dz; return z >= 70.5 && z <= 77; },   // chata zostaje na plaży
+        frames() { const S = sfS(); if (!S || !Areas.has('south')) return []; const P = sfPos();
+            return S.own ? [{ x: P.hut[0], z: P.hut[1], w: 4.6, h: 4.4, vis: true }, { x: P.out[0], z: P.out[1], w: 3.6, h: 3.6, vis: true }] : [{ x: P.hut[0], z: P.hut[1], w: 5, h: 4, vis: true }]; } });
+    // menu RYBAK MORSKI (przycisk Rozbudowa przy chacie)
+    SHOP_ITEMS.push({ k: 'x_sf_cap', ext: true, icon: 'fish', name: 'Większa łódź',
+        desc: () => { const S = sfS(), L = S.cl | 0; return 'Łódź zabiera ' + sfCap(S) + ' ryb naraz' + (L < 5 ? ', po ulepszeniu ' + (sfCap(S) + SEAF.CAPK) : '') + ' (poziom ' + L + '/5)'; },
+        price: () => 400 * ((sfS().cl | 0) + 1), lockText: 'najpierw łódź',
+        status: () => !sfS().boat ? 'lock' : (sfS().cl | 0) >= 5 ? 'max' : 'ok',
+        apply: () => { const S = sfS(); S.cl = Math.min(5, (S.cl | 0) + 1); if (curCtx === localCtx()) showToast('⛵ Większa łódź – ' + sfCap(S) + ' ryb za jednym rejsem'); } });
+    SHOP_ITEMS.push({ k: 'x_sf_spd', ext: true, icon: 'fish', name: 'Szybsza łódź',
+        desc: () => { const S = sfS(), L = S.sl | 0; return 'Rejs w jedną stronę: ' + sfGo(S).toFixed(1) + ' s' + (L < 3 ? ', po ulepszeniu ' + (SEAF.GO / (1 + 0.25 * (L + 1))).toFixed(1) + ' s' : '') + ' (poziom ' + L + '/3)'; },
+        price: () => 500 * ((sfS().sl | 0) + 1), lockText: 'najpierw łódź',
+        status: () => !sfS().boat ? 'lock' : (sfS().sl | 0) >= 3 ? 'max' : 'ok',
+        apply: () => { const S = sfS(); S.sl = Math.min(3, (S.sl | 0) + 1); if (curCtx === localCtx()) showToast('💨 Szybsza łódź – rejs ' + sfGo(S).toFixed(1) + ' s'); } });
+    SHOP_ITEMS.push({ k: 'x_capo_seafish', ext: true, icon: 'fish', name: 'Większe GOTOWE: ryby z morza',
+        desc: () => { const L = (state.w2.capo && state.w2.capo.seafish) | 0; return 'Na ramce GOTOWE mieści się ' + gotCap('seafish') + ' ryb' + (L < 30 ? ', po ulepszeniu ' + (gotCap('seafish') + GOT.seafish[1]) : '') + '. Gdy pełna – łódź czeka przy pomoście (poziom ' + L + '/30)'; },
+        price: () => 300, lockText: 'najpierw łódź',
+        status: () => !sfS().boat ? 'lock' : ((state.w2.capo && state.w2.capo.seafish) | 0) >= 30 ? 'max' : 'ok',
+        apply: () => { if (!state.w2.capo) state.w2.capo = {}; state.w2.capo.seafish = Math.min(30, ((state.w2.capo.seafish) | 0) + 1); if (curCtx === localCtx()) showToast('📦 Większe GOTOWE: ryby z morza – ' + gotCap('seafish')); } });
+    FAC_UI.seafish = { t: 'RYBAK MORSKI', it: ['x_sf_cap', 'x_sf_spd', 'x_capo_seafish'], por: [] };
+    ['x_sf_cap', 'x_sf_spd', 'x_capo_seafish'].forEach(k => PANEL_ONLY.add(k));
+    { const _t = FacUp.targets; FacUp.targets = function () { const out = _t.apply(this, arguments), S = sfS();
+        if (S && S.own && Areas.has('south')) { const P = sfPos(); out.push({ k: 'seafish', title: 'RYBAK MORSKI', x: P.hut[0], z: P.hut[1], pts: [P.hut, P.out] }); }
+        return out; };
+      const _f = FacUp.fixOther; FacUp.fixOther = function (f) { if (f !== 'seafish') return _f.apply(this, arguments); const S = sfS(); if (S) { S.st = 0; S.t0 = simNow; } return true; }; }
 
     // v286: widoczność ramek wina i ulepszeń liczona w symulacji (nie tylko przy rysowaniu) – auto-miejsce i sprawdzanie tak samo u wszystkich
     ['tavup', 'tavstock'].forEach(key => { const m = W2.mods.find(q => q.key === key); if (!m) return; const u0 = m.update;
