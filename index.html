@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v269</title>
+    <title>Gra Idle Drwal v270</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v269';
+    const GAME_VERSION = 'v270';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -1078,12 +1078,12 @@ window.onerror = function(msg, src, line, col, err) {
     function spawnFishingHelperMesh() {
         const hM = createVillagerMesh(0x1565C0, 0x8B5A2B);
         hM.position.set(-1.75, 0.75, 0);
-        worldObjects.fishingGroup.add(hM);
+        worldObjects.fishingGroup.add(hM); (worldObjects.helperFigs || (worldObjects.helperFigs = {})).fishing = hM;   // v270: animacja pracy
     }
     function spawnWheatHelperMesh() {
         const hM = createVillagerMesh(0xFF6F00, 0xF4D03F);
         hM.position.set(5, 0.75, 0);
-        worldObjects.wheatFieldGroup.add(hM);
+        worldObjects.wheatFieldGroup.add(hM); (worldObjects.helperFigs || (worldObjects.helperFigs = {})).wheat = hM;   // v270: animacja pracy
     }
 
     // --- Drzewa (low-poly, warstwowe) ---
@@ -13066,9 +13066,10 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         return bakeItem('cabin3_' + kind, () => {
             const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c });
             const logA = M(0x8B5A2B), logB = M(0x7A4E25), endM = M(0xC9A06B), dark = M(0x4E342E), doorM = M(0x6B4423), hole = M(0x2B1D12),
-                  shut = M(0x7A4E25), gab = M(0x9C6B3C), roofM = M(0x5D4037), shing = M(0x795548), stoneM = M(0x9E9A90), stone2 = M(0x8E8A80), blk = M(0xB4B2A9);
+                  shut = M(0x7A4E25), gab = M(0x9C6B3C), roofM = M(kind === 'mine' ? 0x46535A : 0x5D4037), shing = M(kind === 'mine' ? 0x5F7480 : 0x795548), stoneM = M(0x9E9A90), stone2 = M(0x8E8A80), blk = M(0xB4B2A9);
             const add = (g, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); r.add(o); return o; };
             const ST = kind === 'tent2', W = 3.8, D = 3.0, R = 0.17, Y0 = ST ? 0.62 : 0.3, STEP = 0.32, ROWS = 7;   // v265: tent2 – na kamiennym fundamencie z bloków
+            const SW = kind === 'mine', WT = SW ? 0.26 : R;   // v270: chata górnika z polnych kamieni (w kolorach skał przy kopalni)
             const logG = new THREE.CylinderGeometry(R, R, 1, 8), capG = new THREE.CylinderGeometry(R * 0.8, R * 0.8, 0.03, 8);
             const log = (len, x, y, z, alongX, m) => {
                 const o = add(logG, m, x, y, z, alongX ? 0 : Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); o.scale.set(1, len, 1);
@@ -13084,16 +13085,27 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 }
                 add(new THREE.BoxGeometry(W + 0.3, Y0 * 0.95, D + 0.2), stone2, 0, Y0 * 0.47, 0);
                 add(new THREE.BoxGeometry(1.1, 0.3, 0.5), blk, -0.9, 0.15, D / 2 + R + 0.45);   // schodek pod drzwiami
+            } else if (SW) {
+                const sM = [M(0x6E6E6E), M(0x7E7C79), M(0x5D5D5D), M(0x8C8985)], mor = M(0x3E3A35), sg = new THREE.BoxGeometry(1, 1, 1);
+                let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+                const TW = Y0 + R + (ROWS - 1) * STEP + STEP / 2 + R, H = TW / 9;
+                add(new THREE.BoxGeometry(W + 0.2, TW, D + 0.2), mor, 0, TW / 2, 0);   // zaprawa między kamieniami
+                for (let i = 0; i < 9; i++) {
+                    const y = H / 2 + i * H;
+                    [-1, 1].forEach(sz => { let x = -W / 2 - 0.25 + (i % 2) * 0.22; while (x < W / 2 + 0.24) { const w = Math.min(0.4 + rnd() * 0.32, W / 2 + 0.25 - x); if (w > 0.1) { const o = add(sg, sM[(rnd() * 4) | 0], x + w / 2, y, sz * (D / 2 + 0.02)); o.scale.set(w - 0.035, H - 0.035, 0.42 + rnd() * 0.07); } x += w; } });
+                    [-1, 1].forEach(sx => { let z = -D / 2 + 0.2 + (i % 2) * 0.22; while (z < D / 2 - 0.21) { const w = Math.min(0.4 + rnd() * 0.32, D / 2 - 0.2 - z); if (w > 0.1) { const o = add(sg, sM[(rnd() * 4) | 0], sx * (W / 2 + 0.02), y, z + w / 2); o.scale.set(0.42 + rnd() * 0.07, H - 0.035, w - 0.035); } z += w; } });
+                }
+                add(new THREE.BoxGeometry(1.1, 0.3, 0.5), sM[1], -0.9, 0.15, D / 2 + 0.55);   // kamienny schodek
             } else {
                 [[-W / 2, 0], [W / 2, 0], [0, -D / 2], [0, D / 2]].forEach(([x, z], i) => add(new THREE.BoxGeometry(i < 2 ? 0.36 : W + 0.5, Y0, i < 2 ? D + 0.5 : 0.36), dark, x, Y0 / 2, z));
                 [-1.0, 0, 1.0].forEach(x => add(new THREE.BoxGeometry(0.3, Y0 * 0.9, D + 0.2), logB, x, Y0 * 0.45, 0));
             }
-            for (let i = 0; i < ROWS; i++) {
+            for (let i = 0; i < (SW ? 0 : ROWS); i++) {
                 const y = Y0 + R + i * STEP, m = i % 2 ? logB : logA;
                 log(W + 0.5, 0, y, D / 2, true, m); log(W + 0.5, 0, y, -D / 2, true, m);
                 log(D + 0.5, W / 2, y + STEP / 2, 0, false, i % 2 ? logA : logB); log(D + 0.5, -W / 2, y + STEP / 2, 0, false, i % 2 ? logA : logB);
             }
-            const TOP = Y0 + R + (ROWS - 1) * STEP + STEP / 2 + R, RISE = 1.2, ZF = D / 2 + R;
+            const TOP = Y0 + R + (ROWS - 1) * STEP + STEP / 2 + R, RISE = 1.2, ZF = D / 2 + WT;
             // drzwi z desek
             add(new THREE.BoxGeometry(0.92, 1.62, 0.08), doorM, -0.9, Y0 + 0.81, ZF + 0.03);
             [-0.48, -0.15, 0.18].forEach(dx => add(new THREE.BoxGeometry(0.03, 1.55, 0.02), dark, -0.9 + dx + 0.15, Y0 + 0.81, ZF + 0.08));
@@ -13108,7 +13120,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 a(new THREE.BoxGeometry(0.1, 0.8, 0.1), dark, -0.45, 0, 0.04); a(new THREE.BoxGeometry(0.1, 0.8, 0.1), dark, 0.45, 0, 0.04);
                 a(new THREE.BoxGeometry(0.42, 0.74, 0.05), shut, -0.72, 0, 0.05); a(new THREE.BoxGeometry(0.42, 0.74, 0.05), shut, 0.72, 0, 0.05);
             };
-            win(0.9, ZF + 0.01, 0); win(W / 2 + R + 0.01, 0, Math.PI / 2);
+            win(0.9, ZF + 0.01, 0); win(W / 2 + WT + 0.01, 0, Math.PI / 2);
             // szczyty z desek
             const tri = new THREE.Shape(); tri.moveTo(-D / 2 - 0.15, 0); tri.lineTo(D / 2 + 0.15, 0); tri.lineTo(0, RISE); tri.lineTo(-D / 2 - 0.15, 0);
             const tg = new THREE.ExtrudeGeometry(tri, { depth: 0.1, bevelEnabled: false });
@@ -13121,7 +13133,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 [0.22, 0.44, 0.66, 0.88].forEach(t => add(new THREE.BoxGeometry(W + 0.92, 0.05, 0.1), shing, 0, RY - t * DROP + Math.cos(th) * 0.1, sg * (t * RUN + Math.sin(th) * 0.1), sg * th, 0, 0));
             });
             const ridge = add(logG, M(0x6D4C41), 0, RY + 0.06, 0, 0, 0, Math.PI / 2); ridge.scale.set(0.75, W + 1.0, 0.75);
-            if (ST) { for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(0.62, 0.34, 0.62), i % 2 ? stone2 : stoneM, W / 2 - 0.75, TOP + 0.35 + i * 0.34, -0.55); add(new THREE.BoxGeometry(0.74, 0.1, 0.74), blk, W / 2 - 0.75, TOP + 0.35 + 6 * 0.34 - 0.12, -0.55); }   // komin z kamienia
+            if (ST || SW) { for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(0.62, 0.34, 0.62), i % 2 ? stone2 : stoneM, W / 2 - 0.75, TOP + 0.35 + i * 0.34, -0.55); add(new THREE.BoxGeometry(0.74, 0.1, 0.74), blk, W / 2 - 0.75, TOP + 0.35 + 6 * 0.34 - 0.12, -0.55); }   // komin z kamienia
             // pod ścianą to, czym się zajmuje mieszkaniec (v263)
             if (kind === 'mason') [[2.55, 0.18, 0.95], [2.55, 0.5, 0.9], [2.55, 0.18, 0.5], [2.95, 0.18, 0.75]].forEach(([x, y, z]) => add(new THREE.BoxGeometry(0.46, 0.3, 0.34), blk, x, y, z));
             else if (kind === 'sawmill') { const pl = M(0xD7B07A); for (let i = 0; i < 4; i++) add(new THREE.BoxGeometry(0.5, 0.1, 1.6), pl, 2.6 + (i % 2) * 0.05, 0.08 + i * 0.11, 0.6, 0, (i % 2) * 0.08, 0); }
@@ -13133,6 +13145,12 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 const ch = M(0x7B4A22), lid = M(0x5D3A1A), band = M(0x546E7A);
                 add(new THREE.BoxGeometry(0.62, 0.5, 0.95), ch, 2.55, 0.25, 0.75); add(new THREE.BoxGeometry(0.66, 0.14, 0.99), lid, 2.55, 0.56, 0.75);
                 [0.4, 1.1].forEach(z => add(new THREE.BoxGeometry(0.68, 0.66, 0.06), band, 2.55, 0.33, z));
+            }
+            else if (kind === 'mine') {   // kilof oparty o ścianę, kupka kamieni i latarnia
+                const hd = M(0x6D4C41), ir = M(0x5F6B70), st = M(0x8E8A80);
+                add(new THREE.BoxGeometry(0.08, 1.15, 0.08), hd, 2.42, 0.58, 1.05, 0, 0, 0.32); add(new THREE.BoxGeometry(0.62, 0.09, 0.1), ir, 2.25, 1.1, 1.05, 0, 0, 0.32);
+                [[2.75, 0.14, 0.35], [2.55, 0.14, 0.1], [2.85, 0.14, -0.1], [2.68, 0.38, 0.12]].forEach(([x, y, z]) => add(new THREE.BoxGeometry(0.32, 0.26, 0.3), st, x, y, z, 0, x * 3, 0));
+                add(new THREE.BoxGeometry(0.2, 0.28, 0.2), M(0x3E2723), 0.25, Y0 + 1.95, ZF + 0.14); add(new THREE.BoxGeometry(0.13, 0.16, 0.13), new THREE.MeshLambertMaterial({ color: 0xFFD54F, emissive: 0x8A6A00 }), 0.25, Y0 + 1.93, ZF + 0.16);
             }
             else if (kind === 'hunt') { const an = M(0x8D6E63); add(new THREE.BoxGeometry(0.3, 0.22, 0.08), an, -0.9, Y0 + 2.05, ZF + 0.05); [-1, 1].forEach(sg => { add(new THREE.BoxGeometry(0.06, 0.5, 0.06), an, -0.9 + sg * 0.22, Y0 + 2.3, ZF + 0.06, 0, 0, sg * -0.5); add(new THREE.BoxGeometry(0.05, 0.22, 0.05), an, -0.9 + sg * 0.38, Y0 + 2.42, ZF + 0.06, 0, 0, sg * 0.6); }); }
             return r;
@@ -13203,20 +13221,25 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             herb: { base: () => grp('herbGroup'), off: [1.0, -4.6], kas: [4.1, 0], hired: () => fh('herb'), vis: () => !!(worldObjects.herbGroup && worldObjects.herbGroup.visible), stall: () => state.w2.stalls && state.w2.stalls.herb },
             fishing: { base: () => zp(worldObjects.fishingHelperZone), off: [2.5, -4.6], kas: [4.1, 0], hired: () => !!(state.fishing && state.fishing.helperUnlocked), vis: () => !!(state.fishing && state.fishing.unlocked), stall: () => state.w2.stalls2 && state.w2.stalls2.fishing },
             wheat: { base: () => zp(worldObjects.wheatHelperZone), off: [0.5, -4.6], kas: [4.1, 0], hired: () => !!(state.wheatField && state.wheatField.helperUnlocked), vis: () => !!(worldObjects.wheatFieldGroup && worldObjects.wheatFieldGroup.visible), stall: () => state.w2.stalls2 && state.w2.stalls2.wheat },
+            mine: { base: () => ({ x: MINE.PICK[0], z: MINE.PICK[1] }), off: [-2.9, -0.6], kas: [-4.0, 2.4], hired: () => !!(state.stoneHelper && state.stoneHelper.unlocked), vis: () => !!(state.pickaxe && state.pickaxe.unlocked), stall: () => state.w2.stalls2 && state.w2.stalls2.mine },   // v270: chata górnika przy skałach
             hunt: { base: () => ({ x: HUNT.BX, z: HUNT.BZ }), off: [-15.0, -1.8], kas: [3.7, 3.5], hired: () => !!(state.w2.hunt && state.w2.hunt.helper), vis: () => Areas.has('east'), stall: () => state.w2.stalls2 && state.w2.stalls2.hunt }
         };
     }
     // v265: DOMEK to osobne ulepszenie po pomocniku (menu ROZBUDOWA: bale drewna i deski); markiza z kupcami – dopiero przy domku
-    const HOME_KEYS = ['mason', 'sawmill', 'sickle', 'herb', 'fishing', 'wheat', 'hunt'], HOME_NEED = { wood: 100, planks: 50 };
+    const HOME_KEYS = ['mason', 'sawmill', 'sickle', 'herb', 'fishing', 'wheat', 'hunt', 'mine'], HOME_NEED = { wood: 100, planks: 50 };
     function homeBuilt(k) { const H = state.w2 && state.w2.homes; return !!(H && H[k]); }
     function homeHired(k) { return k === 'mason' ? !!(state.w2 && state.w2.ws_mason && state.w2.ws_mason.hlp) : !!(homeOf(k) && homeOf(k).hired()); }
     const homeStall = k => k === 'sawmill' || k === 'sickle' || k === 'herb' ? state.w2.stalls && state.w2.stalls[k] : state.w2.stalls2 && state.w2.stalls2[k];
     w2mod({
         key: 'homes',
-        defaults() { const o = { mig: 0 }; HOME_KEYS.forEach(k => { o[k] = 0; }); return o; },
-        restore(v) { const o = mergeNum(this.defaults(), v); HOME_KEYS.forEach(k => { o[k] = o[k] ? 1 : 0; }); o.mig = o.mig ? 1 : 0; state.w2.homes = o; },
-        // stary zapis: gdzie była już markiza (stragan), domek zostaje – kupcy dalej przychodzą
-        update() { const H = state.w2.homes; if (!H || H.mig) return; H.mig = 1; HOME_KEYS.forEach(k => { const st = homeStall(k); if (st && st.own) H[k] = 1; }); },
+        defaults() { const o = { mig: 0, mig2: 0 }; HOME_KEYS.forEach(k => { o[k] = 0; }); return o; },
+        restore(v) { const o = mergeNum(this.defaults(), v); HOME_KEYS.forEach(k => { o[k] = o[k] ? 1 : 0; }); o.mig = o.mig ? 1 : 0; o.mig2 = o.mig2 ? 1 : 0; state.w2.homes = o; },
+        // stary zapis: gdzie była już markiza (stragan), domek zostaje – kupcy dalej przychodzą (v270: też stragan kopalni)
+        update() {
+            const H = state.w2.homes; if (!H) return;
+            if (!H.mig) { H.mig = 1; H.mig2 = 1; HOME_KEYS.forEach(k => { const st = homeStall(k); if (st && st.own) H[k] = 1; }); }
+            if (!H.mig2) { H.mig2 = 1; const st = homeStall('mine'); if (st && st.own) H.mine = 1; }
+        },
         R: null,
         reset() { this.R = {}; },
         render() {
@@ -13394,6 +13417,139 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // przez to menu sprawdzało jego pusty plecak i pisało „przynieś na plecach”, choć towar był u Ciebie.
     { const f0 = FacUp.refresh; FacUp.refresh = function () { const a = arguments; return withCtx(localCtx(), () => f0.apply(this, a)); };
       const s0 = Shop.refresh; Shop.refresh = function () { const a = arguments; return withCtx(localCtx(), () => s0.apply(this, a)); }; }
+
+    // v270: pusta niebieska ramka po kupionym kilofie nie ma już żadnej roboty – znika (kopie się przy skale)
+    w2mod({ key: 'pickhide', render() { const z = worldObjects.pickaxeZone; if (z && z.mesh && z.mesh.visible && state.pickaxe && state.pickaxe.unlocked) { z.mesh.visible = false; if (z.textPlane && z.textPlane.mesh) z.textPlane.mesh.visible = false; } } });
+
+    // =====================================================================
+    // v270 – ANIMACJE PRACY POMOCNIKÓW: ręce, narzędzie w dłoni i wióry/iskry, gdy pomocnik pracuje
+    // (piła, młotek, kilof, kosa, wędka, patelnia, korba, wałek, łopata…). Tylko obraz – gra liczy się bez zmian.
+    // =====================================================================
+    const WorkAnim = {
+        L: [], n: 0, fx: [], mats: {}, G: null, t0: 0,
+        mat(c) { return this.mats[c] || (this.mats[c] = new THREE.MeshLambertMaterial({ color: c })); },
+        geo() {
+            if (this.G) return this.G;
+            const B = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+            return (this.G = { arm: B(0.2, 0.5, 0.22), hand: B(0.17, 0.15, 0.19), box: B(1, 1, 1), cyl: new THREE.CylinderGeometry(1, 1, 1, 10), p: B(0.1, 0.1, 0.1) });
+        },
+        shirt(fig) { try { const c = fig.children[0].geometry.attributes.color.array; return new THREE.Color(c[0], c[1], c[2]).getHex(); } catch (e) { return 0x8D6E63; } },
+        // narzędzie w prawej dłoni (dłoń = 0,0,0; „do przodu” = +z, gdy ręka wisi)
+        tool(kind) {
+            const G = this.geo(), g = new THREE.Group(), wood = this.mat(0x7B5230), iron = this.mat(0x6B7378), dark = this.mat(0x37474F);
+            const bx = (m, sx, sy, sz, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(G.box, m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); g.add(o); return o; };
+            const cy = (m, r, h, x, y, z, rx, rz) => { const o = new THREE.Mesh(G.cyl, m); o.scale.set(r, h, r); o.position.set(x, y, z); o.rotation.set(rx || 0, 0, rz || 0); g.add(o); return o; };
+            let tip = [0, 0, 0.4];
+            if (kind === 'hammer') { bx(wood, 0.06, 0.06, 0.48, 0, 0, 0.22); bx(dark, 0.12, 0.26, 0.13, 0, 0, 0.46); tip = [0, 0, 0.46]; }
+            else if (kind === 'pick') { bx(wood, 0.07, 0.07, 0.78, 0, 0, 0.36); bx(iron, 0.08, 0.62, 0.09, 0, 0, 0.72); bx(iron, 0.06, 0.1, 0.1, 0, 0.33, 0.68); tip = [0, -0.3, 0.72]; }
+            else if (kind === 'saw') { bx(wood, 0.09, 0.17, 0.14, 0, 0, 0.02); bx(this.mat(0xC9CED2), 0.025, 0.15, 0.7, 0, -0.02, 0.43); tip = [0, -0.05, 0.75]; }
+            else if (kind === 'twine') { cy(this.mat(0xC8A97E), 0.12, 0.2, 0, 0, 0.12, Math.PI / 2); tip = [0, 0, 0.12]; }
+            else if (kind === 'herb') { bx(this.mat(0x8D6E63), 0.05, 0.05, 0.3, 0, 0, 0.1); const c = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.42, 7), this.mat(0x5E8C3A)); c.rotation.x = Math.PI / 2; c.position.z = 0.42; g.add(c); tip = [0, 0, 0.5]; }
+            else if (kind === 'pan') { bx(wood, 0.05, 0.05, 0.34, 0, 0, 0.16); cy(dark, 0.22, 0.05, 0, 0, 0.5, Math.PI / 2); const f = cy(this.mat(0xD08B4C), 0.13, 0.03, 0, 0, 0.5, Math.PI / 2); f.position.y = 0.035; tip = [0, 0.05, 0.5]; }
+            else if (kind === 'rod') { const r = bx(this.mat(0x8D6E63), 0.035, 0.035, 1.9, 0, 0.45, 0.85); r.rotation.x = -0.5; tip = [0, 0.9, 1.65]; }
+            else if (kind === 'scythe') { bx(wood, 0.05, 0.05, 1.5, 0, 0, 0.45); bx(this.mat(0xB0BEC5), 0.62, 0.04, 0.11, -0.28, 0, 1.18); tip = [-0.5, 0, 1.18]; }
+            else if (kind === 'roll') { cy(this.mat(0xD7B98E), 0.065, 0.95, -0.5, 0, 0.04, 0, Math.PI / 2); tip = [-0.5, 0, 0.04]; }
+            else if (kind === 'shovel') { bx(wood, 0.05, 0.05, 0.95, 0, 0, 0.42); bx(iron, 0.3, 0.03, 0.34, 0, 0, 0.98); tip = [0, 0, 1.0]; }
+            else if (kind === 'stir') { bx(wood, 0.04, 0.04, 0.55, 0, 0, 0.26); cy(iron, 0.09, 0.07, 0, -0.03, 0.55); tip = [0, 0, 0.55]; }
+            else if (kind === 'feed') { cy(this.mat(0xA1887F), 0.13, 0.12, 0, -0.04, 0.12); tip = [0, 0.05, 0.12]; }
+            else if (kind === 'crank') { bx(wood, 0.06, 0.06, 0.3, 0, 0, 0.13); tip = [0, 0, 0.28]; }
+            else return null;
+            g.userData.tip = new THREE.Vector3(tip[0], tip[1], tip[2]);
+            return g;
+        },
+        rig(fig, kind) {
+            const G = this.geo(), sh = this.mat(this.shirt(fig)), sk = this.mat(0xFFE0BD), r = new THREE.Group();
+            const arm = side => { const p = new THREE.Group(); p.position.set(side * 0.5, 0.42, 0); const a = new THREE.Mesh(G.arm, sh); a.position.y = -0.25; a.castShadow = true; p.add(a); const h = new THREE.Mesh(G.hand, sk); h.position.y = -0.55; p.add(h); r.add(p); return p; };
+            r.userData = { L: arm(-1), R: arm(1), kind, last: 0, ph: Math.random() };
+            const t = this.tool(kind); if (t) { t.position.set(0, -0.6, 0.05); r.userData.R.add(t); r.userData.tool = t; }
+            fig.add(r); fig.userData.rig = r;
+            return r;
+        },
+        // kto jest pomocnikiem i kiedy pracuje
+        list() {
+            if (this.L.length && this.n % 60 !== 1) return this.L;
+            const L = [], F = worldObjects.helperFigs || {}, sh = state.stoneHelper;
+            const ORIG = { sawmill: 'saw', sickle: 'twine', herb: 'herb', threshing: 'crank', campfire: 'pan', kominek: 'pan' };
+            Object.keys(F).forEach(k => {
+                const fig = F[k]; if (!fig || !fig.parent) return;
+                if (ORIG[k]) L.push({ fig, kind: ORIG[k], busy: () => !!(facilities[k] && facilities[k].isProcessing) });
+                else if (k === 'stone') L.push({ fig, kind: 'pick', face: [MINE.ROCK[0], MINE.ROCK[1]], busy: () => !!(sh && sh.unlocked) && (worldObjects.visualStoneOutStack || []).length < outCap('mine', sh.maxOut) });
+                else if (k === 'fishing') L.push({ fig, kind: 'rod', face: [Wade.LX, Wade.LZ], busy: () => !!(state.fishing && state.fishing.helperUnlocked) && (worldObjects.visualFishStack || []).length < outCap('fishing', state.fishing.maxOut || 15) });
+                else if (k === 'wheat') L.push({ fig, kind: 'scythe', face: 'grp', busy: () => !!(state.wheatField && state.wheatField.helperUnlocked && state.wheatField.grown) });
+            });
+            const W2K = { ws_mason: 'hammer', bakery: 'roll', pal: 'crank', sanddig: 'shovel', ws2_huta: 'crank', ws2_winery: 'crank', ws2_kuchnia: 'stir', ws2_kurnik: 'feed', ws2_obora: 'milk' };
+            W2.mods.forEach(m => { const R = m.R; if (!R || typeof R !== 'object') return;
+                ['worker', 'hw', 'man'].forEach(f => { const fig = R[f]; if (!fig || !fig.isObject3D || !fig.parent) return;
+                    // kamieniarz stoi bokiem do pieńka – widać, jak bije młotkiem
+                    if (m.key === 'ws_mason' && f === 'worker' && !fig.userData.side) { fig.userData.side = 1; fig.position.x = WSHOPS.mason.X + 1.05; fig.position.z = WSHOPS.mason.Z - 0.1; fig.rotation.y = -Math.PI / 2; }
+                    L.push({ fig, kind: W2K[m.key] || 'hammer', busy: () => { const S = state.w2[m.key]; return f === 'man' ? !!(S && S.own) && (S.out | 0) < outCap('sanddig', SANDD.CAP) : !!(S && S.busy); } }); }); });
+            return (this.L = L);
+        },
+        // ruch rąk: zwraca 1 w chwili uderzenia (wtedy lecą wióry)
+        pose(ud, t, busy, rig) {
+            const L = ud.L.rotation, R = ud.R.rotation; let hit = 0;
+            L.set(0, 0, 0); R.set(0, 0, 0); rig.rotation.y = 0;
+            if (!busy) { const b = Math.sin(t * 1.4 + ud.ph * 6) * 0.06; L.x = b; R.x = -b; return 0; }
+            const ease = x => x * x * (3 - 2 * x);
+            const swing = (u, up, dn) => u < 0.7 ? dn + (up - dn) * ease(u / 0.7) : u < 0.84 ? up + (dn - up) * ((u - 0.7) / 0.14) : dn;
+            const cyc = sp => { const u = ((t + ud.ph) * sp) % 1, h = ud.lastU > u || (ud.lastU < 0.84 && u >= 0.84); ud.lastU = u; return [u, h]; };
+            switch (ud.kind) {
+                case 'hammer': { const [u, h] = cyc(1.1); R.x = swing(u, -2.5, -0.75); L.x = -1.05; L.z = 0.2; hit = h && u >= 0.84 ? 1 : 0; break; }
+                case 'pick': case 'shovel': { const big = ud.kind === 'pick'; const [u, h] = cyc(big ? 0.85 : 1.0); const a = swing(u, big ? -2.95 : -1.9, big ? -0.55 : -0.6); R.x = a; L.x = a; L.z = 0.32; R.z = -0.32; hit = h && u >= 0.84 ? 1 : 0; break; }
+                case 'saw': { const s = Math.sin((t + ud.ph) * 9.5); R.x = -1.25 + 0.32 * s; L.x = -1.0 + 0.2 * s; L.z = 0.28; if (s > 0.97 && Math.random() < 0.5) hit = 2; break; }
+                case 'twine': { const s = Math.sin((t + ud.ph) * 11); R.x = -1.15 + 0.3 * s; L.x = -1.15 - 0.3 * s; R.z = -0.3; L.z = 0.3; break; }
+                case 'herb': { const u = 0.5 - 0.5 * Math.cos((t + ud.ph) * 4.2); R.x = -0.7 - 1.9 * u; L.x = -0.6 - 0.5 * u; break; }
+                case 'crank': { const a = (t + ud.ph) * 6.5; R.x = -1.2 + 0.38 * Math.sin(a); R.z = -0.12 + 0.3 * Math.cos(a); L.x = -1.0 + 0.22 * Math.sin(a + 1.2); L.z = 0.2; break; }
+                case 'stir': { const a = (t + ud.ph) * 7; R.x = -1.05 + 0.22 * Math.sin(a); R.z = -0.1 + 0.22 * Math.cos(a); L.x = -0.5; if (Math.random() < 0.025) hit = 3; break; }
+                case 'pan': { const [u, h] = cyc(0.9); const b = u < 0.22 ? Math.sin(Math.PI * u / 0.22) : 0; R.x = -1.05 - 0.7 * b; L.x = -0.55; hit = h && u < 0.3 ? 4 : 0; break; }
+                case 'rod': { const j = Math.sin((t + ud.ph) * 0.9) > 0.93 ? Math.sin((t + ud.ph) * 30) * 0.12 : 0; R.x = -1.45 + 0.05 * Math.sin(t * 2) + j; L.x = -1.2 + j; L.z = 0.3; break; }
+                case 'scythe': { const s = Math.sin((t + ud.ph) * 4.6); R.x = -1.0; L.x = -0.95; L.z = 0.35; rig.rotation.y = 0.62 * s; if (s < -0.96 && Math.random() < 0.4) hit = 5; break; }
+                case 'roll': { const s = Math.sin((t + ud.ph) * 7.5); R.x = -1.2 + 0.24 * s; L.x = -1.2 + 0.24 * s; if (s > 0.97 && Math.random() < 0.3) hit = 6; break; }
+                case 'feed': { const [u, h] = cyc(0.8); const b = u < 0.3 ? Math.sin(Math.PI * u / 0.3) : 0; R.x = -0.35 - 1.2 * b; L.x = -0.9; hit = h && u < 0.5 ? 7 : 0; break; }
+                case 'milk': { const s = Math.sin((t + ud.ph) * 9); R.x = -0.75 + 0.28 * s; L.x = -0.75 - 0.28 * s; break; }
+                default: { const [u, h] = cyc(1.1); R.x = swing(u, -2.4, -0.8); hit = h && u >= 0.84 ? 1 : 0; }
+            }
+            return hit;
+        },
+        // drobinki: 1 odpryski kamienia, 2 wióry, 3 para, 4 iskry, 5 źdźbła, 6 mąka, 7 ziarno
+        puff(type, p) {
+            const C = { 1: [0x8E8A80, 0xB4B2A9], 2: [0xD7B07A, 0xC8A165], 3: [0xF5F5F5, 0xE0E0E0], 4: [0xFFB300, 0xFF7043], 5: [0x7CB342, 0x9CCC65], 6: [0xFAFAFA, 0xEEEEEE], 7: [0xF9A825, 0xFFD54F] }[type] || [0xBBBBBB];
+            const n = type === 1 ? 6 : type === 3 || type === 6 ? 3 : 4, G = this.geo();
+            for (let i = 0; i < n; i++) {
+                let f = this.fx.find(q => !q.on);
+                if (!f) { if (this.fx.length >= 120) return; f = { m: new THREE.Mesh(G.p, this.mat(C[0])), on: false }; this.fx.push(f); }
+                f.m.material = this.mat(C[i % C.length]); if (f.m.parent !== scene) scene.add(f.m);
+                const up = type === 3 || type === 6, a = Math.random() * Math.PI * 2, sp = up ? 0.4 : type === 7 ? 2.2 : 1.6 + Math.random() * 1.4;
+                f.on = true; f.m.visible = true; f.m.position.copy(p); f.life = f.max = up ? 1.1 : 0.55 + Math.random() * 0.3; f.rise = up;
+                f.v = [Math.cos(a) * sp * (up ? 0.4 : 0.7), up ? 0.8 + Math.random() * 0.5 : 1.8 + Math.random() * 1.8, Math.sin(a) * sp * (up ? 0.4 : 0.7)];
+                const s = up ? 1.6 : 0.7 + Math.random() * 0.6; f.m.scale.setScalar(s); f.s = s;
+            }
+        },
+        run() {
+            const tn = performance.now() / 1000, dt = Math.min(0.1, this.t0 ? tn - this.t0 : 0.016); this.t0 = tn; this.n++;
+            const v = new THREE.Vector3();
+            this.list().forEach(e => {
+                const fig = e.fig; if (!fig.parent) return;
+                let vis = fig.visible; for (let q = fig.parent; q && vis; q = q.parent) if (q.visible === false) vis = false;
+                const rig = fig.userData.rig || this.rig(fig, e.kind); if (!vis) return;
+                if (e.face && !fig.userData.faced) {   // pomocnik patrzy na swoją robotę (skała, jezioro, pole)
+                    fig.userData.faced = 1; const wp = new THREE.Vector3(); fig.getWorldPosition(wp);
+                    let tx, tz; if (e.face === 'grp') { const g = fig.parent; tx = g.position.x; tz = g.position.z; } else { tx = e.face[0]; tz = e.face[1]; }
+                    fig.rotation.y = Math.atan2(tx - wp.x, tz - wp.z) - (fig.parent && fig.parent !== scene ? fig.parent.rotation.y : 0);
+                }
+                const hit = this.pose(rig.userData, tn, e.busy(), rig);
+                if (hit) { const T = rig.userData.tool; if (T) { T.updateWorldMatrix(true, false); v.copy(T.userData.tip); T.localToWorld(v); } else { rig.userData.R.updateWorldMatrix(true, false); v.set(0, -0.6, 0.1); rig.userData.R.localToWorld(v); } this.puff(hit, v); }
+            });
+            for (const f of this.fx) {
+                if (!f.on) continue;
+                f.life -= dt; if (f.life <= 0) { f.on = false; f.m.visible = false; continue; }
+                f.m.position.x += f.v[0] * dt; f.m.position.y += f.v[1] * dt; f.m.position.z += f.v[2] * dt;
+                if (!f.rise) { f.v[1] -= 9 * dt; if (f.m.position.y < 0.05) { f.m.position.y = 0.05; f.v[0] *= 0.5; f.v[2] *= 0.5; f.v[1] = 0; } }
+                f.m.scale.setScalar(f.s * Math.max(0.2, f.life / f.max)); f.m.rotation.x += dt * 6; f.m.rotation.y += dt * 4;
+            }
+        }
+    };
+    w2mod({ key: 'workanim', reset() { WorkAnim.L = []; WorkAnim.fx.forEach(f => { if (f.m.parent) f.m.parent.remove(f.m); }); WorkAnim.fx = []; }, render() { WorkAnim.run(); } });
 
     init();
 
@@ -15111,6 +15267,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
 
     function spawnPermanentHelper(fKey) {
         const npcMesh = createVillagerMesh(0xFF6F00, 0xFFD600);
+        npcMesh.userData.helperOf = fKey; (worldObjects.helperFigs || (worldObjects.helperFigs = {}))[fKey] = npcMesh;
         
         if (fKey === 'stone') {
             // Postaw NPC na ramce pomocnika kilofa (zakładu kamieniarskiego)
