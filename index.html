@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v278</title>
+    <title>Gra Idle Drwal v279</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v278';
+    const GAME_VERSION = 'v279';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -8394,9 +8394,9 @@ window.onerror = function(msg, src, line, col, err) {
             const now = simNow;
             if (o.kind) {
                 const t = now - o.t0;
-                if (!(t >= 0 && t < 16 + o.stay)) { o.t0 = now - 8; o.next = now + o.stay + 16 + 120; if (o.kind === 'n') o.nobT = now + 9; }
+                if (!(t >= 0 && t < 16 + o.stay)) { o.t0 = now - 8; o.next = now + 3 * (o.stay + 16 + 120); if (o.kind === 'n') o.nobT = now + 9; }
                 if (o.kind === 'n' && o.nobT > now + 30) o.nobT = now + 2;
-            } else if (!(o.next <= now + 200)) o.next = now + 30;
+            } else if (!(o.next <= now + 1400)) o.next = now + 30;   // v279: przerwy są 3× dłuższe
             state.w2.port = o;
         },
         R: null,
@@ -8447,7 +8447,7 @@ window.onerror = function(msg, src, line, col, err) {
                 const T = Tavern.T;
                 S.nob = Math.min(6, 1 + (T ? T.level : 0) + (TavUp.has('zyrandol') ? 1 : 0)); S.nobT = now + 9;
             }
-            S.next = now + S.stay + 16 + Math.round((90 + Math.floor(rand() * 90)) * portWaitK());   // v278: latarnia – statki częściej
+            S.next = now + 3 * (S.stay + 16 + Math.round((90 + Math.floor(rand() * 90)) * portWaitK()));   // v278: latarnia – statki częściej; v279: statki 3× rzadziej
             showToast(S.kind === 'm' ? '⛵ Statek kupców! Oferty na pomoście – każda płaci, gdy spełnisz ją w 100%' : '⛵ Statek ze szlachtą! Idą zjeść w karczmie (płacą 3x)');
         },
         update(now) {
@@ -8586,6 +8586,23 @@ window.onerror = function(msg, src, line, col, err) {
     const KC = { BASE: 300, STEP: 100, MAX: 30, COST: 300 };
     function kasaCap(S) { return KC.BASE + KC.STEP * Math.max(0, Math.min(KC.MAX, S ? S.kc | 0 : 0)); }
     function kasaFull(S, price) { return (S.cash | 0) + price > kasaCap(S); }
+    // v279: kupcy przychodzą z lasu za skrajem kupionego terenu (najbliższy brzeg, nigdy z morza) i tam wracają –
+    // nie pojawiają się już znikąd na środku mapy, gdy dokupisz las łowiecki czy łąkę
+    const BuyerEdge = {
+        from(p, sd) {
+            if (typeof Areas === 'undefined' || !Areas.rects) return null;
+            const rs = Areas.rects(), M = 5;
+            let L = p.x, Rr = p.x, B = p.z, T = p.z, grew = true;
+            while (grew) { grew = false; for (const r of rs) if (p.z >= r[2] && p.z <= r[3]) { if (r[0] < L && r[1] >= L) { L = r[0]; grew = true; } if (r[1] > Rr && r[0] <= Rr) { Rr = r[1]; grew = true; } } }
+            grew = true;
+            while (grew) { grew = false; for (const r of rs) if (p.x >= r[0] && p.x <= r[1]) { if (r[2] < B && r[3] >= B) { B = r[2]; grew = true; } if (r[3] > T && r[2] <= T) { T = r[3]; grew = true; } } }
+            const c = [[L - M, p.z, p.x - L + M], [Rr + M, p.z, Rr - p.x + M], [p.x, B - M, p.z - B + M]];
+            if (T + M < 72) c.push([p.x, T + M, T - p.z + M]);
+            c.sort((a, b) => (a[2] - b[2]) || (a[0] - b[0]) || (a[1] - b[1]));
+            const k = (sd > 0 && c[1] && c[1][2] < c[0][2] * 1.6) ? c[1] : c[0];
+            return [k[0], k[1]];
+        }
+    };
     // C: start(p, strona) → [x, z], exitX(p, strona), exitZ(p), avail(), take(kupiec), price
     function stallBuyers(S, p, now, C) {
         if (!Array.isArray(S.q)) S.q = [];
@@ -8593,7 +8610,7 @@ window.onerror = function(msg, src, line, col, err) {
             S.next = now + (AD.BASE + rand() * AD.VAR) / (1 + AD.K * adLvl(S));
             if (!S.off && C.avail() > S.min && !kasaFull(S, C.price) && S.q.length < AD.LANES) {
                 let ln = 0; while (S.q.some(b => b.ln === ln)) ln++;
-                const a = C.start(p, rand() < 0.5 ? -1 : 1);
+                const sd = rand() < 0.5 ? -1 : 1, a = BuyerEdge.from(p, sd) || C.start(p, sd);
                 S.q.push({ st: 'IN', ln, nx: a[0], nz: a[1], t: 0, ox: 0, k: 0 });
             }
         }
@@ -8603,11 +8620,12 @@ window.onerror = function(msg, src, line, col, err) {
                 if (now >= b.t) {
                     const n = C.avail() > S.min && !kasaFull(S, C.price) ? 1 : 0;   // jak na skupie: 1 sztuka na kupca; pełna kasa – nie kupuje
                     if (n) { C.take(b); S.cash += C.price; }
-                    b.k = n; b.st = 'DOWN'; b.ox = C.exitX(p, rand() < 0.5 ? -1 : 1);
+                    b.k = n; b.st = 'DOWN'; const sd = rand() < 0.5 ? -1 : 1, e = BuyerEdge.from(p, sd);
+                    if (e) { b.ox = e[0]; b.oz = e[1]; } else b.ox = C.exitX(p, sd);
                 }
                 continue;
             }
-            const tx = b.st === 'OUT' ? b.ox : laneX(p, b), tz = b.st === 'OUT' ? C.exitZ(p) : b.st === 'UP' ? p.z + STALL_AT : p.z + 1.6;
+            const tx = b.st === 'OUT' ? b.ox : laneX(p, b), tz = b.st === 'OUT' ? (b.oz !== undefined ? b.oz : C.exitZ(p)) : b.st === 'UP' ? p.z + STALL_AT : p.z + 1.6;
             const dx = tx - b.nx, dz = tz - b.nz, dist = Math.sqrt(dx * dx + dz * dz), step = 3.6 * DT;
             if (dist <= step) {
                 b.nx = tx; b.nz = tz;
@@ -8629,7 +8647,7 @@ window.onerror = function(msg, src, line, col, err) {
             n.position.set(b.nx, 0.75 + (walking ? Math.abs(Math.sin(now * 10 + b.ln)) * 0.1 : 0), b.nz);
             if (b.st === 'UP' || b.st === 'BUY') n.rotation.y = Math.PI;
             else if (b.st === 'DOWN') n.rotation.y = 0;
-            else { const tx = b.st === 'OUT' ? b.ox : laneX(p, b), tz = b.st === 'OUT' ? exitZ : p.z + 1.6, dx = tx - b.nx, dz = tz - b.nz; if (dx * dx + dz * dz > 1e-4) n.rotation.y = Math.atan2(dx, dz); }
+            else { const tx = b.st === 'OUT' ? b.ox : laneX(p, b), tz = b.st === 'OUT' ? (b.oz !== undefined ? b.oz : exitZ) : p.z + 1.6, dx = tx - b.nx, dz = tz - b.nz; if (dx * dx + dz * dz > 1e-4) n.rotation.y = Math.atan2(dx, dz); }
         });
         pool.forEach((n, i) => { if (n && !used[i]) n.visible = false; });
     }
@@ -14077,9 +14095,22 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     // =====================================================================
     const PORTX = { CALL: 300, LT: [1000, 2000, 4000] };
     w2mod({ key: 'portx', defaults() { return { lt: 0 }; }, restore(v) { state.w2.portx = { lt: Math.max(0, Math.min(3, (v && v.lt) | 0)) }; },
-        R: null, reset() { this.R = { m: null }; },
+        R: null, reset() { this.R = { m: null, tp: null, txt: '' }; },
         render() {
             const S = state.w2.port, L = state.w2.portx ? state.w2.portx.lt | 0 : 0, R = this.R;
+            // v279: na pomoście napis bez ramki – odliczanie do następnego statku (albo do odpłynięcia)
+            const own = !!(S && S.own && Areas.has('south'));
+            if (own && !R.tp) { R.tp = makeGroundText(4.4, 2.3); R.tp.mesh.position.set(0, 0.43, 79.5); scene.add(R.tp.mesh); }
+            if (R.tp) {
+                R.tp.mesh.visible = own;
+                if (own) {
+                    const now = simNow, ph = Port.phase(now);
+                    let lines;
+                    if (S.kind && ph >= 1 && ph <= 2) lines = [S.kind === 'n' ? 'SZLACHTA W PORCIE' : 'KUPCY W PORCIE', 'odpływa za ' + portClock(S.t0 + 8 + S.stay - now)];
+                    else { const w = S.kind ? 16 + S.stay - (now - S.t0) : 0; lines = ['STATEK', 'za ' + portClock(Math.max(w, S.next - now))]; }
+                    const key = lines.join('|'); if (key !== R.txt) { R.txt = key; R.tp.update(lines, 'ship'); }
+                }
+            }
             if (!S || !S.own || L < 1 || !Areas.has('south')) { if (R.m) R.m.visible = false; return; }
             if (!R.m) {
                 R.m = bakeItem('lighthouse', () => {
@@ -14126,7 +14157,18 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     { const _t = FacUp.targets; FacUp.targets = function () { const out = _t.apply(this, arguments); const S = state.w2.port;
         if (S && S.own && Areas.has('south')) out.push({ k: 'port', title: 'PORT', x: 0, z: 80, pts: [[0, 80], [-6.5, 77.4], [PORT.PAY[0], PORT.PAY[1]]] });
         return out; };
-      const _f = FacUp.fixOther; FacUp.fixOther = function (f) { if (f !== 'port') return _f.apply(this, arguments); const S = state.w2.port; if (S && S.own && !S.kind && S.next > simNow + 400) S.next = simNow + 30; return true; }; }
+      const _f = FacUp.fixOther; FacUp.fixOther = function (f) { if (f !== 'port') return _f.apply(this, arguments); const S = state.w2.port; if (S && S.own && !S.kind && S.next > simNow + 1400) S.next = simNow + 30; return true; }; }
+
+    // =====================================================================
+    // v279: NA LAPTOPIE kamera bliżej o 30% (mysz/touchpad) – napisy w ramkach czytelne; na telefonie bez zmian
+    // =====================================================================
+    const CAMZ = { DESK: 1.3, t: 0, desk: false };
+    w2mod({ key: 'camzoom', render() {
+        const tn = performance.now();
+        if (tn > CAMZ.t) { CAMZ.t = tn + 1000; CAMZ.desk = !!(window.matchMedia && matchMedia('(pointer: fine)').matches && !matchMedia('(pointer: coarse)').matches); }
+        const z = CAMZ.desk && !state.isOptionsActive ? CAMZ.DESK : 1;
+        if (typeof camera !== 'undefined' && camera && Math.abs(camera.zoom - z) > 1e-3) { camera.zoom = z; camera.updateProjectionMatrix(); }
+    } });
 
     init();
 
