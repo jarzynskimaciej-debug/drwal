@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v270</title>
+    <title>Gra Idle Drwal v271</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v270';
+    const GAME_VERSION = 'v271';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -878,6 +878,9 @@ window.onerror = function(msg, src, line, col, err) {
     // v243: większe GOTOWE (wyjście zakładu) – +10 za poziom (do 30)
     // v244: przedmiot zdjęty z plecaka ponad widocznym stosem startuje z widocznego wierzchu plecaka, a nie z nieba
     function bpTop(arr, sp) { const cap = (typeof PileTrim !== 'undefined' && PileTrim.BP_CAP) || 25; if (arr && arr.length >= cap && arr[cap - 1] && arr[cap - 1].getWorldPosition) arr[cap - 1].getWorldPosition(sp); }
+    // v271: GOTOWE przy pile – na start 500 desek, w menu +100 za poziom (do 30)
+    function sawCap() { const C = (state && state.w2) ? state.w2.capo : null; return 500 + 100 * (C ? Math.max(0, Math.min(30, C.sawmill | 0)) : 0); }
+    function facOutFull(k, f) { return k === 'sawmill' && !!f && (f.output | 0) >= sawCap(); }
     function outCap(k, base) { const C = (state && state.w2) ? state.w2.capo : null; return base + 10 * (C ? Math.max(0, Math.min(30, C[k] | 0)) : 0); }
     function spdLv(k) { const S = (state && state.w2) ? state.w2.spd : null; return S ? Math.max(0, Math.min(10, S[k] | 0)) : 0; }
     function WK(k) { return Wage.m() * (1 + 0.25 * spdLv(k)); }
@@ -8537,12 +8540,16 @@ window.onerror = function(msg, src, line, col, err) {
     function adLvl(S) { return S ? Math.max(0, Math.min(AD.MAX, S.ad | 0)) : 0; }
     function adEvery(l) { return Math.round((AD.BASE + AD.VAR / 2) / (1 + AD.K * l)); }
     const laneX = (p, b) => p.x + (b.ln - (AD.LANES - 1) / 2) * AD.GAP;
+    // v271: KASA przy zakładzie ma pojemność – na start 300, w menu +100 za 300 monet; pełna kasa = kupcy nie kupują
+    const KC = { BASE: 300, STEP: 100, MAX: 30, COST: 300 };
+    function kasaCap(S) { return KC.BASE + KC.STEP * Math.max(0, Math.min(KC.MAX, S ? S.kc | 0 : 0)); }
+    function kasaFull(S, price) { return (S.cash | 0) + price > kasaCap(S); }
     // C: start(p, strona) → [x, z], exitX(p, strona), exitZ(p), avail(), take(kupiec), price
     function stallBuyers(S, p, now, C) {
         if (!Array.isArray(S.q)) S.q = [];
         if (now >= S.next) {
             S.next = now + (AD.BASE + rand() * AD.VAR) / (1 + AD.K * adLvl(S));
-            if (!S.off && C.avail() > S.min && S.q.length < AD.LANES) {
+            if (!S.off && C.avail() > S.min && !kasaFull(S, C.price) && S.q.length < AD.LANES) {
                 let ln = 0; while (S.q.some(b => b.ln === ln)) ln++;
                 const a = C.start(p, rand() < 0.5 ? -1 : 1);
                 S.q.push({ st: 'IN', ln, nx: a[0], nz: a[1], t: 0, ox: 0, k: 0 });
@@ -8552,7 +8559,7 @@ window.onerror = function(msg, src, line, col, err) {
             const b = S.q[i];
             if (b.st === 'BUY') {
                 if (now >= b.t) {
-                    const n = C.avail() > S.min ? 1 : 0;   // jak na skupie: 1 sztuka na kupca
+                    const n = C.avail() > S.min && !kasaFull(S, C.price) ? 1 : 0;   // jak na skupie: 1 sztuka na kupca; pełna kasa – nie kupuje
                     if (n) { C.take(b); S.cash += C.price; }
                     b.k = n; b.st = 'DOWN'; b.ox = C.exitX(p, rand() < 0.5 ? -1 : 1);
                 }
@@ -8590,10 +8597,10 @@ window.onerror = function(msg, src, line, col, err) {
     function stallCost(k) { return STALL_COST + 250 * Math.max(0, STALL_ORDER.indexOf(k)); }
     const Stalls = w2mod({
         key: 'stalls',
-        defaults() { const o = {}; Object.keys(STALL_FAC).forEach(k => { o[k] = { own: 0, min: 5, cash: 0, next: 0, off: 0, ad: 0, q: [] }; }); return o; },
+        defaults() { const o = {}; Object.keys(STALL_FAC).forEach(k => { o[k] = { own: 0, min: 5, cash: 0, next: 0, off: 0, ad: 0, kc: 0, q: [] }; }); return o; },
         restore(v) {
             const o = this.defaults();
-            Object.keys(STALL_FAC).forEach(k => { const s = mergeNum(o[k], v && v[k]); s.own = s.own ? 1 : 0; s.min = STALL_MINS.indexOf(s.min) >= 0 ? s.min : 5; s.cash = Math.max(0, s.cash | 0); s.ad = adLvl(s); s.q = []; s.next = 0; o[k] = s; });
+            Object.keys(STALL_FAC).forEach(k => { const s = mergeNum(o[k], v && v[k]); s.own = s.own ? 1 : 0; s.min = STALL_MINS.indexOf(s.min) >= 0 ? s.min : 5; s.cash = Math.max(0, s.cash | 0); s.ad = adLvl(s); s.kc = Math.max(0, Math.min(KC.MAX, s.kc | 0)); s.q = []; s.next = 0; o[k] = s; });
             state.w2.stalls = o;
         },
         R: null,
@@ -8639,7 +8646,7 @@ window.onerror = function(msg, src, line, col, err) {
                 if (home && this.R.model[k]) this.R.model[k].visible = false;
                 f.vis = !!S.own;
                 if (!S.own) { hideBuyers(this.R, k); continue; }
-                f.tp.update(S.cash ? [] : (S.off ? ['KASA', 'wyłączony'] : ['KASA']), S.cash ? null : 'coin');
+                f.tp.update(S.cash ? (kasaFull(S, STALL_FAC[k].price) ? ['PEŁNA'] : []) : (S.off ? ['KASA', 'wyłączony'] : ['KASA', '0/' + kasaCap(S)]), S.cash ? null : 'coin');
                 if (!home && this.R.model[k] && !this.R.model[k].visible) this.R.model[k].visible = true;
                 if (!home && !this.R.model[k]) {
                     const g = bakeItem('fstall', () => {
@@ -8653,7 +8660,7 @@ window.onerror = function(msg, src, line, col, err) {
                 }
                 // monety w kasie (stos z liczby) i mini-ramka z liczbą
                 Items2.pile(this.R.piles, 'coin' + k, kp.x, kp.z, Math.min(S.cash, 12), 12, 4);
-                if (S.cash > 0) FloatLab.show('stc' + k, kp.x, 1.8, kp.z, 'coin', S.cash, 0.85);
+                if (S.cash > 0) FloatLab.show('stc' + k, kp.x, 1.8, kp.z, 'coin', S.cash + '/' + kasaCap(S), 0.85);
                 // wieśniacy-kupcy (v265: kilku naraz przy dużej reklamie)
                 drawBuyers(this.R, k, S, p, now, 25, k.length * 3);
             }
@@ -11142,7 +11149,7 @@ window.onerror = function(msg, src, line, col, err) {
             Object.keys(facilities).forEach(k => {
                 const f = facilities[k]; if (!f || !f.unlocked) return;
                 const n = f.output | 0, z = worldObjects[k + 'ZoneOut']; if (n <= 0 || !z) return;   // v265: od 1 do ∞ (zamiast ×N nad stosem)
-                z.getWorldPosition(v); FloatLab.show('rdy' + k, v.x, 1.9, v.z, icon(f.outType), n, 0.85);
+                z.getWorldPosition(v); FloatLab.show('rdy' + k, v.x, 1.9, v.z, icon(f.outType), k === 'sawmill' ? n + '/' + sawCap() : n, 0.85);   // v271: deski – ile z ilu
             });
             const pile = (id, zone, arr, ic) => { const n = arr ? arr.length : 0; if (!zone || n <= 0) return; zone.getWorldPosition(v); FloatLab.show(id, v.x, 1.9, v.z, ic, n, 0.85); };
             if (state.fishing && state.fishing.unlocked) pile('rdyFish', worldObjects.fishingZoneOut, worldObjects.visualFishStack, 'fish2d');
@@ -11864,10 +11871,10 @@ window.onerror = function(msg, src, line, col, err) {
     const kasX = k => { const H = homeAt(k); return H ? H.kas.x - H.p.x : (ST2[k] && ST2[k].kas) ? ST2[k].kas[0] : 0; }, kasZ = k => { const H = homeAt(k); return H ? H.kas.z - H.p.z : (ST2[k] && ST2[k].kas) ? ST2[k].kas[1] : ST2_KASA; };   // v260/v263: KASA może stać z boku (przy domku)
     const Stalls2 = w2mod({
         key: 'stalls2',
-        defaults() { const o = {}; Object.keys(ST2).forEach(k => { o[k] = { own: 0, min: 5, cash: 0, next: 0, off: 0, ad: 0, q: [] }; }); return o; },
+        defaults() { const o = {}; Object.keys(ST2).forEach(k => { o[k] = { own: 0, min: 5, cash: 0, next: 0, off: 0, ad: 0, kc: 0, q: [] }; }); return o; },
         restore(v) {
             const o = this.defaults();
-            Object.keys(ST2).forEach(k => { const s = mergeNum(o[k], v && v[k]); s.own = s.own ? 1 : 0; s.off = s.off ? 1 : 0; s.min = STALL_MINS.indexOf(s.min) >= 0 ? s.min : 5; s.cash = Math.max(0, s.cash | 0); s.ad = adLvl(s); s.q = []; s.next = 0; o[k] = s; });
+            Object.keys(ST2).forEach(k => { const s = mergeNum(o[k], v && v[k]); s.own = s.own ? 1 : 0; s.off = s.off ? 1 : 0; s.min = STALL_MINS.indexOf(s.min) >= 0 ? s.min : 5; s.cash = Math.max(0, s.cash | 0); s.ad = adLvl(s); s.kc = Math.max(0, Math.min(KC.MAX, s.kc | 0)); s.q = []; s.next = 0; o[k] = s; });
             state.w2.stalls2 = o;
         },
         R: null,
@@ -11904,7 +11911,7 @@ window.onerror = function(msg, src, line, col, err) {
                 const p = S.own && (act || S.cash > 0) ? this.pos(k) : null;
                 f.vis = !!p; if (!p) { if (this.R.model[k]) this.R.model[k].visible = false; hideBuyers(this.R, k); continue; }
                 if (f.x !== p.x + kasX(k) || f.z !== p.z + kasZ(k)) { f.x = p.x + kasX(k); f.z = p.z + kasZ(k); f.zone.position.set(f.x, 0.01, f.z); f.tp.mesh.position.set(f.x, 0.06, f.z); }
-                f.tp.update(S.cash ? [] : (S.off ? ['KASA', 'wyłączony'] : ['KASA']), S.cash ? null : 'coin');
+                f.tp.update(S.cash ? (kasaFull(S, st2Price(k)) ? ['PEŁNA'] : []) : (S.off ? ['KASA', 'wyłączony'] : ['KASA', '0/' + kasaCap(S)]), S.cash ? null : 'coin');
                 if (ST2[k].home || homeAt(k)) { if (this.R.model[k]) this.R.model[k].visible = false; }   // v260/v263: markiza na domku zamiast budki
                 else if (!this.R.model[k]) {
                     const g = bakeItem('fstall', () => {
@@ -11918,7 +11925,7 @@ window.onerror = function(msg, src, line, col, err) {
                 }
                 const g = this.R.model[k]; if (g && !ST2[k].home && !homeAt(k)) { g.visible = true; g.position.set(p.x, 0, p.z); }
                 Items2.pile(this.R.piles, 'coin' + k, p.x + kasX(k), p.z + kasZ(k), Math.min(S.cash, 12), 12, 4);
-                if (S.cash > 0) FloatLab.show('st2c' + k, p.x + kasX(k), 1.8, p.z + kasZ(k), 'coin', S.cash, 0.85);
+                if (S.cash > 0) FloatLab.show('st2c' + k, p.x + kasX(k), 1.8, p.z + kasZ(k), 'coin', S.cash + '/' + kasaCap(S), 0.85);
                 drawBuyers(this.R, k, S, p, now, p.z + 1.6, k.length * 5);   // v265: kilku kupców naraz przy dużej reklamie
             }
         }
@@ -13348,6 +13355,14 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 lockText: (ST2[k] && ST2[k].home) || homeOf(k) ? 'najpierw markiza' : 'najpierw stragan',
                 apply: () => { const S = stOf(k); if (!S || !S.own) return; S.ad = Math.min(AD.MAX, adLvl(S) + 1); S.next = Math.min(S.next, simNow + 2); if (curCtx === localCtx()) showToast('📣 Reklama! Kupcy przychodzą średnio co ' + adEvery(S.ad) + ' s'); } });
             Object.keys(FAC_UI).forEach(f => { const D = FAC_UI[f], i = D.it.indexOf('x_st_' + k); if (i >= 0 && D.it.indexOf('x_ad_' + k) < 0) { D.it.splice(i + 1, 0, 'x_ad_' + k); PANEL_ONLY.add('x_ad_' + k); } });
+            // v271: WIĘKSZA KASA – 300 na start, +100 za 300 monet (do 30 poziomów); pełna kasa = kupcy nie kupują, trzeba odebrać monety
+            SHOP_ITEMS.push({ k: 'x_kc_' + k, ext: true, icon: 'coin', name: 'Większa kasa',
+                desc: () => { const S = stOf(k), l = S ? S.kc | 0 : 0; return 'W kasie mieści się ' + kasaCap(S) + ' monet' + (l < KC.MAX ? ', po ulepszeniu ' + (kasaCap(S) + KC.STEP) : '') + '. Gdy kasa pełna, kupcy nie kupują – odbieraj monety (poziom ' + l + '/' + KC.MAX + ')'; },
+                price: () => KC.COST,
+                status: () => { const S = stOf(k); return !S || !S.own ? 'lock' : (S.kc | 0) >= KC.MAX ? 'max' : 'ok'; },
+                lockText: (ST2[k] && ST2[k].home) || homeOf(k) ? 'najpierw markiza' : 'najpierw stragan',
+                apply: () => { const S = stOf(k); if (!S || !S.own) return; S.kc = Math.min(KC.MAX, (S.kc | 0) + 1); if (curCtx === localCtx()) showToast('🪙 Większa kasa: ' + kasaCap(S) + ' monet'); } });
+            Object.keys(FAC_UI).forEach(f => { const D = FAC_UI[f], i = D.it.indexOf('x_ad_' + k); if (i >= 0 && D.it.indexOf('x_kc_' + k) < 0) { D.it.splice(i + 1, 0, 'x_kc_' + k); PANEL_ONLY.add('x_kc_' + k); } });
         });
     }
 
@@ -13472,7 +13487,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             const ORIG = { sawmill: 'saw', sickle: 'twine', herb: 'herb', threshing: 'crank', campfire: 'pan', kominek: 'pan' };
             Object.keys(F).forEach(k => {
                 const fig = F[k]; if (!fig || !fig.parent) return;
-                if (ORIG[k]) L.push({ fig, kind: ORIG[k], busy: () => !!(facilities[k] && facilities[k].isProcessing) });
+                if (ORIG[k]) L.push({ fig, kind: ORIG[k], busy: () => !!(facilities[k] && facilities[k].isProcessing) && !facOutFull(k, facilities[k]) });
                 else if (k === 'stone') L.push({ fig, kind: 'pick', face: [MINE.ROCK[0], MINE.ROCK[1]], busy: () => !!(sh && sh.unlocked) && (worldObjects.visualStoneOutStack || []).length < outCap('mine', sh.maxOut) });
                 else if (k === 'fishing') L.push({ fig, kind: 'rod', face: [Wade.LX, Wade.LZ], busy: () => !!(state.fishing && state.fishing.helperUnlocked) && (worldObjects.visualFishStack || []).length < outCap('fishing', state.fishing.maxOut || 15) });
                 else if (k === 'wheat') L.push({ fig, kind: 'scythe', face: 'grp', busy: () => !!(state.wheatField && state.wheatField.helperUnlocked && state.wheatField.grown) });
@@ -13550,6 +13565,15 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         }
     };
     w2mod({ key: 'workanim', reset() { WorkAnim.L = []; WorkAnim.fx.forEach(f => { if (f.m.parent) f.m.parent.remove(f.m); }); WorkAnim.fx = []; }, render() { WorkAnim.run(); } });
+
+    // v271: WIĘKSZE GOTOWE przy pile – deski: 500 na start, +100 za 300 monet (do 30 poziomów); pełne = piła stoi
+    SHOP_ITEMS.push({ k: 'x_capo_sawmill', ext: true, icon: 'plank', name: 'Większe GOTOWE: deski',
+        desc: () => { const l = (state.w2.capo && state.w2.capo.sawmill) | 0; return 'Na ramce GOTOWE mieści się ' + sawCap() + ' desek' + (l < 30 ? ', po ulepszeniu ' + (sawCap() + 100) : '') + '. Gdy pełna, piła stoi (poziom ' + l + '/30)'; },
+        price: () => 300,
+        status: () => !(facilities.sawmill && facilities.sawmill.unlocked) ? 'lock' : ((state.w2.capo && state.w2.capo.sawmill) | 0) >= 30 ? 'max' : 'ok',
+        lockText: 'najpierw kup piłę',
+        apply: () => { if (!state.w2.capo) state.w2.capo = {}; state.w2.capo.sawmill = Math.min(30, (state.w2.capo.sawmill | 0) + 1); if (curCtx === localCtx()) showToast('🪵 GOTOWE przy pile: ' + sawCap() + ' desek'); } });
+    { const D = FAC_UI.sawmill; if (D) { const i = D.it.indexOf('x_cap_sawmill'), j = i >= 0 ? i : D.it.indexOf('x_spd_sawmill'); D.it.splice(j >= 0 ? j + 1 : D.it.length, 0, 'x_capo_sawmill'); PANEL_ONLY.add('x_capo_sawmill'); } }
 
     init();
 
@@ -14883,7 +14907,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             const nearCtxs = players.filter(c => c.group.position.distanceTo(pIn) < 4.0);
             let playerNear = nearCtxs.length > 0;
 
-            if (fac.input > 0 && ((fac.helperUnlocked && !Bandits.blocked(key)) || playerNear) && !(key === 'kominek' && (fac.output >= Tavern.grillOutCap() || !Tavern.spiceOk()))) {
+            if (fac.input > 0 && !facOutFull(key, fac) && ((fac.helperUnlocked && !Bandits.blocked(key)) || playerNear) && !(key === 'kominek' && (fac.output >= Tavern.grillOutCap() || !Tavern.spiceOk()))) {
                 if (!fac.helperUnlocked && playerNear) {
                     if (key === 'sawmill') nearCtxs.forEach(c => withCtx(c, () => { state.player.isSawing = true; sawToolMesh.visible = true; state.timers.nextSaw = now + 0.2; }));
                     // sierp tylko przy zbieraniu roślin sierpem, nie przy przetwarzaniu
