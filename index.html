@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v283</title>
+    <title>Gra Idle Drwal v284</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -866,7 +866,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v283';
+    const GAME_VERSION = 'v284';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -9051,7 +9051,11 @@ window.onerror = function(msg, src, line, col, err) {
             if (!S.own) { R.f.zone.scale.set(4 / CARROT.W, 4 / CARROT.H, 1); R.f.tp.mesh.visible = false; const t = buyTP(R, R.f); t.mesh.visible = true; t.update(buyLines('MARCHEW', 'carrot', CARROT.COST - S.paid), 'carrot'); }
             else { R.f.zone.scale.set(1, 1, 1); R.f.tp.mesh.scale.set(1, 1, 1); R.f.tp.update(S.ripe ? [] : ['MARCHEW', 'rośnie…'], S.ripe ? null : 'carrot'); if (S.ripe > 0 && carrotX()) FloatLab.show('carrotn', CARROT.X, 1.7, CARROT.Z, 'carrot', S.ripe, 0.85); }
             const sync = (arr, n, mk, place) => { while (arr.length < n) { const m = mk(); scene.add(m); arr.push(m); place(m, arr.length - 1); } while (arr.length > n) { const m = arr.pop(); if (m.parent) m.parent.remove(m); } };
-            sync(R.plants, S.own ? Math.min(S.ripe, CARROT.MAX) : 0, () => bakeItem('carrotTop', () => { const g = new THREE.Group(); [-0.08, 0.08].forEach(x => { const l = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.45, 5), new THREE.MeshLambertMaterial({ color: 0x43A047 })); l.position.set(x, 0.22, 0); l.rotation.z = x * 3; g.add(l); }); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.06, 8), new THREE.MeshLambertMaterial({ color: 0xF57C00 })); c.position.y = 0.03; g.add(c); return g; }),
+            sync(R.plants, S.own ? Math.min(S.ripe, CARROT.MAX) : 0, () => bakeItem('carrotTop2', () => { const g = new THREE.Group(), lg = [new THREE.MeshLambertMaterial({ color: 0x43A047 }), new THREE.MeshLambertMaterial({ color: 0x66BB6A })];   // v284: nać sterczy do góry jak kępka trawy
+                const c = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.07, 0.12, 8), new THREE.MeshLambertMaterial({ color: 0xF57C00 })); c.position.y = 0.05; g.add(c);
+                for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.3, t = 0.22 + (k % 2) * 0.16, h = 0.42 + (k % 3) * 0.08, l = new THREE.Mesh(new THREE.ConeGeometry(0.04, h, 4), lg[k % 2]);
+                    l.position.set(Math.sin(a) * (0.03 + Math.sin(t) * h / 2), 0.1 + Math.cos(t) * h / 2, Math.cos(a) * (0.03 + Math.sin(t) * h / 2)); l.rotation.set(Math.cos(a) * t, 0, -Math.sin(a) * t); g.add(l); }
+                return g; }),
                 (m, i) => m.position.set(CARROT.X - 3.6 + (i % 6) * 1.45, 0, CARROT.Z - 2.2 + Math.floor(i / 6) * 1.1));
             sync(R.herbs, 0, () => bakeItem('wildherb', () => { const g = new THREE.Group(); for (let k = 0; k < 5; k++) { const l = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.6, 5), new THREE.MeshLambertMaterial({ color: k % 2 ? 0x2E7D32 : 0x66BB6A })); l.position.set(Math.cos(k) * 0.15, 0.3, Math.sin(k) * 0.15); l.rotation.set(Math.sin(k) * 0.4, 0, Math.cos(k) * 0.4); g.add(l); } const f = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), new THREE.MeshLambertMaterial({ color: 0xCE93D8 })); f.position.y = 0.62; g.add(f); return g; }),
                 (m, i) => m.position.set(WILDHERB.X - 2.4 + (i % 5) * 1.2, 0, WILDHERB.Z - 2.4 + Math.floor(i / 5) * 1.2));
@@ -10973,7 +10977,7 @@ window.onerror = function(msg, src, line, col, err) {
         sand: { t: 0.45, pos() { const D = state.w2.sanddig; return D && D.own ? RP_PT(SANDPIT.X + 6.2, SANDPIT.Z + 2.2) : RP_PT(SANDPIT.X + 1.5, SANDPIT.Z + 1.5); },
                 avail() { if (!Areas.has('south')) return 0; const D = state.w2.sanddig; return D && D.own ? D.out | 0 : 99; }, take() { const D = state.w2.sanddig; if (D && D.own && D.out > 0) D.out--; } },
         vine: { t: 0.3, pos() { return RP_PT(VINE.X, VINE.Z + VINE.H / 2 - 0.8); }, avail() { const S = state.w2.vine; return S && S.own ? S.ripe | 0 : 0; }, take() { state.w2.vine.ripe--; } },
-        carrot: { t: 0.25, pos() { return RP_PT(CARROT.X, CARROT.Z + 1.5); }, avail() { const S = state.w2.carrot; return S && S.own && Areas.has('east') ? S.ripe | 0 : 0; }, take() { state.w2.carrot.ripe--; } },
+        carrot: { t: 0.25, pos() { return RP_PT(CARROT.X, CARROT.Z + 1.5); }, avail() { const S = state.w2.carrot, H = state.w2.carroth; return S && S.own && Areas.has('east') ? (S.ripe | 0) + ((H && H.out) | 0) : 0; }, take() { const H = state.w2.carroth; if (H && (H.out | 0) > 0) H.out--; else state.w2.carrot.ripe--; } },   // v284: najpierw z GOTOWE
         hunt: { t: 0.3, pos() { return RP_PT(HUNT.OX + 1.2, HUNT.OZ + 1.6); }, avail() { const S = state.w2.hunt; return S && Areas.has('east') ? S.out | 0 : 0; }, take() { state.w2.hunt.out--; } },
         huta: { t: 0.2, pos() { return RP_PT(WS2.huta.X + 4.4, WS2.huta.Z + 2.2); }, avail() { const S = state.w2.ws2_huta; return S && S.own ? S.out | 0 : 0; }, take() { state.w2.ws2_huta.out--; } },
         winery: { t: 0.2, pos() { return RP_PT(WS2.winery.X + 4.4, WS2.winery.Z + 2.2); }, avail() { const S = state.w2.ws2_winery; return S && S.own ? S.out | 0 : 0; }, take() { state.w2.ws2_winery.out--; } },
@@ -11789,7 +11793,7 @@ window.onerror = function(msg, src, line, col, err) {
 
     // ---------- v239: CENA pod każdym stosem na ramce SPRZEDAJ (ile płacą za sztukę) ----------
     function skupPriceOf(t) {
-        const P = { twine: 2, plank: 2, planks: 2, herb: 2, herbs: 2, stone: 1, wood: 1, fish: 3, roastedFish: 5, wheat: 1, wheatBags: 4, snopki: 3, water: 1 };
+        const P = { twine: 2, plank: 2, planks: 2, herb: 2, herbs: 2, stone: 1, wood: 1, fish: 3, roastedFish: 3, wheat: 1, wheatBags: 4, snopki: 3, water: 1 };
         if (t === 'gems') return MINE.GEM_PRICE; if (t === 'beer') return SKUP_BEER;
         if (P[t]) return P[t]; return (typeof IT2 !== 'undefined' && IT2[t]) ? IT2[t].price : 0;
     }
@@ -11929,7 +11933,7 @@ window.onerror = function(msg, src, line, col, err) {
     IT2.stew.price = Math.min(IT2.stew.price, tableHalf(TAV.STEW_PRICE));
     IT2.pieczen.price = Math.min(IT2.pieczen.price, tableHalf(TAV.ROAST_PRICE));
     if (IT2.rareFish) IT2.rareFish.price = Math.min(IT2.rareFish.price, tableHalf(TAV.RARE_PRICE));
-    const SKUP_BEER = Math.min(TAV.BEER_PRICE, tableHalf(TAV.BEER_PRICE));
+    const SKUP_BEER = 3;   // v284: piwo na skupie 3 (w karczmie drożej – obsługa)
 
     // ---------- KARCZMA: najwyżej 10 stolików (środek karczmy) – tarasy zostają wolne na inne rzeczy; zwrot za stoliki z tarasów ----------
     let TAB_REFUND = 0;
@@ -14288,6 +14292,51 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             R.steam.forEach((s, i) => { const u = (t * 0.35 + i / 3) % 1; s.visible = busy; s.position.set(-10.55 + u * 0.4, 3.05 + u * 1.6, -1.0); s.scale.setScalar(0.7 + u * 0.9); s.material.opacity = 0.45 * (1 - u); });
         } });
 
+    // =====================================================================
+    // v284: POMOCNIK NA POLU MARCHWI – sam zbiera dojrzałą marchew i odkłada ją na ramkę GOTOWE obok pola;
+    // gracz bierze marchew z GOTOWE (albo dalej prosto z pola). Większe GOTOWE w menu MARCHEW.
+    // =====================================================================
+    GOT.carrot = [100, 100];
+    const CHLP = { COST: 600, T: 1.0 };
+    const carrotOut = () => ({ x: CARROT.X + CARROT.W / 2 + 2.3, z: CARROT.Z });
+    w2mod({ key: 'carroth', defaults() { return { hp: 0, out: 0, hc: 0 }; },
+        restore(v) { state.w2.carroth = { hp: v && v.hp ? 1 : 0, out: Math.max(0, Math.min(100000, (v && v.out) | 0)), hc: 0 }; },
+        R: null, reset() { this.R = { f: null, piles: {}, man: null }; },
+        build() { this.R.f = mkFrame(0, 0, 3.6, 3.6, 0xFFB74D); this.R.f.vis = false; },
+        update(now) {
+            const H = state.w2.carroth, S = state.w2.carrot; if (!H || !H.hp || !S || !S.own || !Areas.has('east')) return;
+            if ((S.ripe | 0) <= 0 || (H.out | 0) >= gotCap('carrot') || now < (H.hc || 0)) return;
+            H.hc = now + CHLP.T / WK('carrot'); S.ripe--; H.out++;
+            const o = carrotOut(), m = Items2.mesh('carrot'); if (m) { const sp = new THREE.Vector3(CARROT.X + CARROT.W / 2 - 1.2, 0.5, CARROT.Z - 0.6); m.position.copy(sp); scene.add(m); spawnJumpAnimation(m, sp, () => new THREE.Vector3(o.x, 0.4, o.z), 0.4, 1.4, () => { if (m.parent) m.parent.remove(m); }); }
+        },
+        playerStep(now, pos) {
+            const H = state.w2.carroth; if (!H || (H.out | 0) <= 0 || PB('carrot') || !Areas.has('east')) return;
+            const o = carrotOut(); if (!inRect(pos, o.x, o.z, 3.6, 3.6) || now <= (state.timers.nextCollectOut || 0)) return;
+            state.timers.nextCollectOut = now + 0.15; H.out--; Items2.give('carrot', new THREE.Vector3(o.x, 0.4, o.z));
+        },
+        render(now) {
+            const H = state.w2.carroth, S = state.w2.carrot, R = this.R, vis = !!(H && H.hp && S && S.own && Areas.has('east'));
+            if (R.f) R.f.vis = vis;
+            const o = carrotOut();
+            if (R.f && vis) { R.f.zone.position.set(o.x, R.f.zone.position.y, o.z); R.f.tp.mesh.position.set(o.x, 0.06, o.z); R.f.tp.update(H.out ? [] : ['GOTOWE', 'marchew'], H.out ? null : 'carrot'); }
+            Items2.pile(R.piles, 'carrot', o.x, o.z, vis ? Math.min(H.out | 0, 36) : 0, 36, 4);
+            if (vis && H.out) FloatLab.show('carrotOut', o.x, 1.9, o.z, 'carrot', H.out + '/' + gotCap('carrot'), 0.85);
+            // pomocnik przy prawym skraju pola – schyla się, gdy jest co zbierać
+            if (vis && !R.man) { R.man = createVillagerMesh(0xE65100, 0x6D4C41); scene.add(R.man); }
+            if (R.man) { R.man.visible = vis; if (vis) { const work = (S.ripe | 0) > 0 && (H.out | 0) < gotCap('carrot'); R.man.position.set(CARROT.X + CARROT.W / 2 - 0.9, 0.75, CARROT.Z - 0.8); R.man.rotation.set(work ? 0.35 + Math.sin(now * 6) * 0.25 : 0, -Math.PI / 2, 0); } }
+        } });
+    SHOP_ITEMS.push({ k: 'x_hlp_carrot', ext: true, icon: 'helper', name: 'Pomocnik',
+        desc: () => state.w2.carroth.hp ? 'Zbiera dojrzałą marchew i odkłada na ramkę GOTOWE obok pola' : 'Sam zbiera dojrzałą marchew i odkłada ją na ramkę GOTOWE obok pola – stamtąd bierzesz na plecy',
+        price: () => CHLP.COST, ownText: '✔ zbiera', lockText: 'najpierw kup pole',
+        status: () => state.w2.carroth.hp ? 'own' : (state.w2.carrot && state.w2.carrot.own && Areas.has('east')) ? 'ok' : 'lock',
+        apply: () => { if (state.w2.carroth.hp) return; state.w2.carroth.hp = 1; if (curCtx === localCtx()) showToast('🥕 Pomocnik zbiera marchew i odkłada na GOTOWE'); } });
+    SHOP_ITEMS.push({ k: 'x_capo_carrot', ext: true, icon: 'carrot', name: 'Większe GOTOWE: marchew',
+        desc: () => { const L = (state.w2.capo && state.w2.capo.carrot) | 0; return 'Na ramce GOTOWE mieści się ' + gotCap('carrot') + ' marchwi' + (L < 30 ? ', po ulepszeniu ' + (gotCap('carrot') + GOT.carrot[1]) : '') + '. Gdy pełna – pomocnik czeka (poziom ' + L + '/30)'; },
+        price: () => 300, lockText: 'najpierw pomocnik',
+        status: () => !state.w2.carroth.hp ? 'lock' : ((state.w2.capo && state.w2.capo.carrot) | 0) >= 30 ? 'max' : 'ok',
+        apply: () => { if (!state.w2.capo) state.w2.capo = {}; state.w2.capo.carrot = Math.min(30, ((state.w2.capo.carrot) | 0) + 1); if (curCtx === localCtx()) showToast('📦 Większe GOTOWE: marchew – ' + gotCap('carrot')); } });
+    { const D = FAC_UI.carrot; if (D) { D.it.unshift('x_hlp_carrot'); const i = D.it.indexOf('x_up_carrotx'); D.it.splice(i >= 0 ? i + 1 : D.it.length, 0, 'x_capo_carrot'); PANEL_ONLY.add('x_hlp_carrot'); PANEL_ONLY.add('x_capo_carrot'); } }
+
     init();
 
     function init() {
@@ -16328,7 +16377,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                         else if (choice === 'stone') { state.dropZone.stone--; totalCoinsToGive += 1; itemMesh = worldObjects.visualStoneStack.pop(); }
                         else if (choice === 'wood') { state.dropZone.wood--; totalCoinsToGive += 1; itemMesh = worldObjects.visualWoodStack.pop(); }
                         else if (choice === 'fish') { state.dropZone.fish--; totalCoinsToGive += 3; itemMesh = worldObjects.visualFishDropStack.pop(); }
-                        else if (choice === 'roastedFish') { state.dropZone.roastedFish--; totalCoinsToGive += 5; itemMesh = worldObjects.visualRoastedFishDropStack.pop(); }
+                        else if (choice === 'roastedFish') { state.dropZone.roastedFish--; totalCoinsToGive += 3; itemMesh = worldObjects.visualRoastedFishDropStack.pop(); }
                         else if (choice === 'wheat') { state.dropZone.wheat--; totalCoinsToGive += 1; itemMesh = (worldObjects.visualWheatSkupStack||[]).pop(); }
                         else if (choice === 'wheatBags') { state.dropZone.wheatBags--; totalCoinsToGive += 4; itemMesh = worldObjects.visualWheatBagStack.pop(); }
                         else if (choice === 'snopki') { state.dropZone.snopki--; totalCoinsToGive += 3; itemMesh = (worldObjects.visualSnopkiSkupStack||[]).pop(); }
