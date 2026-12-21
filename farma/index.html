@@ -149,7 +149,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F5.1';
+const WERSJA = 'F5.2';
 const N = 56, CH = 8, NCH = N / CH;            // mapa 56×56, działki 8×8 (7×7 działek; od 21.12.2026 dodatkowy pierścień)
 const STARE_N = 40, PRZES = 8;                  // stare zapisy 40×40 przesuwamy o 8 pól
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
@@ -1725,11 +1725,13 @@ $('chatin').addEventListener('keydown', e => { if (e.key === 'Enter') { const s 
 function otworz(html, kto) { const p = $('panel'); p.innerHTML = html; p.classList.remove('hid'); K.panel = kto; const x = p.querySelector('.x'); if (x) x.onclick = zamknij; }
 function zamknij() { $('panel').classList.add('hid'); K.panel = ''; K.kolCel = null; }
 const sezony = s => s.map(k => SEZ_IC[k]).join('');
+// pory roku do siania: pełne nazwy, bieżąca pogrubiona
+const porySiewu = s => s.length === 4 ? '🗓 cały rok' : '🗓 ' + s.slice().sort((a, b) => a - b).map(k => (k === sezonK() ? '<b style="color:#2e7d32">' : '') + SEZ_IC[k] + ' ' + SEZ[k] + (k === sezonK() ? '</b>' : '')).join(', ');
 function sklep(tab) {
   K.tab = tab || K.tab || 'u'; const lv = K.meta ? K.meta.lv : 1, se = sezonK();
   const T = [['u', '🌱 Uprawy'], ['d', '🌳 Drzewa'], ['z', '🐄 Zwierzęta'], ['b', '🏗️ Budynki'], ['o', '🌷 Ozdoby'], ['g', '🟫 Teren']];
   let it = [];
-  if (K.tab === 'u') it = Object.entries(UPRAWY).map(([id, u]) => [id, u, (u.s.includes(se) ? '' : '⛔ nie ta pora · ') + sezony(u.s) + ' · ⏱ ' + czas(u.t) + '<br>💰 ' + u.k + ' → ' + u.c + ' · ⭐ +' + u.xp, u.s.includes(se)]);
+  if (K.tab === 'u') it = Object.entries(UPRAWY).map(([id, u]) => [id, u, (u.s.includes(se) ? '' : '⛔ nie teraz · ') + porySiewu(u.s) + ' · ⏱ ' + czas(u.t) + '<br>💰 ' + u.k + ' → ' + u.c + ' · ⭐ +' + u.xp, u.s.includes(se)]);
   if (K.tab === 'd') it = Object.entries(DRZEWA).map(([id, d]) => [id, d, 'dorasta ' + czas(d.t) + ' · owoce co ' + czas(d.f) + '<br>💰 ' + d.k + ' · owoc ' + d.c + ' (nie zimą)', 1]);
   if (K.tab === 'z') it = Object.entries(ZWIERZ).map(([id, z]) => [id, z, z.pr + ' ' + z.pn + ' co ' + czas(z.p) + ' po nakarmieniu<br>💰 ' + z.k + ' · karma ' + z.kar + ' · ' + z.pn.toLowerCase() + ' ' + z.c, 1]);
   if (K.tab === 'b' || K.tab === 'o' || K.tab === 'g') it = Object.entries(BUDY).filter(([id, b]) => id !== 'dom' && b.kat === ({ b: 'b', o: 'd', g: 'z' })[K.tab]).map(([id, b]) => [id, b, (b.opis ? b.opis + '<br>' : '') + '💰 ' + b.k + (b.w > 1 ? ' · ' + b.w + '×' + b.h : ''), 1]);
@@ -1769,10 +1771,10 @@ function wczytajPlik() { const f = document.createElement('input'); f.type = 'fi
 function menuSiewu(x, y) {
   const lv = K.meta ? K.meta.lv : 1, se = sezonK(), m = K.meta ? K.meta.money : 0;
   const kafel = (id, d, opis, ok) => '<div class="it' + (ok ? '' : ' lock') + (id === K.item.siej ? ' sel' : '') + '" data-id="' + id + '"><span class="ic">' + d.e + '</span><b>' + d.n + '</b><br>' + opis + '</div>';
-  let h = '<h2>🌱 Co sadzimy? <button class="x">✕</button></h2><div class="grid">';
-  for (const [id, u] of Object.entries(UPRAWY)) { const ok = u.L <= lv && u.s.includes(se); h += kafel(id, u, (u.L > lv ? '🔒 poz. ' + u.L : !u.s.includes(se) ? '⛔ nie ta pora ' + sezony(u.s) : '⏱ ' + czas(u.t)) + '<br>💰 ' + u.k + ' → ' + u.c, ok); }
+  let h = '<h2>🌱 Co sadzimy? <button class="x">✕</button></h2><div class="small" style="margin-bottom:6px">Teraz: <b>' + SEZ_IC[se] + ' ' + SEZ[se] + '</b> – szare uprawy sieje się w innej porze roku.</div><div class="grid">';
+  for (const [id, u] of Object.entries(UPRAWY)) { const ok = u.L <= lv && u.s.includes(se); h += kafel(id, u, (u.L > lv ? '🔒 poz. ' + u.L : !u.s.includes(se) ? '⛔ nie teraz' : '⏱ ' + czas(u.t)) + '<br>' + porySiewu(u.s) + '<br>💰 ' + u.k + ' → ' + u.c, ok); }
   h += '</div><div class="small" style="margin:8px 0 4px"><b>🌳 Drzewka owocowe</b></div><div class="grid">';
-  for (const [id, d] of Object.entries(DRZEWA)) h += kafel(id, d, (d.L > lv ? '🔒 poz. ' + d.L : 'owoce co ' + czas(d.f)) + '<br>💰 ' + d.k, d.L <= lv);
+  for (const [id, d] of Object.entries(DRZEWA)) h += kafel(id, d, (d.L > lv ? '🔒 poz. ' + d.L : 'owoce co ' + czas(d.f)) + '<br>🗓 sadzisz cały rok, owoce bez zimy<br>💰 ' + d.k, d.L <= lv);
   h += '</div><div class="small" style="margin-top:6px">Kasa wspólna: ' + fmt(m) + ' 💰. Wybrane nasiona zostają też pod przyciskiem 🌱 – możesz siać przeciągając po polach.</div>';
   otworz(h, 'siew');
   $('panel').querySelectorAll('.it').forEach(e => e.onclick = () => { const id = e.dataset.id;
