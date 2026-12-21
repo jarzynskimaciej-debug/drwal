@@ -132,7 +132,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F3.4';
+const WERSJA = 'F4.0';
 const N = 40, CH = 8, NCH = N / CH;            // mapa 40×40, działki 8×8 (5×5 działek)
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
 const KOLORY = ['#1E90FF', '#8E44AD', '#2E7D32', '#EF6C00', '#00838F', '#C2185B', '#F4C20D'];   // jak gracze w Drwalu
@@ -178,7 +178,9 @@ const BUDY = {
   strach:   { n: 'Strach na wróble', e: '🧑‍🌾', k: 150, w: 1, h: 1, sol: 1, L: 2, kat: 'b', opis: '+20% wzrostu w promieniu 2' },
   studnia:  { n: 'Studnia',          e: '🪣', k: 300,  w: 1, h: 1, sol: 1, L: 2, kat: 'd' },
   latarnia: { n: 'Latarnia',         e: '🏮', k: 90,   w: 1, h: 1, sol: 1, L: 1, kat: 'd', opis: 'świeci w nocy' },
-  plot:     { n: 'Płotek',           e: '🪵', k: 12,   w: 1, h: 1, sol: 1, L: 1, kat: 'd' },
+  plot:     { n: 'Płot (krawędź pola)', e: '🪵', k: 12, w: 1, h: 1, sol: 1, L: 1, kat: 'b', opis: 'stawiany na boku pola – obracasz przyciskiem ↻' },
+  karmnik:  { n: 'Karmnik na ziarno', e: '🌾', k: 160, w: 1, h: 1, sol: 1, L: 1, kat: 'b', opis: 'sam karmi zwierzęta w promieniu 2 (karma z kasy)' },
+  poidlo:   { n: 'Poidło',           e: '🚰', k: 110,  w: 1, h: 1, sol: 1, L: 1, kat: 'b', opis: 'zwierzęta w promieniu 2 dają produkty o 30% szybciej' },
   kwiaty:   { n: 'Kwiaty',           e: '🌷', k: 20,   w: 1, h: 1, sol: 0, L: 1, kat: 'd' },
   krzew:    { n: 'Krzew',            e: '🌿', k: 30,   w: 1, h: 1, sol: 0, L: 1, kat: 'd' },
   lawka:    { n: 'Ławka',            e: '🪑', k: 60,   w: 1, h: 1, sol: 1, L: 2, kat: 'd' },
@@ -195,6 +197,14 @@ for (const z of Object.values(ZWIERZ)) z.p *= 2;
 BUDY.ul.p *= 2; BUDY.ul.opis = 'miód 🍯 co 12 min (120)';
 const DROGA_Y = 19;   // droga przez całą mapę (prosta, bez zakrętów)
 const PRZESUWALNE = { b: 1, a: 1, t: 1, w: 1, r: 1 };
+// dom: fundament i rozbudowa (rozrasta się: 2×2 → 3×2 → 3×3); bon = premia do cen na straganie
+const DOM_FUND = { k: 1500, L: 2, n: 'Kamienny fundament', bon: 0.05 };
+const DOM_ROZB = [{ k: 3000, L: 4, w: 3, h: 2, bon: 0.10, n: 'Boczne skrzydło' }, { k: 6000, L: 6, w: 3, h: 3, bon: 0.15, n: 'Weranda i podwórko' }];
+const wym = o => (o && o.k === 'b') ? { w: o.w || BUDY[o.id].w, h: o.h || BUDY[o.id].h } : { w: 1, h: 1 };
+// płoty na krawędziach pól: e = 0 góra (−y), 1 prawo (+x), 2 dół (+y), 3 lewo (−x)
+const plotKlucz = (x, y, e) => e === 0 ? 'h:' + x + ':' + (y - 1) : e === 2 ? 'h:' + x + ':' + y : e === 1 ? 'v:' + x + ':' + y : 'v:' + (x - 1) + ':' + y;
+function plotMiedzy(P, x1, y1, x2, y2) { if (x2 === x1 + 1) return P['v:' + x1 + ':' + y1]; if (x2 === x1 - 1) return P['v:' + x2 + ':' + y1]; if (y2 === y1 + 1) return P['h:' + x1 + ':' + y1]; if (y2 === y1 - 1) return P['h:' + x1 + ':' + y2]; return 0; }
+const DZIEN = 600, GODZ = 25;
 const RYBY = [['Płotka', '🐟', 18, 0.45], ['Okoń', '🐠', 32, 0.3], ['Karp', '🐡', 60, 0.17], ['Złota rybka', '✨', 160, 0.06], ['Stary but', '👢', 1, 0.02]];
 const NARZ = [
   ['chodz', '👣', 'Chodź'], ['orka', '⛏️', 'Orka'], ['siej', '🌱', 'Siej'], ['podlej', '💧', 'Podlej'],
@@ -472,7 +482,7 @@ class Serwer {
     for (let x = 0; x < N; x++) { g[ix(x, DROGA_Y)] = 2; o[ix(x, DROGA_Y)] = null; }
     for (let y = 20; y <= 22; y++) for (let x = 19; x <= 22; x++) { g[ix(x, y)] = 1; o[ix(x, y)] = null; }
     const land = new Array(NCH * NCH).fill(0);[[2, 2], [1, 2], [3, 2], [2, 1], [2, 3]].forEach(([a, b]) => land[b * NCH + a] = 1);
-    this.W = { v: WERSJA, seed, t: 0, money: 400, xp: 0, lv: 1, g, o, land, kup: 0, orders: [], gracze: {}, stragan: {}, ust: { S: 1200, off: 1, tempo: 1 }, poz: { typ: 'slonce', do: 300 }, zapis: Date.now(), oid: 1, stat: { zb: 0 } };
+    this.W = { v: WERSJA, seed, t: 0, money: 400, xp: 0, lv: 1, g, o, land, kup: 0, orders: [], gracze: {}, stragan: {}, plot: {}, ceny: {}, ust: { S: 1200, off: 1, tempo: 1 }, poz: { typ: 'slonce', do: 300 }, zapis: Date.now(), oid: 1, stat: { zb: 0 } };
     this.postaw('dom', 17, 17, true); this.postaw('stragan', 20, 18, true);
     for (let k = 0; k < 3; k++) this.noweZlecenie();
     this.metaDirty = true; this.save_dirty = true;
@@ -483,7 +493,7 @@ class Serwer {
     if (Array.isArray(W.o) && W.o.length && Array.isArray(W.o[0])) { const o = new Array(N * N).fill(null); W.o.forEach(([i, ob]) => o[i] = ob); W.o = o; }
     if (!W.o || W.o.length !== N * N) { const o = new Array(N * N).fill(null); (W.o || []).forEach((ob, i) => { if (ob) o[i] = ob; }); W.o = o; }
     if (typeof W.land === 'string') W.land = W.land.split('').map(Number);
-    W.gracze = W.gracze || {}; W.ust = W.ust || { S: 1200, off: 1 }; W.poz = W.poz || { typ: 'slonce', do: W.t + 200 }; W.orders = W.orders || []; W.stat = W.stat || { zb: 0 }; W.stragan = W.stragan || {}; W.ust.tempo = W.ust.tempo || 1; this.migruj();
+    W.gracze = W.gracze || {}; W.ust = W.ust || { S: 1200, off: 1 }; W.poz = W.poz || { typ: 'slonce', do: W.t + 200 }; W.orders = W.orders || []; W.stat = W.stat || { zb: 0 }; W.stragan = W.stragan || {}; W.ust.tempo = W.ust.tempo || 1; W.plot = W.plot || {}; W.ceny = W.ceny || {}; this.migruj();
     const dt = (Date.now() - (W.zapis || Date.now())) / 1000;
     if (W.ust.off && dt > 5) { this.przelicz(); let left = Math.min(dt, 86400); const typ = W.poz.typ; W.poz.typ = 'slonce'; while (left > 0) { const s = Math.min(30, left); this.sim(s, true); left -= s; } W.poz.typ = typ; W.poz.do = W.t + 60; }
     while (W.orders.length < 3) this.noweZlecenie();
@@ -513,12 +523,15 @@ class Serwer {
     if (o.k === 'c') return true; if (o.k === 'b') return !BUDY[o.id].sol; return false;
   }
   przelicz() { // zraszacze, strachy, bonusy budynków
-    const W = this.W; this.mokro = new Uint8Array(N * N); this.boost = new Uint8Array(N * N); this.bStod = 0; this.bWiatr = 0;
+    const W = this.W; this.mokro = new Uint8Array(N * N); this.boost = new Uint8Array(N * N); this.karm = new Uint8Array(N * N); this.poj = new Uint8Array(N * N); this.bStod = 0; this.bWiatr = 0; this.bDom = 0;
+    const krag = (x, y, r, T) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (inMap(x + dx, y + dy)) T[ix(x + dx, y + dy)] = 1; };
     W.o.forEach((o, i) => {
       if (!o || o.k !== 'b') return; const x = i % N, y = (i / N) | 0;
       if (o.id === 'zraszacz') for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (inMap(x + dx, y + dy)) this.mokro[ix(x + dx, y + dy)] = 1;
       if (o.id === 'strach') for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (inMap(x + dx, y + dy)) this.boost[ix(x + dx, y + dy)] = 1;
       if (o.id === 'stodola') this.bStod = 1; if (o.id === 'wiatrak') this.bWiatr = 1;
+      if (o.id === 'karmnik') krag(x, y, 2, this.karm); if (o.id === 'poidlo') krag(x, y, 2, this.poj);
+      if (o.id === 'dom') this.bDom = (o.f ? DOM_FUND.bon : 0) + ((o.r | 0) >= 1 ? DOM_ROZB[0].bon : 0) + ((o.r | 0) >= 2 ? DOM_ROZB[1].bon : 0);
     });
   }
   setO(i, o) { this.W.o[i] = o; this.dirty.add(i); this.save_dirty = true; }
@@ -582,9 +595,11 @@ class Serwer {
         if (o.p < 1) o.p = Math.min(1, o.p + dt * tp / D.t); else if (se !== 3) o.f = Math.min(1, o.f + dt * tp / D.f);
         if (a !== (o.p >= 1) || f0 !== (o.f >= 1) || (Math.floor(W.t / S) !== Math.floor((W.t - dt) / S))) this.dirty.add(i);
       } else if (o.k === 'a') {
-        if (o.fed && o.p < 1) { o.p = Math.min(1, o.p + dt * tp / ZWIERZ[o.id].p); if (o.p >= 1) this.dirty.add(i); }
+        const Z = ZWIERZ[o.id]; if (!o.fed && o.p < 1 && this.karm[i] && W.money >= Z.kar) { o.fed = 1; W.money -= Z.kar; this.metaDirty = true; this.dirty.add(i); }
+        if (o.fed && o.p < 1) { o.p = Math.min(1, o.p + dt * tp * (this.poj[i] ? 1.3 : 1) / Z.p); if (o.p >= 1) this.dirty.add(i); }
       } else if (o.k === 'b' && o.id === 'ul' && se !== 3 && (o.p || 0) < 1) { o.p = Math.min(1, (o.p || 0) + dt * tp / BUDY.ul.p); if (o.p >= 1) this.dirty.add(i); }
     }
+    if (!offline) this.promocje();
     if (!offline) {
       W.orders = W.orders.filter(z => !(z.ok && W.t - z.ok > 6) && !(!z.ok && W.t > z.do));
       while (W.orders.length < 3) this.noweZlecenie();
@@ -634,6 +649,8 @@ class Serwer {
         if (m.a === 'urosnij') this.urosnij(); break;
       case 'przenies': this.przenies(p, m.z | 0, m.x | 0, m.y | 0); break;
       case 'hurt': this.hurt(p); break;
+      case 'cena': { const k = String(m.k || ''); if (!towar(k).c) break; const v = Math.round(+m.v || 0); if (v <= 0) delete this.W.ceny[k]; else this.W.ceny[k] = clamp(v, 1, towar(k).c * 10); this.metaDirty = true; this.save_dirty = true; break; }
+      case 'dom': this.domUlepsz(p, m.a); break;
       case 'ping': break;
     }
   }
@@ -645,7 +662,7 @@ class Serwer {
   }
   wyslijListe() { this.doWsz({ t: 'pl', l: [...this.gr.values()].map(p => [p.id, p.n, p.c, p.via]) }); }
   stanDla() { const W = this.W, o = []; W.o.forEach((ob, i) => { if (ob) o.push([i, ob]); }); return { g: W.g.join(''), o, meta: this.meta(), pl: [...this.gr.values()].map(p => [p.id, p.n, p.c, p.via]) }; }
-  meta() { const W = this.W; return { money: W.money, xp: W.xp, lv: W.lv, t: W.t, S: W.ust.S, poz: W.poz.typ, orders: W.orders, land: W.land.join(''), kup: W.kup, bs: this.bStod, bw: this.bWiatr, stragan: W.stragan, tempo: W.ust.tempo || 1 }; }
+  meta() { const W = this.W; return { money: W.money, xp: W.xp, lv: W.lv, t: W.t, S: W.ust.S, poz: W.poz.typ, orders: W.orders, land: W.land.join(''), kup: W.kup, bs: this.bStod, bw: this.bWiatr, stragan: W.stragan, tempo: W.ust.tempo || 1, plot: Object.keys(W.plot).join(','), ceny: W.ceny, promo: W.promo || null, bdom: this.bDom }; }
   doWsz(m) { for (const p of this.gr.values()) { try { p.conn.send(m); } catch (e) {} } for (const c of this.widz) { try { c.send(m); } catch (e) {} } if (m.t === 'info' || m.t === 'chat') this.events.push(m), this.events.length > 30 && this.events.shift(); }
   kupZiemie(p, cx, cy) {
     const W = this.W; if (cx < 0 || cy < 0 || cx >= NCH || cy >= NCH || W.land[cy * NCH + cx]) return;
@@ -697,13 +714,17 @@ class Serwer {
         if (wyk) { this.kasa(-D.k); this.setO(i, { k: 't', id: item, p: 0, f: 0 }); this.dodajXp(3); fx('-' + D.k, '#ffb3a0'); } return ''; }
       if (ZWIERZ[item]) { const Z = ZWIERZ[item]; if (Z.L > W.lv) return Z.n + ' od poziomu ' + Z.L; if (o) return 'Miejsce zajęte'; if (g === 3) return 'Tu jest woda'; const e = zap(Z.k); if (e) return e;
         if (wyk) { this.kasa(-Z.k); this.setO(i, { k: 'a', id: item, fed: 0, p: 0 }); this.dodajXp(4); fx('-' + Z.k, '#ffb3a0'); } return ''; }
-      const B = BUDY[item]; if (!B || item === 'dom') return 'Wybierz coś w sklepie'; if (B.L > W.lv) return B.n + ' od poziomu ' + B.L;
+      if (/^plot:[0-3]$/.test(item)) { const e = +item[5], k = plotKlucz(x, y, e); if (W.plot[k]) return 'Tu już stoi płot'; const e2 = this.zap ? '' : ''; if (W.money < BUDY.plot.k) return 'Za mało pieniędzy';
+        if (wyk) { this.kasa(-BUDY.plot.k); W.plot[k] = 1; this.metaDirty = true; this.save_dirty = true; } return ''; }
+      const B = BUDY[item]; if (!B || item === 'dom' || item === 'plot') return 'Wybierz coś w sklepie'; if (B.L > W.lv) return B.n + ' od poziomu ' + B.L;
       if (B.kat === 'z') { if (o) return 'Miejsce zajęte'; if (g === B.ziemia) return ''; if (B.ziemia === 3) for (const q of this.gr.values()) if (Math.floor(q.x) === x && Math.floor(q.y) === y) return 'Ktoś tu stoi';
         const e = zap(B.k); if (e) return e; if (wyk) { this.kasa(-B.k); this.setG(i, B.ziemia); } return ''; }
       const zw = this.wolnePole(x, y, B.w, B.h); if (zw) return zw; const e = zap(B.k); if (e) return e;
       if (wyk) { this.kasa(-B.k); this.postaw(item, x, y); this.dodajXp(Math.max(1, Math.round(B.k / 60))); fx('-' + B.k, '#ffb3a0'); } return '';
     }
     if (tool === 'usun') {
+      const pk = [0, 1, 2, 3].map(e => plotKlucz(x, y, e)).filter(k => W.plot[k]);
+      if (!o && pk.length) { if (wyk) { pk.forEach(k => delete W.plot[k]); this.kasa(Math.round(pk.length * BUDY.plot.k * 0.5)); this.metaDirty = true; this.save_dirty = true; } return ''; }
       if (!o) { if (g === 0) return 'Tu nic nie ma'; if (wyk) this.setG(i, 0); return ''; }
       if (o.k === 'x') { const a2 = o.a; return this.sprawdz(['usun', a2 % N, (a2 / N) | 0], wyk, p); }
       if (wyk) {
@@ -737,6 +758,7 @@ class Serwer {
       for (const [dx, dy] of D) {
         const X = x + dx, Y = y + dy; if (!inMap(X, Y) || prev[ix(X, Y)] >= 0 || !this.przejdz(X, Y)) continue;
         if (dx && dy && (!this.przejdz(x + dx, y) || !this.przejdz(x, y + dy))) continue;
+        if (dx && dy ? (this.plotJest(x, y, x + dx, y) || this.plotJest(x, y, x, y + dy) || this.plotJest(x + dx, y, x + dx, y + dy) || this.plotJest(x, y + dy, x + dx, y + dy)) : this.plotJest(x, y, X, Y)) continue;
         prev[ix(X, Y)] = c; Q.push(ix(X, Y));
       }
     }
@@ -773,14 +795,41 @@ class Serwer {
     if (this.metaDirty && now - (this._mAt || 0) > 250) { this.metaDirty = false; this._mAt = now; this.doWsz({ t: 'M', m: this.meta() }); }
     if (now - (this._pAt || 0) >= 110) {
       this._pAt = now;
-      const P = [...this.gr.values()].map(p => [p.id, Math.round(p.x * 100), Math.round(p.y * 100), p.act ? NARZ.findIndex(n => n[0] === p.act.a[0]) + 1 : 0, Math.round(p.dir * 100), p.q.length + (p.path.length ? 1 : 0)]);
+      const P = [...this.gr.values()].map(p => [p.id, Math.round(p.x * 100), Math.round(p.y * 100), p.act ? NARZ.findIndex(n => n[0] === p.act.a[0]) + 1 : 0, Math.round(p.dir * 100), p.q.length + (p.path.length ? 1 : 0), p.act ? ix(p.act.a[1], p.act.a[2]) : -1]);
       const NP = this.npc.map(n => [n.id, Math.round(n.x * 100), Math.round(n.y * 100), n.st, n.kol]); const s = JSON.stringify([P, NP]); if (s !== this.lastPos || now - (this._pFull || 0) > 3000) { this.lastPos = s; this._pFull = now; this.doWsz({ t: 'P', p: P, n: NP }); }
     }
   }
   info(p, s) { const now = Date.now(); if (p.lastInfo === s && now - p.liAt < 2500) return; p.lastInfo = s; p.liAt = now; try { p.conn.send({ t: 'info', s }); } catch (e) {} }
   // ---------- stragan i mieszkańcy (jak klienci w Drwalu) ----------
   doStr(k) { const S = this.W.stragan; S[k] = (S[k] || 0) + 1; this.metaDirty = true; this.save_dirty = true; }
-  cenaT(k) { if (UPRAWY[k] || DRZEWA[k]) return Math.round(towar(k).c * (this.bWiatr ? 1.08 : 1)); if (ZWIERZ[k]) return Math.round(towar(k).c * (this.bStod ? 1.1 : 1)); return towar(k).c; }
+  cenaT(k) { const d = 1 + (this.bDom || 0); if (UPRAWY[k] || DRZEWA[k]) return Math.round(towar(k).c * (this.bWiatr ? 1.08 : 1) * d); if (ZWIERZ[k]) return Math.round(towar(k).c * (this.bStod ? 1.1 : 1) * d); return Math.round(towar(k).c * d); }
+  wPromo(k) { const P = this.W.promo; return P && P.k === k && this.W.t >= P.od && this.W.t < P.do; }
+  sugerowana(k) { return Math.round(this.cenaT(k) * (this.wPromo(k) ? 1.3 : 1)); }
+  cenaSt(k) { return this.W.ceny[k] || this.sugerowana(k); }
+  atrakcja(k) { const r = this.cenaSt(k) / Math.max(1, this.sugerowana(k)); return (r <= 1 ? 1 + (1 - r) * 1.5 : Math.max(0, (1.6 - r) / 0.6)) * (this.wPromo(k) ? 3 : 1); }
+  promocje() { // promocja na jeden produkt: 8:00–20:00 następnego dnia; zapowiedź dzień wcześniej i godzinę przed
+    const W = this.W, t = W.t;
+    if (!W.promo || t >= W.promo.do) {
+      const pula = [...Object.keys(UPRAWY).filter(k => UPRAWY[k].L <= W.lv), ...Object.keys(ZWIERZ).filter(k => ZWIERZ[k].L <= W.lv), ...Object.keys(DRZEWA).filter(k => DRZEWA[k].L <= W.lv)];
+      const k = pula[(Math.random() * pula.length) | 0], od = (Math.floor(t / DZIEN) + 1) * DZIEN + 8 * GODZ;
+      W.promo = { k, od, do: od + 12 * GODZ, z1: 0, z2: 0 }; this.metaDirty = true;
+      this.doWsz({ t: 'info', s: '📢 Jutro od 8:00 promocja na ' + towar(k).e + ' ' + towar(k).n + '!', big: 1 }); return; }
+    const P = W.promo, T = towar(P.k);
+    if (!P.z1 && t >= P.od - GODZ) { P.z1 = 1; this.metaDirty = true; this.doWsz({ t: 'info', s: '📢 Za godzinę promocja na ' + T.e + ' ' + T.n + '!', big: 1 }); }
+    if (!P.z2 && t >= P.od) { P.z2 = 1; this.metaDirty = true; this.doWsz({ t: 'info', s: '🔥 Promocja na ' + T.e + ' ' + T.n + ' do 20:00 – mieszkańcy kupują 3× chętniej i płacą +30%', big: 1 }); }
+  }
+  plotJest(x1, y1, x2, y2) { return plotMiedzy(this.W.plot, x1, y1, x2, y2); }
+  domUlepsz(p, a) {
+    const W = this.W, z = W.o.findIndex(o => o && o.k === 'b' && o.id === 'dom'); if (z < 0) return; const o = W.o[z], x = z % N, y = (z / N) | 0;
+    if (a === 'fund') { if (o.f) return; if (W.lv < DOM_FUND.L) { this.info(p, 'Fundament od poziomu ' + DOM_FUND.L); return; } if (W.money < DOM_FUND.k) { this.info(p, 'Za mało pieniędzy (' + fmt(DOM_FUND.k) + ' 💰)'); return; }
+      this.kasa(-DOM_FUND.k); o.f = 1; this.dirty.add(z); this.przelicz(); this.dodajXp(40); this.doWsz({ t: 'info', s: '🏡 ' + p.n + ': dom ma kamienny fundament! (+5% cen na straganie)', big: 1 }); return; }
+    if (a === 'rozb') { const r = o.r | 0, R = DOM_ROZB[r]; if (!R) return; if (W.lv < R.L) { this.info(p, 'Rozbudowa od poziomu ' + R.L); return; } if (W.money < R.k) { this.info(p, 'Za mało pieniędzy (' + fmt(R.k) + ' 💰)'); return; }
+      for (let dy = 0; dy < R.h; dy++) for (let dx = 0; dx < R.w; dx++) { const X = x + dx, Y = y + dy, j = ix(X, Y); if (!this.odblok(X, Y)) { this.info(p, 'Dom nie ma gdzie urosnąć – ziemia niekupiona'); return; } const q = W.o[j];
+        if (q && q !== o && !(q.k === 'x' && q.a === z)) { this.info(p, 'Zrób miejsce obok domu (pole ' + X + ',' + Y + ' zajęte)'); return; } if (W.g[j] === 3 || Y === DROGA_Y) { this.info(p, 'Dom nie może wejść na wodę ani na drogę'); return; } }
+      this.kasa(-R.k); o.r = r + 1; o.w = R.w; o.h = R.h;
+      for (let dy = 0; dy < R.h; dy++) for (let dx = 0; dx < R.w; dx++) if (dx || dy) this.setO(ix(x + dx, y + dy), { k: 'x', a: z }); this.dirty.add(z);
+      this.przelicz(); this.dodajXp(80); this.doWsz({ t: 'info', s: '🏡 ' + p.n + ': dom rozbudowany – ' + R.n + '!', big: 1 }); }
+  }
   npcPass(x, y) { if (!inMap(x, y)) return false; const i = ix(x, y); if (this.W.g[i] === 3) return false; const o = this.W.o[i]; return !o || o.k === 'c' || (o.k === 'b' && !BUDY[o.id].sol); }
   straganPoz() {
     const z = this.W.o.findIndex(o => o && o.k === 'b' && o.id === 'stragan'); if (z < 0) return null; const x = z % N, y = (z / N) | 0;
@@ -793,14 +842,14 @@ class Serwer {
     const pop = () => { const top = H[0], last = H.pop(); if (H.length) { H[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < H.length && H[l][0] < H[m][0]) m = l; if (r < H.length && H[r][0] < H[m][0]) m = r; if (m === k) break; [H[m], H[k]] = [H[k], H[m]]; k = m; } } return top; };
     const s = ix(sx, sy), t = ix(tx, ty); dist[s] = 0; push(0, s);
     while (H.length) { const [d, c] = pop(); if (d > dist[c]) continue; if (c === t) break; const x = c % N, y = (c / N) | 0;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (!inMap(X, Y)) continue; const j = ix(X, Y); if (j !== t && !this.npcPass(X, Y)) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (!inMap(X, Y)) continue; const j = ix(X, Y); if (j !== t && !this.npcPass(X, Y)) continue; if (this.plotJest(x, y, X, Y)) continue;
         const nd = d + (W.g[j] === 2 ? 1 : 2.5); if (nd < dist[j]) { dist[j] = nd; prev[j] = c; push(nd, j); } } }
     if (dist[t] >= 1e9) return null; const path = []; let k = t; while (k !== s) { path.push([k % N + 0.5, ((k / N) | 0) + 0.5]); k = prev[k]; } return path.reverse();
   }
   npcTick(dt) {
     const W = this.W, now = Date.now(), suma = Object.values(W.stragan).reduce((a, b) => a + b, 0);
     if (suma > 0 && this.gr.size && this.npc.length < 8 && now >= (this.npcNext || 0)) {
-      const st = this.straganPoz(); this.npcNext = now + 1000 * clamp(18 - suma * 0.25, 4, 18) * (0.7 + Math.random() * 0.6);
+      const st = this.straganPoz(), typy = Object.keys(W.stragan).filter(q => W.stragan[q] > 0), atr = typy.reduce((a, q) => a + this.atrakcja(q), 0) / Math.max(1, typy.length); this.npcNext = now + 1000 * clamp(18 - suma * 0.25, 4, 18) * (0.7 + Math.random() * 0.6) / clamp(atr, 0.25, 2.5);
       if (st) { const lewa = Math.random() < 0.5, sx = lewa ? 0 : N - 1;
         const n = { id: this.npcId = (this.npcId || 0) + 1, x: sx + 0.5, y: DROGA_Y + 0.5, st: 0, kol: (Math.random() * 9) | 0, chce: 1 + ((Math.random() * Math.min(5, 1 + suma / 12)) | 0), wyj: lewa ? N - 1 : 0, t: 0 };
         n.path = this.npcDroga(sx, DROGA_Y, st.cel[0], st.cel[1]) || []; this.npc.push(n); } }
@@ -813,7 +862,9 @@ class Serwer {
   }
   kup(n) {
     const S = this.W.stragan; let suma = 0; const co = [];
-    for (let k = 0; k < n.chce; k++) { const ok = Object.keys(S).filter(q => S[q] > 0); if (!ok.length) break; const t = ok[(Math.random() * ok.length) | 0]; S[t]--; if (!S[t]) delete S[t]; suma += this.cenaT(t); co.push(towar(t).e); }
+    for (let k = 0; k < n.chce; k++) { const ok = Object.keys(S).filter(q => S[q] > 0), wg = ok.map(q => this.atrakcja(q)), tot = wg.reduce((a, b) => a + b, 0); if (!tot) break;
+      let r = Math.random() * tot, t = ok[0]; for (let j = 0; j < ok.length; j++) { r -= wg[j]; if (r <= 0) { t = ok[j]; break; } }
+      if (Math.random() > Math.min(1, wg[ok.indexOf(t)] / (this.wPromo(t) ? 3 : 1))) continue; S[t]--; if (!S[t]) delete S[t]; suma += this.cenaSt(t); co.push(towar(t).e); }
     const st = this.straganPoz(); n.st = co.length ? 2 : 3;
     if (co.length) { this.kasa(suma); this.fx.push([st ? st.x : Math.floor(n.x), st ? st.y : Math.floor(n.y), '+' + suma + ' 💰 ' + co.join(''), '#ffe066']); }
     this.metaDirty = true; this.save_dirty = true;
@@ -825,7 +876,7 @@ class Serwer {
   przenies(p, z, x, y) {
     const W = this.W; if (z < 0 || z >= N * N) return; let o = W.o[z]; if (o && o.k === 'x') { z = o.a; o = W.o[z]; }
     if (!o || !PRZESUWALNE[o.k]) { this.info(p, 'Tego nie da się przesunąć'); return; }
-    const w = o.k === 'b' ? BUDY[o.id].w : 1, h = o.k === 'b' ? BUDY[o.id].h : 1, ox = z % N, oy = (z / N) | 0; if (x === ox && y === oy) return;
+    const { w, h } = wym(o), ox = z % N, oy = (z / N) | 0; if (x === ox && y === oy) return;
     for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) { const X = x + dx, Y = y + dy; if (!this.odblok(X, Y)) { this.info(p, 'Ta ziemia nie jest kupiona'); return; }
       const j = ix(X, Y), q = W.o[j]; if (q && q !== o && !(q.k === 'x' && q.a === z)) { this.info(p, 'Miejsce zajęte'); return; } if (W.g[j] === 3) { this.info(p, 'Tu jest woda'); return; } }
     for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) this.setO(ix(ox + dx, oy + dy), null);
@@ -923,7 +974,14 @@ function createPlayerRig(slot) {
   can.position.set(0.6, 0.8, 0.5); can.rotation.y = -Math.PI / 2; can.visible = false; group.add(can);
   const rod = new THREE.Group(); const rr = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 2.2, 5), ml(0x8B5A2B)); rr.rotation.x = 1.0; rr.position.set(0, 0.5, 0.8); rod.add(rr); const ln = new THREE.Mesh(new THREE.BoxGeometry(0.02, 1.4, 0.02), ml(0xEEEEEE)); ln.position.set(0, 0.6, 1.75); rod.add(ln);
   rod.position.set(0.55, 0.8, 0.3); rod.visible = false; group.add(rod);
-  return { group, mesh: body, saw, sickle, pickaxe, can, rod, legs, arms };
+  // siekiera i kilof w prawej ręce (zamach całą ręką), ziarno do siania
+  const axe = new THREE.Group(); const ah = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.15, 6), ml(0x8B5A2B)); ah.rotation.x = Math.PI / 2; ah.position.z = 0.45; axe.add(ah);
+  const ag = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.36, 0.26), ml(0x9EA3A8)); ag.position.set(0, -0.12, 0.92); axe.add(ag); const ae = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 0.05), ml(0xDDE2E6)); ae.position.set(0, -0.14, 1.06); axe.add(ae);
+  axe.position.set(0, -0.68, 0.06); axe.visible = false; arms[1].add(axe);
+  const kilof = new THREE.Group(); const kh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.15, 6), ml(0x8B5A2B)); kh.rotation.x = Math.PI / 2; kh.position.z = 0.45; kilof.add(kh);
+  const kg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.75, 0.09), ml(0xA9A9A9)); kg.position.set(0, 0, 0.98); kg.rotation.x = 0.25; kilof.add(kg); kilof.position.set(0, -0.68, 0.06); kilof.visible = false; arms[1].add(kilof);
+  const seeds = new THREE.Group(); for (let k = 0; k < 6; k++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.07), ml(k % 2 ? 0xC8A050 : 0x9C7A3C)); seeds.add(s); } seeds.visible = false; body.add(seeds);
+  return { group, mesh: body, saw, sickle, pickaxe, can, rod, legs, arms, axe, kilof, seeds };
 }
 // --- scena, kamera izometryczna jak w Drwalu
 function init3D() {
@@ -1077,11 +1135,12 @@ function czesciOwocowego(id, se, owoce, mlode) {
 const KAMIEN = () => [SP(0.55, 0, 0.3, 0, 0x8C8A86, 0, 1.2, 0.8, 1), SP(0.32, 0.45, 0.18, 0.35, 0x6F6C67, 0)];
 // --- pule instancji: jedna siatka na rodzaj obiektu (szybko, jak rośliny w Drwalu)
 const POOL = {}; const MT = new THREE.Matrix4(), QT = new THREE.Quaternion(), EU = new THREE.Euler(), SV = new THREE.Vector3(), PV = new THREE.Vector3();
-function pulaDodaj(key, parts, flat, x, z, ry, s) { let P = POOL[key]; if (!P) P = POOL[key] = { g: geo(key, parts), flat, m: null, cap: 0, L: [] }; P.L.push([x, z, ry || 0, s || 1]); }
+const INSTP = {};
+function pulaDodaj(key, parts, flat, x, z, ry, s, i) { let P = POOL[key]; if (!P) P = POOL[key] = { g: geo(key, parts), flat, m: null, cap: 0, L: [] }; P.L.push([x, z, ry || 0, s || 1, i === undefined ? -1 : i]); }
 function pulaKoniec() {
   for (const k in POOL) { const P = POOL[k];
     if (P.L.length > P.cap) { if (P.m) { scene.remove(P.m); P.m.dispose && P.m.dispose(); } P.cap = Math.max(8, Math.ceil(P.L.length * 1.5)); P.m = new THREE.InstancedMesh(P.g, P.flat ? MVf : MV, P.cap); P.m.castShadow = true; P.m.receiveShadow = true; scene.add(P.m); }
-    if (!P.m) continue; P.L.forEach(([x, z, ry, s], j) => { EU.set(0, ry, 0); QT.setFromEuler(EU); SV.set(s, s, s); PV.set(x, 0, z); MT.compose(PV, QT, SV); P.m.setMatrixAt(j, MT); });
+    if (!P.m) continue; P.L.forEach(([x, z, ry, s, ti], j) => { if (ti >= 0) INSTP[ti] = { P, j, x, z, ry, s }; EU.set(0, ry, 0); QT.setFromEuler(EU); SV.set(s, s, s); PV.set(x, 0, z); MT.compose(PV, QT, SV); P.m.setMatrixAt(j, MT); });
     P.m.count = P.L.length; P.m.instanceMatrix.needsUpdate = true; P.L = []; }
 }
 function przebudujPule(se) {
@@ -1089,11 +1148,11 @@ function przebudujPule(se) {
     if (K.g[i] === 1) { const mok = o && o.k === 'c' && o.w > 0 && o.p < 1; mok ? pulaDodaj('rolaM', ROLA_MOKRA, 0, cx, cz) : pulaDodaj('rola' + (se === 3 ? 'Z' : ''), ZIEMIA_ROLA(se), 0, cx, cz); }
     if (!o) continue;
     if (o.k === 'c' && UPRAWY[o.id]) { const st = Math.min(3, Math.floor(o.p * 4)), got = o.p >= 1; pulaDodaj('c|' + o.id + '|' + st + '|' + (got ? 1 : 0), () => czesciUprawy(o.id, st, got), 0, cx, cz, (h % 4) * Math.PI / 2); }
-    else if (o.k === 'w') { const t = o.v | 0; pulaDodaj('w|' + t + '|' + se, () => czesciDrzewa(t, se), 1, cx, cz, (h % 628) / 100, 0.9 + (h % 30) / 100); }
+    else if (o.k === 'w') { const t = o.v | 0; pulaDodaj('w|' + t + '|' + se, () => czesciDrzewa(t, se), 1, cx, cz, (h % 628) / 100, 0.9 + (h % 30) / 100, i); }
     else if (o.k === 'r') pulaDodaj('r', KAMIEN, 1, cx, cz, (h % 628) / 100, 0.8 + (h % 40) / 100);
-    else if (o.k === 't' && DRZEWA[o.id]) { const ml2 = o.p < 1, ow = !ml2 && o.f >= 1 && se !== 3, sk = ml2 ? 0.35 + Math.round(o.p * 4) / 4 * 0.5 : 1; pulaDodaj('t|' + o.id + '|' + se + '|' + (ow ? 1 : 0) + '|' + (ml2 ? 1 : 0), () => czesciOwocowego(o.id, se, ow, ml2), 1, cx, cz, (h % 628) / 100, sk); }
+    else if (o.k === 't' && DRZEWA[o.id]) { const ml2 = o.p < 1, ow = !ml2 && o.f >= 1 && se !== 3, sk = ml2 ? 0.35 + Math.round(o.p * 4) / 4 * 0.5 : 1; pulaDodaj('t|' + o.id + '|' + se + '|' + (ow ? 1 : 0) + '|' + (ml2 ? 1 : 0), () => czesciOwocowego(o.id, se, ow, ml2), 1, cx, cz, (h % 628) / 100, sk, i); }
   }
-  pulaKoniec();
+  for (const k in INSTP) delete INSTP[k]; plotyDoPuli(); pulaKoniec();
 }
 
 // --- zwierzęta i budynki (osobne obiekty, bo się ruszają)
@@ -1117,9 +1176,9 @@ const GLOW_T = glow();
 function budujBudynek(id, se, x, y) {
   const g = new THREE.Group(), zima = se === 3, an = {}; let P = [];
   const snieg = (w, d, yy) => { if (zima) P.push(BX(w, 0.12, d, 0, yy, 0, 0xf4f8fb)); };
-  if (id === 'dom') { P = [BX(3.4, 0.6, 3.0, 0, 0.3, 0, 0x9a9a92), BX(3.3, 1.7, 2.9, 0, 1.45, 0, 0xF1E2C2), BX(0.16, 1.7, 0.16, -1.65, 1.45, 1.46, 0x5D3A1A), BX(0.16, 1.7, 0.16, 1.65, 1.45, 1.46, 0x5D3A1A), BX(0.16, 1.7, 0.16, 0, 1.45, 1.46, 0x5D3A1A), BX(3.4, 0.16, 0.16, 0, 2.3, 1.46, 0x5D3A1A),
-      BX(0.8, 1.3, 0.1, 0.8, 0.95, 1.5, 0x4E342E), BX(3.9, 0.18, 2.1, 0, 3.0, 0.75, zima ? 0xf4f8fb : 0xA0442F, 0.62), BX(3.9, 0.18, 2.1, 0, 3.0, -0.75, zima ? 0xf4f8fb : 0xA0442F, -0.62), BX(3.3, 1.0, 0.1, 0, 2.6, 1.42, 0xF1E2C2, 0, 0, 0), BX(0.45, 1.2, 0.45, -1.0, 3.6, -0.6, 0x8a6a5a)];
-    const ok = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.55, 0.06), ML_OKNO); ok.position.set(-0.8, 1.5, 1.48); g.add(ok); const ok2 = ok.clone(); ok2.rotation.y = Math.PI / 2; ok2.position.set(1.68, 1.5, 0.2); g.add(ok2); an.glow = 1; }
+  if (id === 'dom') { g.add(domMesh(K.o[ix(x, y)] || {}, se)); return { g, an: { glow: 1 } }; }
+  else if (id === 'karmnik') { P = [BX(1.4, 0.1, 0.7, 0, 0.45, 0, 0x8a5a33), BX(1.4, 0.3, 0.08, 0, 0.62, 0.32, 0xa0703f), BX(1.4, 0.3, 0.08, 0, 0.62, -0.32, 0xa0703f), BX(0.08, 0.3, 0.7, 0.68, 0.62, 0, 0xa0703f), BX(0.08, 0.3, 0.7, -0.68, 0.62, 0, 0xa0703f), BX(1.25, 0.1, 0.55, 0, 0.62, 0, 0xE8C44F)].concat([[-0.6, -0.28], [0.6, -0.28], [-0.6, 0.28], [0.6, 0.28]].map(([a, b]) => BX(0.1, 0.45, 0.1, a, 0.22, b, 0x6b4a2a))); P.push(BX(0.35, 0.5, 0.3, 0.9, 0.25, 0.3, 0xd8c08a)); P.push(BX(0.3, 0.1, 0.25, 0.9, 0.52, 0.3, 0xc4a870)); }
+  else if (id === 'poidlo') { P = [BX(1.3, 0.35, 0.6, 0, 0.18, 0, 0x8b98a3), BX(1.15, 0.06, 0.45, 0, 0.34, 0, zima ? 0xd8ecf6 : 0x4aa0d8), BX(0.14, 1.1, 0.14, 0.75, 0.55, -0.15, 0x5a6670), BX(0.45, 0.1, 0.1, 0.55, 1.05, -0.15, 0x5a6670), BX(0.08, 0.25, 0.08, 0.35, 0.92, -0.15, 0x5a6670)]; }
   else if (id === 'stragan') { P = [[-0.78, -0.38], [0.78, -0.38], [-0.78, 0.38], [0.78, 0.38]].map(([a, b]) => BX(0.1, 0.9, 0.1, a, 0.45, b, 0x6b4a2a)).concat([BX(1.85, 0.1, 0.95, 0, 0.92, 0, 0xa0703f), BX(1.85, 0.45, 0.06, 0, 0.66, 0.47, 0x8a5a33), BX(0.08, 1.3, 0.08, -0.85, 1.55, -0.42, 0x6b4a2a), BX(0.08, 1.3, 0.08, 0.85, 1.55, -0.42, 0x6b4a2a), BX(0.08, 1.0, 0.08, -0.85, 1.4, 0.42, 0x6b4a2a), BX(0.08, 1.0, 0.08, 0.85, 1.4, 0.42, 0x6b4a2a)]);
     for (let k = 0; k < 6; k++) P.push(BX(0.31, 0.06, 1.25, -0.78 + k * 0.31, 2.05, 0.02, zima ? (k % 2 ? 0xf4f8fb : 0xe8eef2) : (k % 2 ? 0xffffff : 0xd62828), 0.3));
     const top = topStragan(); top.forEach((k, j) => { const sp = emojiSprite(towar(k).e, 0.62, 1); sp.position.set(-0.6 + j * 0.4, 1.22, 0.05 + (j % 2) * 0.12); g.add(sp); }); }
@@ -1148,7 +1207,7 @@ function budujBudynek(id, se, x, y) {
 }
 // --- synchronizacja: obiekty na polach ↔ sceny
 const INDIV = new Map(); let GPREV = null, znakiLand = '', ZNAKI = [];
-function kluczIndiv(i, o, se) { if (!o) return ''; if (o.k === 'a') return 'a|' + o.id; if (o.k === 'b') return 'b|' + o.id + '|' + (se === 3 ? 1 : 0) + (o.id === 'krzew' ? se : '') + (o.id === 'plot' ? '|' + kluczPlotu(i) : '') + (o.id === 'stragan' ? '|' + topStragan().join(',') : ''); return ''; }
+function kluczIndiv(i, o, se) { if (!o) return ''; if (o.k === 'a') return 'a|' + o.id; if (o.k === 'b') return 'b|' + o.id + '|' + (se === 3 ? 1 : 0) + (o.id === 'krzew' ? se : '') + (o.id === 'plot' ? '|' + kluczPlotu(i) : '') + (o.id === 'stragan' ? '|' + topStragan().join(',') : '') + (o.id === 'dom' ? '|' + (o.f | 0) + (o.r | 0) : ''); return ''; }
 function kluczPlotu(i) { const x = i % N, y = (i / N) | 0, p = (a, b) => inMap(a, b) && K.o[ix(a, b)] && K.o[ix(a, b)].id === 'plot' ? 1 : 0; return '' + (p(x + 1, y) | p(x - 1, y)) + (p(x, y + 1) | p(x, y - 1)); }
 function syncIndiv(se) {
   for (let i = 0; i < N * N; i++) { const o = K.o[i], k = kluczIndiv(i, o, se), cur = INDIV.get(i);
@@ -1156,7 +1215,7 @@ function syncIndiv(se) {
     if (cur) { scene.remove(cur.obj.g); INDIV.delete(i); }
     if (!k) continue; const x = i % N, y = (i / N) | 0;
     let obj; if (o.k === 'a') obj = budujZwierze(o.id); else obj = budujBudynek(o.id, se, x, y);
-    const B = o.k === 'b' ? BUDY[o.id] : { w: 1, h: 1 }; obj.g.position.set((x + B.w / 2) * T3, 0, (y + B.h / 2) * T3); scene.add(obj.g); INDIV.set(i, { key: k, obj, o, i }); }
+    const B = wym(o); obj.g.position.set((x + B.w / 2) * T3, 0, (y + B.h / 2) * T3); scene.add(obj.g); INDIV.set(i, { key: k, obj, o, i }); }
 }
 function znakiDzialek() {
   if (!K.meta) return; const klucz = K.meta.land + '|' + K.meta.kup; if (klucz === znakiLand) return; znakiLand = klucz;
@@ -1189,19 +1248,26 @@ function syncGracze(now, dt) {
   for (const [id, c] of RIGI) if (!K.pl.has(id) || c.c !== K.pl.get(id).c || c.n !== K.pl.get(id).n) { scene.remove(c.rig.group); RIGI.delete(id); }
   for (const p of K.pl.values()) {
     if (p.x === undefined) continue; let c = RIGI.get(p.id);
-    if (!c) { const rig = createPlayerRig(p.c); rig.group.scale.setScalar(0.8); [rig.saw, rig.sickle, rig.pickaxe, rig.can, rig.rod].forEach(q => { rig.group.remove(q); q.position.y -= 0.75; rig.mesh.add(q); }); const lab = makeLabelSprite(p.n || '?', p.id === K.id ? '#ffe066' : (PLAYER_LOOKS[p.c] || PLAYER_LOOKS[0]).label); lab.position.y = 3.3; rig.group.add(lab); scene.add(rig.group); c = { rig, swing: 0, c: p.c, n: p.n, face: 0, px: p.x, py: p.y }; RIGI.set(p.id, c); }
+    if (!c) { const rig = createPlayerRig(p.c); rig.mesh.rotation.order = 'YXZ'; rig.group.scale.setScalar(0.8); [rig.saw, rig.sickle, rig.pickaxe, rig.can, rig.rod].forEach(q => { rig.group.remove(q); q.position.y -= 0.75; rig.mesh.add(q); }); const lab = makeLabelSprite(p.n || '?', p.id === K.id ? '#ffe066' : (PLAYER_LOOKS[p.c] || PLAYER_LOOKS[0]).label); lab.position.y = 3.3; rig.group.add(lab); scene.add(rig.group); c = { rig, swing: 0, c: p.c, n: p.n, face: 0, px: p.x, py: p.y }; RIGI.set(p.id, c); }
     const dx = p.x - c.px, dy = p.y - c.py, v = Math.hypot(dx, dy) / Math.max(dt, 0.001); c.px = p.x; c.py = p.y;
     c.moving = v > 0.4; if (c.moving) c.face = Math.atan2(dx, dy);
     const r = c.rig; r.group.position.set(p.x * T3, 0, p.y * T3);
     let d = c.face - r.mesh.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); r.mesh.rotation.y += d * Math.min(1, dt * 14);
     const n = p.act ? NARZ[p.act - 1][0] : '';
-    r.saw.visible = n === 'usun'; r.sickle.visible = n === 'zbierz'; r.pickaxe.visible = n === 'orka' || n === 'buduj'; r.can.visible = n === 'podlej'; r.rod.visible = n === 'lowi';
-    if (n === 'usun') r.saw.position.z = 0.6 + Math.sin(now * 15) * 0.2;
+    const celO = p.cel >= 0 ? K.o[p.cel] : null, kam = celO && celO.k === 'r';
+    r.saw.visible = false; r.axe.visible = n === 'usun' && !kam; r.kilof.visible = n === 'usun' && kam; r.seeds.visible = n === 'siej';
+    r.sickle.visible = n === 'zbierz'; r.pickaxe.visible = n === 'orka' || n === 'buduj'; r.can.visible = n === 'podlej'; r.rod.visible = n === 'lowi';
     if (n === 'zbierz') r.sickle.rotation.x = -Math.abs(Math.sin(now * 30)) * 0.8;
     if (n === 'orka' || n === 'buduj') r.pickaxe.rotation.x = -Math.abs(Math.sin(now * 12)) * 0.9;
     if (n === 'podlej') r.can.rotation.z = -0.5 - Math.abs(Math.sin(now * 6)) * 0.3;
     if (n === 'lowi') r.rod.rotation.x = Math.sin(now * 2) * 0.08;
-    if (n === 'siej') { const w = Math.sin(now * 18); r.arms[1].rotation.x = -1.2 + w * 0.6; r.arms[0].rotation.x = 0; r.legs[0].rotation.x = r.legs[1].rotation.x = 0; c.swing = 0; }
+    if (n === 'usun') { // zamach siekierą / kilofem: powolne uniesienie, szybkie uderzenie
+      const f = (now * 1.7 + p.id * 0.37) % 1, a = f < 0.6 ? -0.25 - 2.5 * (f / 0.6) : -2.75 + 2.6 * Math.pow((f - 0.6) / 0.4, 0.5);
+      r.arms[1].rotation.x = a; r.arms[0].rotation.x = a * 0.85; r.arms[0].rotation.z = -0.35; r.legs[0].rotation.x = 0.15; r.legs[1].rotation.x = -0.15; r.mesh.rotation.x = f < 0.6 ? -0.08 * f : 0.12; c.swing = 0; }
+    else if (n === 'siej') { const w = Math.sin(now * 9); r.arms[1].rotation.x = -1.0 + w * 0.5; r.arms[0].rotation.x = -0.3; r.legs[0].rotation.x = r.legs[1].rotation.x = 0; c.swing = 0;
+      r.seeds.children.forEach((s, k) => { const ph = (now * 1.6 + k / 6) % 1; s.position.set(0.5 + Math.sin(k * 2.1) * 0.25 * ph, 0.0 + 0.5 * ph - 1.3 * ph * ph, 0.35 + 0.9 * ph); s.visible = ph < 0.95; }); }
+    if (n !== 'usun') { r.arms[0].rotation.z = 0; r.mesh.rotation.x = 0; }
+    if (n === 'usun' || n === 'siej') {}
     else if (n && n !== 'chodz') { r.arms[1].rotation.x = -0.9; r.arms[0].rotation.x = -0.2; r.legs[0].rotation.x = r.legs[1].rotation.x = 0; c.swing = 0; }
     else animateRig(c, now);
   }
@@ -1239,6 +1305,7 @@ function animujObiekty(now, dt, noc) {
     if (an.bubble) an.bubble.visible = (o.p || 0) >= 1;
     if (an.blask) an.blask.visible = noc;
   }
+  ML_DZIURA.emissive.setHex(noc ? 0xc88a2a : 0x000000);
   ML_LAMPA.emissive.setHex(noc ? 0xffc04a : 0x000000); ML_OKNO.emissive.setHex(noc ? 0xd8a040 : 0x000000); ML_OKNO.color.setHex(noc ? 0xffe28a : 0x9fd3f0);
 }
 // --- znaczniki: pole pod palcem i kolejka zadań
@@ -1249,7 +1316,9 @@ function znaczniki() {
   KURSOR.visible = !!K.hover && !K.spect;
   if (K.hover) { let w = 1, h = 1; const B = BUDY[K.item.buduj]; if (K.tool === 'buduj' && B && B.kat !== 'z') { w = B.w; h = B.h; }
     if (K.tool === 'przesun' && K.przen) { w = K.przen.w; h = K.przen.h; }
-    KURSOR.scale.set(w * T3, h * T3, 1); const ox = K.tool === 'przesun' && K.przen ? K.przen.dx : 0, oy = K.tool === 'przesun' && K.przen ? K.przen.dy : 0; KURSOR.position.set((K.hover[0] - ox + w / 2) * T3, 0.32, (K.hover[1] - oy + h / 2) * T3); KURSOR.material.color.setHex(K.tool === 'usun' ? 0xff5040 : K.tool === 'przesun' ? 0xffd040 : 0xffffff); }
+    if (K.tool === 'buduj' && K.item.buduj === 'plot') { const e = K.rot || 0, hx2 = K.hover[0], hy2 = K.hover[1]; const pion = e === 1 || e === 3; KURSOR.scale.set(pion ? 0.35 : T3, pion ? T3 : 0.35, 1);
+      KURSOR.position.set(pion ? (hx2 + (e === 1 ? 1 : 0)) * T3 : (hx2 + 0.5) * T3, 0.32, pion ? (hy2 + 0.5) * T3 : (hy2 + (e === 2 ? 1 : 0)) * T3); KURSOR.material.color.setHex(0xffd040); KURSOR.visible = true; w = 0; }
+    if (w) { KURSOR.scale.set(w * T3, h * T3, 1); const ox = K.tool === 'przesun' && K.przen ? K.przen.dx : 0, oy = K.tool === 'przesun' && K.przen ? K.przen.dy : 0; KURSOR.position.set((K.hover[0] - ox + w / 2) * T3, 0.32, (K.hover[1] - oy + h / 2) * T3); KURSOR.material.color.setHex(K.tool === 'usun' ? 0xff5040 : K.tool === 'przesun' ? 0xffd040 : 0xffffff); } }
   let n = 0; for (const [i] of K.kol) { if (n >= 200) break; PV.set((i % N + 0.5) * T3, 0.3, (((i / N) | 0) + 0.5) * T3); MT.makeTranslation(PV.x, PV.y, PV.z); KOLEJ.setMatrixAt(n++, MT); }
   KOLEJ.count = n; KOLEJ.instanceMatrix.needsUpdate = true;
 }
@@ -1287,22 +1356,125 @@ function klatka() {
     if (woda) budujBrzegi(se); if (inna) budujNakladke(se); if (woda || inna) GPREV = K.g.slice(); przebudujPule(se); syncIndiv(se); K.ziemiaDo = null; poleDirty = false; }
   znakiDzialek();
   { const ts = topStragan().join(','); if (ts !== K._ts) { K._ts = ts; syncIndiv(se); } }
+  if (K.meta && K.meta.plot !== K._plot) { K._plot = K.meta.plot; przebudujPule(se); }
   const ja = K.pl.get(K.id);
   if (K.follow && ja && ja.x !== undefined) { K.cam.x += (ja.x - K.cam.x) * Math.min(1, dt * 4); K.cam.y += (ja.y - K.cam.y) * Math.min(1, dt * 4); }
   const ciem = ciemnosc(wt), noc = ciem > 0.18;
   NIEBO.setHex(se === 3 ? 0xc9d8e4 : 0x9ED8F5).lerp(NOC, ciem / 0.55 * 0.85); scene.background = NIEBO;
   sun.intensity = 0.8 * (1 - ciem * 1.45); hemi.intensity = 0.62 * (1 - ciem * 0.8); hemi.color.setHex(noc ? 0x9fb4ff : 0xEAF6FF);
   WODA.material.color.setHex(se === 3 ? 0xb9dcf0 : 0x3f97d6); WODA.position.y = -0.28 + Math.sin(t * 1.3) * 0.02;
-  syncGracze(t, dt); syncMieszkancy(t, dt); animujObiekty(t, dt, noc); znaczniki(); ustawKamere();
+  syncGracze(t, dt); syncMieszkancy(t, dt); animujObiekty(t, dt, noc); drzewaDrza(t); slady(now, dt, se === 3); chmurkaStraganu(); znaczniki(); ustawKamere();
   renderer.render(scene, camera); nakladka(now, dt, t);
 }
 init3D(); requestAnimationFrame(klatka);
+
+// ===================== §KLIENT – dom z bali jak w Drwalu, płoty, karmnik, poidło, ślady na śniegu, drżenie drzew =====================
+const ML_DZIURA = new THREE.MeshLambertMaterial({ color: 0x2B1D12, emissive: 0x000000 });
+// chata z bali – kopia masonHouseMesh z Drwala ('tent' = podwalina z belek, 'tent2' = kamienny fundament)
+function chataDrwala(fund, zima) {
+  const r = new THREE.Group(), M = c => ml(c);
+  const logA = M(0x8B5A2B), logB = M(0x7A4E25), endM = M(0xC9A06B), dark = M(0x4E342E), doorM = M(0x6B4423), hole = ML_DZIURA, shut = M(0x7A4E25), gab = M(0x9C6B3C), stoneM = M(0x9E9A90), stone2 = M(0x8E8A80), blk = M(0xB4B2A9);
+  const add = (g, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); o.castShadow = true; o.receiveShadow = true; r.add(o); return o; };
+  const ST = !!fund, W = 3.8, D = 3.0, R = 0.17, Y0 = ST ? 0.62 : 0.3, STEP = 0.32, ROWS = 7, WT = R;
+  const roofM = M(zima ? 0xE9EFF3 : 0x5D4037), shing = M(zima ? 0xD5DFE8 : 0x795548);
+  const logG = new THREE.CylinderGeometry(R, R, 1, 8), capG = new THREE.CylinderGeometry(R * 0.8, R * 0.8, 0.03, 8);
+  const log = (len, x, y, z, alongX, m) => { const o = add(logG, m, x, y, z, alongX ? 0 : Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); o.scale.set(1, len, 1);
+    [-1, 1].forEach(sg => alongX ? add(capG, endM, x + sg * (len / 2 + 0.01), y, z, 0, 0, Math.PI / 2) : add(capG, endM, x, y, z + sg * (len / 2 + 0.01), Math.PI / 2, 0, 0)); };
+  if (ST) { const bG = new THREE.BoxGeometry(0.5, 0.3, 0.4), bm = [stoneM, stone2, blk], pick = v => bm[((v % 3) + 3) % 3];
+    for (let c = 0; c < 2; c++) { let i = c;
+      for (let x = -W / 2 - 0.1 + (c ? 0.25 : 0); x <= W / 2 + 0.1; x += 0.52) [-1, 1].forEach(sg => add(bG, pick(i++), x, 0.15 + c * 0.31, sg * (D / 2 + 0.02)));
+      for (let z = -D / 2 + 0.3 + (c ? 0.25 : 0); z <= D / 2 - 0.2; z += 0.52) [-1, 1].forEach(sg => add(bG, pick(i++), sg * (W / 2 + 0.02), 0.15 + c * 0.31, z, 0, Math.PI / 2, 0)); }
+    add(new THREE.BoxGeometry(W + 0.3, Y0 * 0.95, D + 0.2), stone2, 0, Y0 * 0.47, 0); add(new THREE.BoxGeometry(1.1, 0.3, 0.5), blk, -0.9, 0.15, D / 2 + R + 0.45);
+  } else { [[-W / 2, 0], [W / 2, 0], [0, -D / 2], [0, D / 2]].forEach(([x, z], i) => add(new THREE.BoxGeometry(i < 2 ? 0.36 : W + 0.5, Y0, i < 2 ? D + 0.5 : 0.36), dark, x, Y0 / 2, z));
+    [-1.0, 0, 1.0].forEach(x => add(new THREE.BoxGeometry(0.3, Y0 * 0.9, D + 0.2), logB, x, Y0 * 0.45, 0)); }
+  for (let i = 0; i < ROWS; i++) { const y = Y0 + R + i * STEP, m = i % 2 ? logB : logA;
+    log(W + 0.5, 0, y, D / 2, true, m); log(W + 0.5, 0, y, -D / 2, true, m); log(D + 0.5, W / 2, y + STEP / 2, 0, false, i % 2 ? logA : logB); log(D + 0.5, -W / 2, y + STEP / 2, 0, false, i % 2 ? logA : logB); }
+  const TOP = Y0 + R + (ROWS - 1) * STEP + STEP / 2 + R, RISE = 1.2, ZF = D / 2 + WT;
+  add(new THREE.BoxGeometry(0.92, 1.62, 0.08), doorM, -0.9, Y0 + 0.81, ZF + 0.03);
+  [-0.48, -0.15, 0.18].forEach(dx => add(new THREE.BoxGeometry(0.03, 1.55, 0.02), dark, -0.9 + dx + 0.15, Y0 + 0.81, ZF + 0.08));
+  add(new THREE.BoxGeometry(0.12, 1.75, 0.1), dark, -1.42, Y0 + 0.87, ZF + 0.04); add(new THREE.BoxGeometry(0.12, 1.75, 0.1), dark, -0.38, Y0 + 0.87, ZF + 0.04);
+  add(new THREE.BoxGeometry(1.16, 0.12, 0.1), dark, -0.9, Y0 + 1.7, ZF + 0.04); add(new THREE.BoxGeometry(0.08, 0.08, 0.06), dark, -0.6, Y0 + 0.8, ZF + 0.1);
+  const win = (x, z, ry) => { const o = new THREE.Group(); o.position.set(x, Y0 + 1.25, z); o.rotation.y = ry; r.add(o); const a = (g, m, px, py, pz) => { const q = new THREE.Mesh(g, m); q.position.set(px, py, pz); o.add(q); };
+    a(new THREE.BoxGeometry(0.8, 0.7, 0.06), hole, 0, 0, 0.02); a(new THREE.BoxGeometry(0.96, 0.1, 0.1), dark, 0, 0.4, 0.04); a(new THREE.BoxGeometry(0.96, 0.1, 0.12), dark, 0, -0.4, 0.06);
+    a(new THREE.BoxGeometry(0.1, 0.8, 0.1), dark, -0.45, 0, 0.04); a(new THREE.BoxGeometry(0.1, 0.8, 0.1), dark, 0.45, 0, 0.04); a(new THREE.BoxGeometry(0.42, 0.74, 0.05), shut, -0.72, 0, 0.05); a(new THREE.BoxGeometry(0.42, 0.74, 0.05), shut, 0.72, 0, 0.05); };
+  win(0.9, ZF + 0.01, 0); win(W / 2 + WT + 0.01, 0, Math.PI / 2);
+  const tri = new THREE.Shape(); tri.moveTo(-D / 2 - 0.15, 0); tri.lineTo(D / 2 + 0.15, 0); tri.lineTo(0, RISE); tri.lineTo(-D / 2 - 0.15, 0);
+  const tg = new THREE.ExtrudeGeometry(tri, { depth: 0.1, bevelEnabled: false });
+  [-W / 2 - 0.12, W / 2 + 0.02].forEach(x => { const o = new THREE.Mesh(tg, gab); o.rotation.y = Math.PI / 2; o.position.set(x, TOP - 0.05, 0); o.castShadow = true; r.add(o); });
+  [-1.05, -0.35, 0.35, 1.05].forEach(z => { const h = RISE * (1 - Math.abs(z) / (D / 2 + 0.15)); add(new THREE.BoxGeometry(0.04, h, 0.06), dark, W / 2 + 0.14, TOP - 0.05 + h / 2, z); });
+  const RUN = D / 2 + 0.45, DROP = RISE + 0.12, th = Math.atan2(DROP, RUN), L = Math.hypot(RUN, DROP) + 0.12, RY = TOP + RISE;
+  [1, -1].forEach(sg => { add(new THREE.BoxGeometry(W + 0.9, 0.12, L), roofM, 0, RY - DROP / 2 + 0.05, sg * RUN / 2, sg * th, 0, 0);
+    [0.22, 0.44, 0.66, 0.88].forEach(t => add(new THREE.BoxGeometry(W + 0.92, 0.05, 0.1), shing, 0, RY - t * DROP + Math.cos(th) * 0.1, sg * (t * RUN + Math.sin(th) * 0.1), sg * th, 0, 0)); });
+  const ridge = add(logG, M(0x6D4C41), 0, RY + 0.06, 0, 0, 0, Math.PI / 2); ridge.scale.set(0.75, W + 1.0, 0.75);
+  if (ST) { for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(0.62, 0.34, 0.62), i % 2 ? stone2 : stoneM, W / 2 - 0.75, TOP + 0.35 + i * 0.34, -0.55); add(new THREE.BoxGeometry(0.74, 0.1, 0.74), blk, W / 2 - 0.75, TOP + 0.35 + 6 * 0.34 - 0.12, -0.55); }
+  r.userData.RY = RY; return r;
+}
+function domMesh(o, se) {
+  const g = new THREE.Group(), rz = o.r | 0, f = !!o.f, zima = se === 3;
+  const snieg = () => {};
+  const main = chataDrwala(f, zima); main.scale.setScalar(0.95); snieg(main); g.add(main);
+  if (rz >= 1) { main.position.x = -1.0; const wing = chataDrwala(f, zima); wing.scale.setScalar(0.6); wing.rotation.y = Math.PI / 2; wing.position.set(1.8, 0, 0.1); snieg(wing); g.add(wing); }
+  if (rz >= 2) { main.position.z = -1.0; g.children[1] && (g.children[1].position.z = -0.9);
+    const P = [BX(3.8, 0.16, 1.6, -1.0, 0.25, 1.75, 0xA0703F)]; [-2.8, -1.0, 0.8].forEach(x => P.push(BX(0.14, 1.7, 0.14, x, 1.1, 2.45, 0x6B4A2A))); P.push(BX(4.0, 0.12, 1.9, -1.0, 2.0, 1.85, zima ? 0xf4f8fb : 0x5D4037, -0.18));
+    P.push(BX(1.5, 0.12, 0.5, 1.8, 0.4, 2.3, 0xA0703F)); [1.2, 2.4].forEach(x => P.push(BX(0.12, 0.8, 0.12, x, 0.4, 2.3, 0x6B4A2A)));
+    for (let k = 0; k < 3; k++) P.push(SP(0.35, 2.3 + k * 0.1, 0.35, -2.2 + k * 0.8, 0x5DBB4A, 0)); g.add(siatka(P)); }
+  return g;
+}
+// płot na krawędzi pola: V = wzdłuż osi z (bok prawy/lewy), H = wzdłuż osi x
+const PLOT_V = () => { const P = [-0.95, 0, 0.95].map(z => BX(0.14, 0.95, 0.14, 0, 0.47, z, 0x8a5a33)); P.push(BX(0.06, 0.1, 2.0, 0, 0.66, 0, 0xa0703f)); P.push(BX(0.06, 0.1, 2.0, 0, 0.34, 0, 0xa0703f)); return P; };
+const PLOT_H = () => { const P = [-0.95, 0, 0.95].map(x => BX(0.14, 0.95, 0.14, x, 0.47, 0, 0x8a5a33)); P.push(BX(2.0, 0.1, 0.06, 0, 0.66, 0, 0xa0703f)); P.push(BX(2.0, 0.1, 0.06, 0, 0.34, 0, 0xa0703f)); return P; };
+function plotyDoPuli() {
+  if (!K.meta || !K.meta.plot) return;
+  for (const k of K.meta.plot.split(',')) { if (!k) continue; const [t, a, b] = k.split(':'), x = +a, y = +b;
+    if (t === 'v') pulaDodaj('plotV', PLOT_V, 0, (x + 1) * T3, (y + 0.5) * T3); else pulaDodaj('plotH', PLOT_H, 0, (x + 0.5) * T3, (y + 1) * T3); }
+}
+// drżenie drzewa podczas ścinania
+let DRZY = new Set();
+function drzewaDrza(t) {
+  const nowe = new Set();
+  for (const p of K.pl.values()) if (p.act && NARZ[p.act - 1][0] === 'usun' && p.cel >= 0) { const o = K.o[p.cel]; if (o && (o.k === 'w' || o.k === 't')) nowe.add(p.cel); }
+  const ustaw = (i, rx, rz) => { const I = INSTP[i]; if (!I || !I.P.m) return; EU.set(rx, I.ry, rz); QT.setFromEuler(EU); SV.set(I.s, I.s, I.s); PV.set(I.x, 0, I.z); MT.compose(PV, QT, SV); I.P.m.setMatrixAt(I.j, MT); I.P.m.instanceMatrix.needsUpdate = true; };
+  for (const i of nowe) ustaw(i, Math.sin(t * 31 + i) * 0.05, Math.sin(t * 37) * 0.06);
+  for (const i of DRZY) if (!nowe.has(i)) ustaw(i, 0, 0);
+  DRZY = nowe;
+}
+// ślady na śniegu (gracze i mieszkańcy)
+let SLADY = null; const SL = [], SLK = new Map();
+function slady(now, dt, zima) {
+  if (!SLADY) { SLADY = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.02, 0.34), new THREE.MeshLambertMaterial({ color: 0xb4c4d2 }), 400); SLADY.count = 0; scene.add(SLADY); }
+  if (zima) {
+    const krok = (id, x, y, face, ruch) => { if (!ruch) return; const k = SLK.get(id) || { t: 0, s: 0 }; SLK.set(id, k); if (now - k.t < 300) return; k.t = now; k.s ^= 1;
+      const bx = Math.cos(face) * (k.s ? 0.18 : -0.18), bz = -Math.sin(face) * (k.s ? 0.18 : -0.18); const i = ix(Math.floor(x), Math.floor(y)); if (!inMap(Math.floor(x), Math.floor(y)) || K.g[i] === 3) return;
+      SL.push({ x: x * T3 + bx, z: y * T3 + bz, ry: face, t0: now }); if (SL.length > 400) SL.shift(); };
+    for (const [id, c] of RIGI) { const p = K.pl.get(id); if (p && p.x !== undefined) krok('p' + id, p.x, p.y, c.face, c.moving); }
+    for (const [id, m] of NPCM) { const n = K.npc.get(id); if (n) krok('n' + id, n.x, n.y, m.face, n.st !== 1 && Math.hypot(n.tx - n.x, n.ty - n.y) > 0.02); }
+  }
+  let j = 0;
+  for (let k = SL.length - 1; k >= 0; k--) { const s = SL[k], a = (now - s.t0) / 25000; if (a >= 1 || !zima) { SL.splice(k, 1); continue; }
+    const sc = a > 0.8 ? (1 - a) / 0.2 : 1; EU.set(0, s.ry, 0); QT.setFromEuler(EU); SV.set(sc, 1, sc); PV.set(s.x, 0.02, s.z); MT.compose(PV, QT, SV); SLADY.setMatrixAt(j++, MT); }
+  SLADY.count = j; SLADY.instanceMatrix.needsUpdate = true;
+}
+// chmurka nad straganem: zapowiedź i trwanie promocji
+let CHMURKA = null, chmTxt = '';
+function chmurkaStraganu() {
+  const P = K.meta && K.meta.promo, st = [...INDIV.values()].find(e => e.o && e.o.k === 'b' && e.o.id === 'stragan');
+  let txt = '';
+  if (P && st) { const t = nowT(), T = towar(P.k), dz = Math.floor(t / DZIEN), dp = Math.floor(P.od / DZIEN);
+    if (t >= P.od && t < P.do) txt = '🔥 Promocja: ' + T.e + ' ' + T.n + ' do 20:00!'; else if (t >= P.od - GODZ && t < P.od) txt = '📢 Za godzinę promocja na ' + T.e + ' ' + T.n + '!';
+    else if (t < P.od) txt = dp > dz ? '📢 Jutro promocja na ' + T.e + ' ' + T.n : '📢 Dziś od 8:00 promocja na ' + T.e; }
+  if (txt === chmTxt && CHMURKA && st && CHMURKA.parent === st.obj.g) return; chmTxt = txt;
+  if (CHMURKA && CHMURKA.parent) CHMURKA.parent.remove(CHMURKA); CHMURKA = null; if (!txt || !st) return;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); let fs = 34; g.font = 'bold ' + fs + 'px Segoe UI, Tahoma, sans-serif'; while (g.measureText(txt).width > 460 && fs > 16) { fs -= 2; g.font = 'bold ' + fs + 'px Segoe UI, Tahoma, sans-serif'; } const w = Math.min(500, g.measureText(txt).width + 44);
+  g.fillStyle = '#ffffff'; g.strokeStyle = '#7a5a2e'; g.lineWidth = 5; const x0 = (512 - w) / 2; g.beginPath(); g.roundRect ? g.roundRect(x0, 8, w, 78, 30) : g.rect(x0, 8, w, 78); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(236, 84); g.lineTo(256, 118); g.lineTo(276, 84); g.fill(); g.fillStyle = '#2b2416'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 48);
+  CHMURKA = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); CHMURKA.scale.set(7, 1.75, 1); CHMURKA.position.y = 4.2; CHMURKA.renderOrder = 997; st.obj.g.add(CHMURKA);
+}
 
 // ===================== §KLIENT – sieć, panele, sterowanie =====================
 function toast(s, big) { const d = document.createElement('div'); d.className = 'tst'; d.textContent = s; if (big) d.style.fontSize = '16px'; $('toast').appendChild(d); setTimeout(() => d.remove(), 3300); while ($('toast').children.length > 4) $('toast').firstChild.remove(); }
 function wyslij(m) { if (K.conn && K.conn.open !== false) try { K.conn.send(m); } catch (e) {} }
 let BATCH = [];
-function akcja(tool, x, y) { if (!inMap(x, y)) return; const it = tool === 'siej' ? K.item.siej : tool === 'buduj' ? K.item.buduj : ''; BATCH.push([tool, x, y, it]); if (tool !== 'idz') K.kol.set(ix(x, y), performance.now()); }
+function akcja(tool, x, y) { if (!inMap(x, y)) return; const it = tool === 'siej' ? K.item.siej : tool === 'buduj' ? (K.item.buduj === 'plot' ? 'plot:' + (K.rot || 0) : K.item.buduj) : ''; BATCH.push([tool, x, y, it]); if (tool !== 'idz') K.kol.set(ix(x, y), performance.now()); }
 setInterval(() => { if (BATCH.length) { wyslij({ t: 'a', q: BATCH }); BATCH = []; } }, 90);
 setInterval(() => { const n = performance.now(); for (const [i, t] of K.kol) if (n - t > 45000) K.kol.delete(i); }, 5000);
 function obsluz(m) {
@@ -1320,7 +1492,7 @@ function obsluz(m) {
       for (const [i, g, o] of m.c) { K.g[i] = g; K.o[i] = o; K.oT[i] = tn; K.ziemiaDo.add(i); K.kol.delete(i); }
       if (m.fx) for (const f of m.fx) K.fx.push({ x: f[0], y: f[1], s: f[2], k: f[3], t0: performance.now() }); break; }
     case 'M': ustawMeta(m.m); break;
-    case 'P': for (const [id, x, y, act, dir, q] of m.p) { let p = K.pl.get(id); if (!p) continue; if (!(id === K.id && performance.now() - (K.recznie || 0) < 700)) { p.tx = x / 100; p.ty = y / 100; } if (p.x === undefined) { p.x = p.tx; p.y = p.ty; } p.act = act; p.q = q; if (id === K.id && !q) K.kol.clear(); }
+    case 'P': for (const [id, x, y, act, dir, q, cel] of m.p) { let p = K.pl.get(id); if (!p) continue; p.cel = cel === undefined ? -1 : cel; if (!(id === K.id && performance.now() - (K.recznie || 0) < 700)) { p.tx = x / 100; p.ty = y / 100; } if (p.x === undefined) { p.x = p.tx; p.y = p.ty; } p.act = act; p.q = q; if (id === K.id && !q) K.kol.clear(); }
       if (m.n) { const ids = new Set(); for (const [id, x, y, st, kol] of m.n) { ids.add(id); let n = K.npc.get(id); if (!n) { n = { id, kol }; K.npc.set(id, n); } n.tx = x / 100; n.ty = y / 100; n.st = st; } for (const id of [...K.npc.keys()]) if (!ids.has(id)) K.npc.delete(id); }
       break;
     case 'pl': ustawListe(m.l); break;
@@ -1334,7 +1506,7 @@ function obsluz(m) {
 function dopiszCzat(m) { const d = document.createElement('div'); d.innerHTML = '<b style="color:' + (KOLORY[m.c] || '#333') + '">' + esc(m.n) + ':</b> ' + esc(m.s); $('chatlog').appendChild(d); while ($('chatlog').children.length > 6) $('chatlog').firstChild.remove(); setTimeout(() => { d.style.opacity = .45; }, 20000); }
 function ustawListe(l) { const ids = new Set(); for (const [id, n, c, via] of l) { ids.add(id); let p = K.pl.get(id); if (!p) { p = { id }; K.pl.set(id, p); } p.n = n; p.c = c; p.via = via; } for (const id of [...K.pl.keys()]) if (!ids.has(id)) K.pl.delete(id);
   $('plist').innerHTML = l.map(([id, n, c]) => '<span class="pdot" title="' + esc(n) + '" style="background:' + KOLORY[c] + '">' + esc(n[0] || '?') + '</span>').join(''); }
-function ustawMeta(m) { K.meta = m; K.tBase = m.t; K.tRecv = performance.now(); gora(); if (!$('panel').classList.contains('hid') && K.panel === 'zlec') panelZlecen(); if (!$('panel').classList.contains('hid') && K.panel === 'stragan') panelStragan(); }
+function ustawMeta(m) { K.meta = m; K.plotSet = {}; (m.plot || '').split(',').forEach(k => { if (k) K.plotSet[k] = 1; }); K.tBase = m.t; K.tRecv = performance.now(); gora(); if (!$('panel').classList.contains('hid') && K.panel === 'zlec') panelZlecen(); if (!$('panel').classList.contains('hid') && K.panel === 'stragan' && !K.cenaEdyt) panelStragan(); if (!$('panel').classList.contains('hid') && K.panel === 'dom') panelDom(); }
 function gora() {
   const m = K.meta; if (!m) return; const t = nowT(), se = sezonK(), dzien = Math.floor(t / 600) + 1, poz = { slonce: '☀️', deszcz: '🌧️', snieg: '🌨️' }[m.poz] || '';
   $('pMoney').textContent = '💰 ' + fmt(m.money); $('pLevel').firstChild.textContent = '⭐ ' + m.lv + ' '; $('xpfill').style.width = Math.min(100, m.xp / xpNa(m.lv) * 100) + '%';
@@ -1358,6 +1530,7 @@ function pasek() {
   dodaj('zbierz', '🧺', 'Zbierz', narz('zbierz'));
   dodaj('usun', '🪚', 'Wytnij', narz('usun'));
   const it = infoPrzedmiotu(K.item.buduj); dodaj('buduj', it ? it.e : '🏗️', it ? it.n : 'Buduj', narz('buduj'));
+  if (K.tool === 'buduj' && K.item.buduj === 'plot') dodaj('', '↻', ['góra', 'prawo', 'dół', 'lewo'][K.rot || 0], obrocPlot);
   dodaj('', '🛒', 'Sklep', () => sklep(K.tool === 'buduj' ? 'b' : 'u'), 'sep');
   dodaj(['lowi', 'ziemia'].includes(K.tool) ? K.tool : '', ['lowi', 'ziemia'].includes(K.tool) ? (K.tool === 'lowi' ? '🎣' : '🗺️') : '☰', 'Więcej', wiecej);
 }
@@ -1429,15 +1602,36 @@ function menuSiewu(x, y) {
     zamknij(); pasek(); });
 }
 
+function obrocPlot() { K.rot = ((K.rot || 0) + 1) % 4; pasek(); toast('↻ Płot po stronie: ' + ['górnej', 'prawej', 'dolnej', 'lewej'][K.rot]); }
+function cenaBaza(k) { const m = K.meta || {}, d = 1 + (m.bdom || 0); if (UPRAWY[k] || DRZEWA[k]) return Math.round(towar(k).c * (m.bw ? 1.08 : 1) * d); if (ZWIERZ[k]) return Math.round(towar(k).c * (m.bs ? 1.1 : 1) * d); return Math.round(towar(k).c * d); }
+function wPromoK(k) { const P = K.meta && K.meta.promo, t = nowT(); return P && P.k === k && t >= P.od && t < P.do; }
+const sugerowanaK = k => Math.round(cenaBaza(k) * (wPromoK(k) ? 1.3 : 1));
 function panelStragan() {
-  const S = (K.meta && K.meta.stragan) || {}, L = Object.entries(S).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]); let suma = 0, szt = 0;
-  const rows = L.map(([k, n]) => { const t = towar(k); suma += t.c * n; szt += n; return '<div class="ord"><span class="ic">' + t.e + '</span><div style="flex:1"><b>' + esc(t.n) + '</b><br><span class="small">' + t.c + ' 💰 za sztukę</span></div><b>' + n + ' szt.</b></div>'; }).join('');
-  otworz('<h2>🧺 Stragan <button class="x">✕</button></h2><div class="small">Zebrane plony trafiają na stragan przy domu. Mieszkańcy przychodzą drogą i kupują – pieniądze idą do wspólnej kasy. Im więcej towaru, tym częściej przychodzą.</div>' +
-    (rows || '<p>Stragan jest pusty – zbierz coś z pola.</p>') + (szt ? '<div style="margin:6px 0"><b>Razem: ' + szt + ' szt., wartość ok. ' + fmt(suma) + ' 💰</b></div><button class="btn" id="hurt">🚚 Sprzedaj wszystko hurtem (70% = ' + fmt(Math.round(suma * 0.7)) + ' 💰)</button>' : ''), 'stragan');
+  const m = K.meta || {}, S = m.stragan || {}, C = m.ceny || {}, P = m.promo; const L = Object.entries(S).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]);
+  if (P && !S[P.k]) L.push([P.k, 0]); let suma = 0, szt = 0;
+  const rows = L.map(([k, n]) => { const t = towar(k), sg = sugerowanaK(k), c = C[k] || sg, pr = wPromoK(k), r = c / sg; suma += c * n; szt += n;
+    const ocena = r > 1.45 ? '😠 za drogo – nikt nie kupi' : r > 1.15 ? '🙁 drogo – mniej klientów' : r < 0.85 ? '😃 tanio – więcej klientów' : '🙂 dobra cena';
+    return '<div class="ord"><span class="ic">' + t.e + '</span><div style="flex:1"><b>' + esc(t.n) + '</b> ' + (pr ? '<b style="color:#d9480f">🔥 PROMOCJA</b>' : '') + ' – ' + n + ' szt.<br>' +
+      '<div class="row" style="gap:4px;margin-top:3px"><button class="btn w" data-k="' + k + '" data-d="-1" style="padding:3px 10px;margin:0">−</button><b style="min-width:58px;text-align:center">' + c + ' 💰</b><button class="btn w" data-k="' + k + '" data-d="1" style="padding:3px 10px;margin:0">+</button>' +
+      '<button class="btn" data-k="' + k + '" data-s="1" style="padding:3px 8px;margin:0;font-size:12px">sugerowana ' + sg + '</button></div><span class="small">' + ocena + '</span></div></div>'; }).join('');
+  let pinfo = ''; if (P) { const t = nowT(), T = towar(P.k); pinfo = '<div class="ord" style="background:#fff2c2"><span class="ic">📢</span><div>' + (t >= P.od && t < P.do ? '<b>Trwa promocja na ' + T.e + ' ' + T.n + '</b> do 20:00 – mieszkańcy kupują 3× chętniej i płacą +30%.' : t >= P.od - GODZ ? '<b>Za godzinę promocja na ' + T.e + ' ' + T.n + '!</b> Przygotuj towar.' : '<b>' + (Math.floor(P.od / DZIEN) > Math.floor(t / DZIEN) ? 'Jutro' : 'Dziś') + ' od 8:00 promocja na ' + T.e + ' ' + T.n + '</b> – warto mieć zapas.') + '</div></div>'; }
+  otworz('<h2>🧺 Stragan <button class="x">✕</button></h2>' + pinfo + '<div class="small">Sam ustalasz ceny. Wyższa cena = mniej klientów, niższa = więcej. Cena sugerowana daje zwykły ruch.</div>' +
+    (rows || '<p>Stragan jest pusty – zbierz coś z pola.</p>') + (szt ? '<div style="margin:6px 0"><b>Razem: ' + szt + ' szt., wartość ok. ' + fmt(suma) + ' 💰</b></div><button class="btn" id="hurt">🚚 Sprzedaj wszystko hurtem (70% ceny sugerowanej)</button>' : ''), 'stragan');
   const h = $('hurt'); if (h) h.onclick = () => { wyslij({ t: 'hurt' }); zamknij(); };
+  $('panel').querySelectorAll('button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, sg = sugerowanaK(k), c = ((K.meta.ceny || {})[k]) || sg;
+    const v = b.dataset.s ? 0 : Math.max(1, Math.round(c * (1 + 0.05 * +b.dataset.d)) + (+b.dataset.d)); K.meta.ceny = K.meta.ceny || {}; if (v) K.meta.ceny[k] = v; else delete K.meta.ceny[k];
+    wyslij({ t: 'cena', k, v }); K.cenaEdyt = 1; clearTimeout(K._ce); K._ce = setTimeout(() => K.cenaEdyt = 0, 1500); panelStragan(); });
+}
+function panelDom() {
+  const z = K.o.findIndex(o => o && o.k === 'b' && o.id === 'dom'); if (z < 0) return; const o = K.o[z], r = o.r | 0, R = DOM_ROZB[r], lv = K.meta ? K.meta.lv : 1, bon = Math.round(((K.meta && K.meta.bdom) || 0) * 100);
+  otworz('<h2>🏡 Dom <button class="x">✕</button></h2><div class="small">Chata z bali jak w Drwalu. Każde ulepszenie podnosi ceny na straganie (teraz +' + bon + '%) i daje doświadczenie.</div>' +
+    '<div class="ord"><span class="ic">🧱</span><div style="flex:1"><b>' + DOM_FUND.n + '</b><br><span class="small">+5% cen na straganie · od poziomu ' + DOM_FUND.L + '</span></div>' + (o.f ? '<b>✅ jest</b>' : '<button class="btn g" id="dFund">' + fmt(DOM_FUND.k) + ' 💰</button>') + '</div>' +
+    '<div class="ord"><span class="ic">🏠</span><div style="flex:1"><b>Rozbudowa ' + (R ? (r + 1) + '/2: ' + R.n : '– gotowa') + '</b><br><span class="small">' + (R ? 'dom urośnie do ' + R.w + '×' + R.h + ' pól (zrób miejsce obok, w prawo' + (R.h > 2 ? ' i w dół' : '') + ') · +' + Math.round(R.bon * 100) + '% cen · od poziomu ' + R.L : 'dom ma już wszystkie części') + '</span></div>' + (R ? '<button class="btn g" id="dRozb">' + fmt(R.k) + ' 💰</button>' : '<b>✅</b>') + '</div>', 'dom');
+  const f = $('dFund'); if (f) f.onclick = () => { if (lv < DOM_FUND.L) { toast('Od poziomu ' + DOM_FUND.L); return; } wyslij({ t: 'dom', a: 'fund' }); };
+  const q = $('dRozb'); if (q) q.onclick = () => { if (lv < R.L) { toast('Od poziomu ' + R.L); return; } wyslij({ t: 'dom', a: 'rozb' }); };
 }
 function kotwica(x, y) { if (!inMap(x, y)) return null; let i = ix(x, y), o = K.o[i]; if (o && o.k === 'x') { i = o.a; o = K.o[i]; } if (!o || !PRZESUWALNE[o.k]) return null;
-  const B = o.k === 'b' ? BUDY[o.id] : null; return { z: i, w: B ? B.w : 1, h: B ? B.h : 1, n: B ? B.n : o.k === 'a' ? ZWIERZ[o.id].n : o.k === 't' ? DRZEWA[o.id].n : o.k === 'w' ? 'Drzewo' : 'Kamień' }; }
+  const B = o.k === 'b' ? BUDY[o.id] : null, Wm = wym(o); return { z: i, w: Wm.w, h: Wm.h, n: B ? B.n : o.k === 'a' ? ZWIERZ[o.id].n : o.k === 't' ? DRZEWA[o.id].n : o.k === 'w' ? 'Drzewo' : 'Kamień' }; }
 
 // ---------- dotyk i mysz ----------
 const PT = new Map(); let DR = null, PINCH = null;
@@ -1477,6 +1671,7 @@ function stuk(sx, sy) {
   const i = ix(x, y); let o = K.o[i]; if (o && o.k === 'x') o = K.o[o.a];
   if (!odblokK(x, y)) { kupDzialke(Math.floor(x / CH), Math.floor(y / CH)); return; }
   if (o && o.k === 'b' && o.id === 'stragan') { panelStragan(); return; }
+  if (o && o.k === 'b' && o.id === 'dom') { panelDom(); return; }
   if (!o && K.g[i] === 1) { menuSiewu(x, y); return; }
   if (o && ((o.k === 'c' && o.p >= 1) || (o.k === 't' && o.p >= 1 && o.f >= 1) || o.k === 'a' || (o.k === 'b' && o.id === 'ul' && o.p >= 1))) { akcja('zbierz', x, y); return; }
   if (o && o.k === 'c' && o.p < 1 && !(o.w > 0)) { akcja('podlej', x, y); toast('💧 Podlewam'); return; }
@@ -1508,7 +1703,7 @@ function pokazInfo(h, tap) {
 addEventListener('keydown', e => {
   if (!K.gotowe || e.target.tagName === 'INPUT') return;
   const n = parseInt(e.key, 10); if (n >= 1 && n <= NARZ.length) { K.tool = NARZ[n - 1][0]; pasek(); }
-  if (e.key === 'Escape') zamknij(); if (e.key === 'Enter') { const c = $('chatin'); c.classList.remove('hid'); c.focus(); e.preventDefault(); }
+  if (e.key === 'Escape') zamknij(); if ((e.key === 'r' || e.key === 'R') && K.tool === 'buduj' && K.item.buduj === 'plot') obrocPlot(); if (e.key === 'Enter') { const c = $('chatin'); c.classList.remove('hid'); c.focus(); e.preventDefault(); }
 });
 // ===================== §KLIENT – ruch: strzałki (komputer) i joystick (telefon) jak w Drwalu =====================
 const RUCH = { kx: 0, ky: 0, jx: 0, jy: 0, klaw: new Set(), wysl: 0, szedl: false };
@@ -1530,8 +1725,11 @@ function ruchKlatka(dt) {
   const wolne = (x, y) => przejdzK(Math.floor(x - r), Math.floor(y - r)) && przejdzK(Math.floor(x + r), Math.floor(y - r)) && przejdzK(Math.floor(x - r), Math.floor(y + r)) && przejdzK(Math.floor(x + r), Math.floor(y + r));
   const stoiZle = !przejdzK(Math.floor(ja.x), Math.floor(ja.y));
   let x = ja.x, y = ja.y;
-  if (stoiZle || wolne(x + dx * v, y)) x += dx * v;
-  if (stoiZle || wolne(x, y + dy * v)) y += dy * v;
+  const PS = K.plotSet || {}, przez = (x1, y1, x2, y2) => Math.floor(x1) !== Math.floor(x2) || Math.floor(y1) !== Math.floor(y2) ? plotMiedzy(PS, Math.floor(x1), Math.floor(y1), Math.floor(x2), Math.floor(y2)) : 0;
+  const ex = (x2, y2) => przez(x, y, x2, y2) || (Math.floor(x2 + r * Math.sign(dx)) !== Math.floor(x2) && plotMiedzy(PS, Math.floor(x2), Math.floor(y2), Math.floor(x2 + r * Math.sign(dx)), Math.floor(y2)));
+  const ey = (x2, y2) => przez(x, y, x2, y2) || (Math.floor(y2 + r * Math.sign(dy)) !== Math.floor(y2) && plotMiedzy(PS, Math.floor(x2), Math.floor(y2), Math.floor(x2), Math.floor(y2 + r * Math.sign(dy))));
+  if ((stoiZle || wolne(x + dx * v, y)) && !ex(x + dx * v, y)) x += dx * v;
+  if ((stoiZle || wolne(x, y + dy * v)) && !ey(x, y + dy * v)) y += dy * v;
   x = clamp(x, 0.3, N - 0.3); y = clamp(y, 0.3, N - 0.3);
   ja.x = ja.tx = x; ja.y = ja.ty = y; K.recznie = performance.now(); K.follow = true; RUCH.szedl = true; K.kol.clear();
   if (performance.now() - RUCH.wysl > 80) { RUCH.wysl = performance.now(); wyslij({ t: 'poz', x: +x.toFixed(3), y: +y.toFixed(3) }); }
