@@ -129,10 +129,10 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F3.0';
+const WERSJA = 'F3.1';
 const N = 40, CH = 8, NCH = N / CH;            // mapa 40×40, działki 8×8 (5×5 działek)
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
-const KOLORY = ['#1E90FF', '#8E44AD', '#2E7D32', '#EF6C00', '#00838F', '#C2185B'];   // jak gracze w Drwalu
+const KOLORY = ['#1E90FF', '#8E44AD', '#2E7D32', '#EF6C00', '#00838F', '#C2185B', '#F4C20D'];   // jak gracze w Drwalu
 const MAXG = 6;
 // ziemia: 0 trawa, 1 rola, 2 ścieżka, 3 woda, 4 piasek
 // uprawy: s = pory roku (0 wiosna..3 zima), k = koszt, t = wzrost [s], c = sprzedaż, xp, L = poziom
@@ -604,7 +604,7 @@ class Serwer {
       const pid = String(m.pid || '').slice(0, 24);
       for (const q of this.gr.values()) if (q.pid === pid) { try { q.conn.send({ t: 'err', s: 'Weszłaś/wszedłeś tą postacią w innym oknie – tu rozłączono.' }); } catch (e) {} this.wyjdz(q, true); }
       if (this.gr.size >= MAXG) { conn.send({ t: 'err', s: 'Świat jest pełny (6/6 graczy).' }); return; }
-      const zaj = new Set([...this.gr.values()].map(q => q.c)); let c = clamp(m.c | 0, 0, 5); if (zaj.has(c)) c = [0, 1, 2, 3, 4, 5].find(k => !zaj.has(k));
+      const zaj = new Set([...this.gr.values()].map(q => q.c)); let c = clamp(m.c | 0, 0, KOLORY.length - 1); if (zaj.has(c)) c = KOLORY.map((_, k) => k).find(k => !zaj.has(k));
       const old = this.W.gracze[pid] || {};
       p = { id: this.nid++, pid, n: cleanName(m.n), c, x: old.x || 19.5, y: old.y || 20.5, path: [], q: [], act: null, conn, seen: Date.now(), dir: 0, via: conn.via || '' };
       if (!this.przejdz(Math.floor(p.x), Math.floor(p.y))) { p.x = 19.5; p.y = 19.5; }
@@ -894,7 +894,8 @@ const PLAYER_LOOKS = [
   { shirt: 0x2E7D32, shirt2: 0x1B5E20, pants: 0x4E342E, cap: 0xF57C00, beard: 0x8D6E63, label: '#a5d6a7' },
   { shirt: 0xEF6C00, shirt2: 0xBF360C, pants: 0x263238, cap: 0x1565C0, beard: 0x5D4037, label: '#ffcc80' },
   { shirt: 0x00838F, shirt2: 0x006064, pants: 0x37474F, cap: 0xD81B60, beard: 0x4E342E, label: '#80deea' },
-  { shirt: 0xC2185B, shirt2: 0x880E4F, pants: 0x3E2723, cap: 0x43A047, beard: 0x6D4C41, label: '#f8bbd0' }
+  { shirt: 0xC2185B, shirt2: 0x880E4F, pants: 0x3E2723, cap: 0x43A047, beard: 0x6D4C41, label: '#f8bbd0' },
+  { shirt: 0xF4C20D, shirt2: 0xC99A00, pants: 0x3E3A33, cap: 0x2E7D32, beard: 0x8D5A2B, label: '#fff176' }
 ];
 function createPlayerRig(slot) {
   const look = PLAYER_LOOKS[slot] || PLAYER_LOOKS[0];
