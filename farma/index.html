@@ -106,6 +106,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
   <label>Kod świata (serwera)</label><input id="sCode" maxlength="8" placeholder="FARMA" style="text-transform:uppercase">
   <label>Serwer na laptopie – wybierz świat</label><div class="cols" id="sSwiaty"><button class="btn g" data-k="FARMA">🌾 Świat 1</button><button class="btn g" data-k="FARMA2">🌾 Świat 2</button><button class="btn g" data-k="FARMA3">🌾 Świat 3</button></div>
   <div class="cols"><button class="btn g" id="sJoin">▶ Dołącz</button><button class="btn" id="sHost">🏡 Załóż świat tutaj</button></div>
+  <button id="sPwa" class="btn g hid" style="display:block;width:100%">📲 Zainstaluj grę na telefonie (bez APK)</button>
   <a id="sApk" class="btn w hid" href="FarmaRazem.apk" style="display:block;text-align:center;text-decoration:none">📱 Pobierz aplikację na Androida (APK)</a>
   <div class="small" id="sMsg" style="margin-top:6px">Serwer na laptopie: plik „Farma SERWER.bat” (światy FARMA, FARMA2, FARMA3). „Załóż świat tutaj” – świat w tej przeglądarce, inni wchodzą Twoim kodem.</div>
  </div>
@@ -130,7 +131,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F3.2';
+const WERSJA = 'F3.3';
 const N = 40, CH = 8, NCH = N / CH;            // mapa 40×40, działki 8×8 (5×5 działek)
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
 const KOLORY = ['#1E90FF', '#8E44AD', '#2E7D32', '#EF6C00', '#00838F', '#C2185B', '#F4C20D'];   // jak gracze w Drwalu
@@ -1611,6 +1612,11 @@ function trybSerwera() {
   }, 180000);
 }
 if (/Android/i.test(navigator.userAgent) && !/FarmaRazemApp/.test(navigator.userAgent) && /^https?:/.test(location.protocol)) $('sApk').classList.remove('hid');
+// instalacja jako aplikacja przez Chrome (omija blokadę nieznanych aplikacji na Samsungu)
+let PWA = null;
+if ('serviceWorker' in navigator && /^https:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA = e; $('sPwa').classList.remove('hid'); });
+$('sPwa').onclick = () => { if (!PWA) return; PWA.prompt(); PWA.userChoice.finally(() => { PWA = null; $('sPwa').classList.add('hid'); }); };
 if (Q.has('serwer')) trybSerwera(); else {
   startEkran();
   const jc = (location.search.match(/[?&]dolacz=([A-Za-z0-9]{3,8})/) || [])[1];   // link jak w Drwalu: ?dolacz=FARMA
