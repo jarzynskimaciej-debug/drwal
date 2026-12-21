@@ -20,6 +20,9 @@ Wspólna farma w rzucie izometrycznym do 6 osób: wspólna kasa, pory roku, zwie
 
 - **Android – aplikacja (APK):** https://jarzynskimaciej-debug.github.io/drwal/farma/FarmaRazem.apk
 - Na telefonie można też otworzyć link w przeglądarce (działa też na iPhonie).
-- Gra online: wpisz kod świata (serwer na laptopie: **FARMA**) i **Dołącz**.
+- Gra online – 3 światy na serwerze (jak w Drwalu):
+  - Świat 1: https://jarzynskimaciej-debug.github.io/drwal/farma/?dolacz=FARMA
+  - Świat 2: https://jarzynskimaciej-debug.github.io/drwal/farma/?dolacz=FARMA2
+  - Świat 3: https://jarzynskimaciej-debug.github.io/drwal/farma/?dolacz=FARMA3
 - Serwer na komputerze: plik „Farma SERWER” otwiera grę z dopiskiem `?serwer` – świat działa cały czas i sam się zapisuje.
 

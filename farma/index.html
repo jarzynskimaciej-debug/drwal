@@ -104,9 +104,10 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
   <label>Twoje imię</label><input id="sName" maxlength="14" placeholder="np. Maciej">
   <label>Kolor</label><div class="colors" id="sColors"></div>
   <label>Kod świata (serwera)</label><input id="sCode" maxlength="8" placeholder="FARMA" style="text-transform:uppercase">
+  <label>Serwer na laptopie – wybierz świat</label><div class="cols" id="sSwiaty"><button class="btn g" data-k="FARMA">🌾 Świat 1</button><button class="btn g" data-k="FARMA2">🌾 Świat 2</button><button class="btn g" data-k="FARMA3">🌾 Świat 3</button></div>
   <div class="cols"><button class="btn g" id="sJoin">▶ Dołącz</button><button class="btn" id="sHost">🏡 Załóż świat tutaj</button></div>
   <a id="sApk" class="btn w hid" href="FarmaRazem.apk" style="display:block;text-align:center;text-decoration:none">📱 Pobierz aplikację na Androida (APK)</a>
-  <div class="small" id="sMsg" style="margin-top:6px">Serwer na laptopie: plik „Farma SERWER.bat” (kod FARMA). „Załóż świat tutaj” – świat w tej przeglądarce, inni wchodzą Twoim kodem.</div>
+  <div class="small" id="sMsg" style="margin-top:6px">Serwer na laptopie: plik „Farma SERWER.bat” (światy FARMA, FARMA2, FARMA3). „Załóż świat tutaj” – świat w tej przeglądarce, inni wchodzą Twoim kodem.</div>
  </div>
 </div>
 <script>/* three.js r128 (MIT) */
@@ -129,7 +130,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F3.1';
+const WERSJA = 'F3.2';
 const N = 40, CH = 8, NCH = N / CH;            // mapa 40×40, działki 8×8 (5×5 działek)
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
 const KOLORY = ['#1E90FF', '#8E44AD', '#2E7D32', '#EF6C00', '#00838F', '#C2185B', '#F4C20D'];   // jak gracze w Drwalu
@@ -1565,6 +1566,7 @@ function startEkran() {
   const rys = () => { $('sColors').innerHTML = KOLORY.map((k, i) => '<span class="col' + (i === kol ? ' on' : '') + '" data-i="' + i + '" style="background:' + k + '"></span>').join(''); $('sColors').querySelectorAll('.col').forEach(e => e.onclick = () => { kol = +e.dataset.i; rys(); }); };
   rys();
   const zap = () => { LS.set('farma_name', cleanName($('sName').value)); LS.set('farma_kolor', String(kol)); };
+  $('sSwiaty').querySelectorAll('button').forEach(b => b.onclick = () => { zap(); $('sCode').value = b.dataset.k; LS.set('farma_kod', b.dataset.k); dolacz(b.dataset.k); });
   $('sJoin').onclick = () => { zap(); const kod = kodOk($('sCode').value) || 'FARMA'; LS.set('farma_kod', kod); dolacz(kod); };
   $('sHost').onclick = () => { zap(); let kod = kodOk($('sCode').value); if (!kod || kod === 'FARMA') kod = 'F' + rid(4).toUpperCase(); LS.set('farma_kod_host', kod);
     zalozSwiat(kod, 9); setTimeout(() => toast('🏡 Twój świat ma kod ' + kod + ' – podaj go znajomym', 1), 800); };
@@ -1573,6 +1575,10 @@ function startEkran() {
 function trybSerwera() {
   const kod = kodOk(Q.get('kod')) || 'FARMA', slot = clamp(parseInt(Q.get('slot') || '1', 10) || 1, 1, 5);
   document.title = 'Farma SERWER ' + kod;
+  // ten sam świat nie może działać w dwóch oknach naraz (nadpisywałyby sobie zapis)
+  const zamek = 'farma_zamek_' + slot, ts = +LS.get(zamek, '0');
+  if (Date.now() - ts < 7000) { $('start').classList.add('hid'); const el = $('srv'); el.classList.remove('hid'); el.innerHTML = '<h3>⚠️ Świat ' + slot + ' (' + kod + ') już działa w innym oknie</h3><div class="small">Zamknij to okno – serwer tego świata już pracuje.</div>'; return; }
+  LS.set(zamek, String(Date.now())); setInterval(() => LS.set(zamek, String(Date.now())), 2000); addEventListener('beforeunload', () => LS.set(zamek, '0'));
   K.spect = true; $('start').classList.add('hid');
   const srv = zalozSwiat(kod, slot);
   const el = $('srv'); el.classList.remove('hid');
@@ -1605,7 +1611,12 @@ function trybSerwera() {
   }, 180000);
 }
 if (/Android/i.test(navigator.userAgent) && !/FarmaRazemApp/.test(navigator.userAgent) && /^https?:/.test(location.protocol)) $('sApk').classList.remove('hid');
-if (Q.has('serwer')) trybSerwera(); else startEkran();
+if (Q.has('serwer')) trybSerwera(); else {
+  startEkran();
+  const jc = (location.search.match(/[?&]dolacz=([A-Za-z0-9]{3,8})/) || [])[1];   // link jak w Drwalu: ?dolacz=FARMA
+  if (jc) { const kod = jc.toUpperCase(); $('sCode').value = kod; LS.set('farma_kod', kod); try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (LS.get('farma_name', '')) dolacz(kod); else $('sMsg').innerHTML = '👋 Wpisz imię, wybierz kolor i kliknij <b>▶ Dołącz</b> – świat <b>' + esc(kod) + '</b>'; }
+}
 </script>
 </body>
 </html>
