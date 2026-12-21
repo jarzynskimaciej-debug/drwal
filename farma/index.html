@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#20301c;font-family:Ta
 #bar::-webkit-scrollbar{display:none}
 .rbar{display:inline-block;width:34px;height:7px;border-radius:4px;background:#0003;vertical-align:middle;overflow:hidden}.rbar i{display:block;height:100%;width:50%;background:#f0b429}
 .tb.tryb{flex:2 1 0;max-width:150px;background:#ffe7a3;border-color:#c98a12}
-#kolo{position:fixed;inset:0;z-index:30;background:rgba(20,25,10,.18)}
+#kolo{position:fixed;inset:0;z-index:30;background:rgba(20,25,10,.18);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #kolo .kc{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,247,226,.92) 0 30%,rgba(255,247,226,.55) 31% 62%,rgba(255,247,226,0) 63%);animation:kIn .16s ease-out}
 #kolo .kt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;text-align:center;font:600 12px/1.2 system-ui,sans-serif;color:#4a3518}
 #kolo .kt b{display:block;margin:4px auto 0;width:26px;height:26px;line-height:26px;border-radius:50%;background:#7a5a2e;color:#fff;font-size:13px}
@@ -149,7 +149,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F5.2';
+const WERSJA = 'F5.3';
 const N = 56, CH = 8, NCH = N / CH;            // mapa 56×56, działki 8×8 (7×7 działek; od 21.12.2026 dodatkowy pierścień)
 const STARE_N = 40, PRZES = 8;                  // stare zapisy 40×40 przesuwamy o 8 pól
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
@@ -1862,7 +1862,7 @@ function wejdzDoDomu() {
   K.wejdzPo = true; wyslij({ t: 'mv', x: Math.floor(dx), y: Math.floor(dy) + 1 }); K.follow = true; toast('🚪 Idę do drzwi');
 }
 function zamknijKolo() { const k = $('kolo'); if (k) k.remove(); K.kolo = null; }
-function otworzKolo(sx, sy) {
+function otworzKolo(sx, sy, dotyk) {
   zamknijKolo(); if (K.wnetrze || K.spect) return;
   const [x, y] = tileAt(sx, sy), { t, L } = opcjeKola(x, y); if (!L.length) return;
   K.kolo = [x, y]; K.hover = [x, y]; if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) {}
@@ -1872,9 +1872,11 @@ function otworzKolo(sx, sy) {
   const c = w.firstChild;
   L.forEach((op, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / Math.max(L.length, 3), b = document.createElement('div'); b.className = 'kb';
     b.style.left = (R + 35 + Math.cos(a) * R) + 'px'; b.style.top = (R + 35 + Math.sin(a) * R) + 'px'; b.style.animationDelay = (k * 22) + 'ms';
-    b.innerHTML = op.e + '<small>' + op.n + '</small>'; b.onclick = ev => { ev.stopPropagation(); if (performance.now() - t0 < 180 || performance.now() - (K.koloPusc || 0) < 350) return; zamknijKolo(); op.fn(); }; c.appendChild(b); });
-  w.onclick = () => { if (performance.now() - t0 > 180 && performance.now() - (K.koloPusc || 0) > 350) zamknijKolo(); };
-  w.oncontextmenu = e => { e.preventDefault(); zamknijKolo(); };
+    b.innerHTML = op.e + '<small>' + op.n + '</small>'; b.onclick = ev => { ev.stopPropagation(); if (performance.now() - t0 < 180 || performance.now() - (K.koloPusc || 0) < 300) return; zamknijKolo(); op.fn(); }; c.appendChild(b); });
+  w.onclick = () => { if (performance.now() - t0 > (dotyk ? 700 : 180) && performance.now() - (K.koloPusc || 0) > 450) zamknijKolo(); };
+  // telefon po przytrzymaniu sam wysyła „menu kontekstowe” – nie może ono zamknąć koła
+  w.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); if (!dotyk && performance.now() - t0 > 600) zamknijKolo(); };
+  w.addEventListener('touchstart', e => { if (performance.now() - t0 < 600) e.preventDefault(); }, { passive: false });
   document.body.appendChild(w);
 }
 // podpowiedź przy pierwszym uruchomieniu
@@ -1894,7 +1896,7 @@ cv.addEventListener('pointerdown', e => {
   if (PT.size === 2) { const [a, b] = [...PT.values()]; PINCH = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 }; DR = null; return; }
   DR = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, pan: e.button === 1 || e.button === 2 || K.tool === 'chodz' || K.tool === 'ziemia' || K.spect, set: new Set(), btn: e.button };
   if (K.wnetrze) DR.pan = DR.przenStop = true;
-  else if (e.button === 0 && !K.spect) { const sx = e.clientX, sy = e.clientY, d0 = DR; DR.lp = setTimeout(() => { if (DR === d0 && !d0.moved && PT.size === 1) { d0.kolo = true; otworzKolo(sx, sy); } }, 430); }
+  else if (e.button === 0 && !K.spect) { const sx = e.clientX, sy = e.clientY, d0 = DR; const dot = e.pointerType !== 'mouse'; DR.lp = setTimeout(() => { if (DR === d0 && !d0.moved && PT.size === 1) { d0.kolo = true; otworzKolo(sx, sy, dot); } }, 430); }
   if (K.tool === 'przesun' && !DR.pan) { const [tx, ty] = tileAt(e.clientX, e.clientY), a = kotwica(tx, ty); if (a) { K.przen = Object.assign(a, { dx: tx - a.z % N, dy: ty - ((a.z / N) | 0) }); DR.przen = true; } else DR.pan = true; }
 });
 cv.addEventListener('pointermove', e => {
