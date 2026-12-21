@@ -31,6 +31,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#20301c;font-family:Ta
 .pdot{width:22px;height:22px;border-radius:50%;border:2px solid #fff;font-size:11px;line-height:18px;text-align:center;color:#fff;font-weight:bold;text-shadow:0 1px 1px #000}
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:3px;padding:6px 4px;padding-bottom:max(6px,env(safe-area-inset-bottom));overflow-x:auto;z-index:5;background:linear-gradient(transparent,rgba(30,40,20,.55));scrollbar-width:none}
 #bar::-webkit-scrollbar{display:none}
+.rbar{display:inline-block;width:34px;height:7px;border-radius:4px;background:#0003;vertical-align:middle;overflow:hidden}.rbar i{display:block;height:100%;width:50%;background:#f0b429}
+.tb.tryb{flex:2 1 0;max-width:150px;background:#ffe7a3;border-color:#c98a12}
+#kolo{position:fixed;inset:0;z-index:30;background:rgba(20,25,10,.18)}
+#kolo .kc{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,247,226,.92) 0 30%,rgba(255,247,226,.55) 31% 62%,rgba(255,247,226,0) 63%);animation:kIn .16s ease-out}
+#kolo .kt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;text-align:center;font:600 12px/1.2 system-ui,sans-serif;color:#4a3518}
+#kolo .kt b{display:block;margin:4px auto 0;width:26px;height:26px;line-height:26px;border-radius:50%;background:#7a5a2e;color:#fff;font-size:13px}
+#kolo .kb{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;border:2px solid #7a5a2e;background:#fff7e2;box-shadow:0 3px 0 #5b4220;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;animation:kIn .2s ease-out both}
+#kolo .kb small{font:600 9.5px/1 system-ui,sans-serif;margin-top:2px;max-width:60px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kolo .kb:active{transform:scale(.93);background:#ffe7a3}
+@keyframes kIn{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
+#kolo .kb{animation-name:kB}@keyframes kB{from{opacity:0;transform:scale(.4)}}
 .tb{flex:1 1 0;min-width:34px;max-width:78px;height:58px;padding:0 1px!important;border-radius:12px;border:2px solid #7a5a2e;background:#fff7e2;box-shadow:0 3px 0 #5b4220;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:0 4px}
 .tb small{font-size:9.5px;font-weight:bold;color:#5b4220;margin-top:1px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tb.on{background:#ffd76a;transform:translateY(2px);box-shadow:0 1px 0 #5b4220}
@@ -86,6 +97,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 <canvas id="ov"></canvas>
 <div id="top" class="hid">
  <span class="pill" id="pMoney">💰 0</span>
+ <span class="pill" id="pRenoma" title="Renoma farmy 1–100">🏅 50 <span class="rbar"><i></i></span></span>
  <span class="pill" id="pLevel">⭐ 1<span id="xpbar"><span id="xpfill"></span></span></span>
  <span class="pill" id="pSeason">🌱</span>
  <span class="pill" id="pNet" title="Połączenie">🌐</span>
@@ -97,6 +109,8 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 <div id="bar" class="hid"></div>
 <div id="chatbox" class="hid"><div id="chatlog"></div><input id="chatin" class="hid" maxlength="120" placeholder="Napisz i Enter…"></div>
 <div id="toast"></div>
+<button id="bWejdz" class="btn g hid" style="position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:7;font-size:18px">🚪 Wejdź do domu</button>
+<button id="bWyjdz" class="btn hid" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:7;font-size:18px">🚪 Wyjdź na farmę</button>
 <div id="joystick-wrapper" class="hid"><div id="joystick-zone"><div id="joystick-stick"></div></div></div>
 <div id="panel" class="panel hid"></div>
 <div id="srv" class="hid"></div>
@@ -135,8 +149,9 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F4.4';
-const N = 40, CH = 8, NCH = N / CH;            // mapa 40×40, działki 8×8 (5×5 działek)
+const WERSJA = 'F5.0';
+const N = 56, CH = 8, NCH = N / CH;            // mapa 56×56, działki 8×8 (7×7 działek; od 21.12.2026 dodatkowy pierścień)
+const STARE_N = 40, PRZES = 8;                  // stare zapisy 40×40 przesuwamy o 8 pól
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
 const KOLORY = ['#1E90FF', '#8E44AD', '#2E7D32', '#EF6C00', '#00838F', '#C2185B', '#F4C20D'];   // jak gracze w Drwalu
 const MAXG = 6;
@@ -197,24 +212,31 @@ const BUDY = {
 for (const u of Object.values(UPRAWY)) u.t *= 4;
 for (const d of Object.values(DRZEWA)) { d.t *= 3; d.f *= 3; }
 for (const z of Object.values(ZWIERZ)) z.p *= 2;
-BUDY.ul.p *= 2; BUDY.ul.opis = 'miód 🍯 co 12 min (120)';
-const DROGA_Y = 19;   // droga przez całą mapę (prosta, bez zakrętów)
+BUDY.ul.p *= 2;
+// świeże plony tańsze o 35% (21.12.2026)
+for (const T of [UPRAWY, DRZEWA, ZWIERZ]) for (const v of Object.values(T)) v.c = Math.max(1, Math.round(v.c * 0.65));
+BUDY.ul.c = Math.round(BUDY.ul.c * 0.65); BUDY.ul.opis = 'miód 🍯 co 12 min (' + BUDY.ul.c + ' 💰)';
+const DROGA_Y = 27;   // droga przez całą mapę (prosta, bez zakrętów)
 const PRZESUWALNE = { b: 1, a: 1, t: 1, w: 1, r: 1 };
 // dom: fundament i rozbudowa (rozrasta się: 2×2 → 3×2 → 3×3); bon = premia do cen na straganie
 const DOM_FUND = { k: 1500, L: 2, n: 'Kamienny fundament', bon: 0.05 };
 const DOM_ROZB = [{ k: 3000, L: 4, w: 3, h: 2, bon: 0.10, n: 'Boczne skrzydło' }, { k: 6000, L: 6, w: 3, h: 3, bon: 0.15, n: 'Weranda i podwórko' }];
-const wym = o => (o && o.k === 'b') ? { w: o.w || BUDY[o.id].w, h: o.h || BUDY[o.id].h } : { w: 1, h: 1 };
+const wym = o => (o && o.k === 'b') ? { w: o.w || BUDY[o.id].w, h: o.h || BUDY[o.id].h } : (o && o.k === 'g') ? { w: 3, h: 3 } : { w: 1, h: 1 };
+// wnętrze domu (pola pokoju 8×6) i miejsca do siedzenia: x, y, kierunek twarzy
+const POKOJ = { w: 8, h: 6, wejscie: [1.0, 4.6] };
+const SIEDZENIA = [[2.4, 0.98, 0, 1.36], [3.4, 0.98, 0, 1.36], [5.55, 3.4, Math.PI / 2, 1.1], [7.45, 3.4, -Math.PI / 2, 1.1]];   // x, y (pola pokoju), obrót, wysokość tułowia
+const drzwiDomu = (ax, ay) => [ax + 0.57, ay + 1.76];
 // płoty na krawędziach pól: e = 0 góra (−y), 1 prawo (+x), 2 dół (+y), 3 lewo (−x)
 const plotKlucz = (x, y, e) => e === 0 ? 'h:' + x + ':' + (y - 1) : e === 2 ? 'h:' + x + ':' + y : e === 1 ? 'v:' + x + ':' + y : 'v:' + (x - 1) + ':' + y;
 function plotMiedzy(P, x1, y1, x2, y2) { if (x2 === x1 + 1) return P['v:' + x1 + ':' + y1]; if (x2 === x1 - 1) return P['v:' + x2 + ':' + y1]; if (y2 === y1 + 1) return P['h:' + x1 + ':' + y1]; if (y2 === y1 - 1) return P['h:' + x1 + ':' + y2]; return 0; }
 const DZIEN = 600, GODZ = 25;
-const RYBY = [['Płotka', '🐟', 18, 0.45], ['Okoń', '🐠', 32, 0.3], ['Karp', '🐡', 60, 0.17], ['Złota rybka', '✨', 160, 0.06], ['Stary but', '👢', 1, 0.02]];
+const RYBY = [['Płotka', '🐟', 12, 0.45], ['Okoń', '🐠', 21, 0.3], ['Karp', '🐡', 39, 0.17], ['Złota rybka', '✨', 104, 0.06], ['Stary but', '👢', 1, 0.02]];
 const NARZ = [
   ['chodz', '👣', 'Chodź'], ['orka', '⛏️', 'Orka'], ['siej', '🌱', 'Siej'], ['podlej', '💧', 'Podlej'],
   ['zbierz', '🧺', 'Zbierz'], ['buduj', '🏗️', 'Buduj'], ['usun', '🪚', 'Wytnij'], ['lowi', '🎣', 'Łów']
 ];
 const xpNa = L => Math.round(80 * Math.pow(L, 1.55));        // XP potrzebne na kolejny poziom
-const cenaDzialki = n => Math.round(400 * Math.pow(n + 1, 1.6) / 10) * 10; // n = ile już dokupiono
+const cenaDzialki = n => Math.round(400 * Math.pow(1.4, n) / 10) * 10; // pierwsza 400, każda kolejna ok. +40%
 const SEK_RUCH = 4.6, SEK_AKCJA = 0.3, WODA_S = 300;
 
 // ===================== narzędzia =====================
@@ -475,40 +497,63 @@ class Serwer {
   nowy(seed) {
     const R = rng(seed * 7919 + 13), g = new Array(N * N).fill(0), o = new Array(N * N).fill(null);
     const staw = (cx, cy, r) => { for (let y = Math.floor(cy - r - 1); y <= Math.ceil(cy + r + 1); y++) for (let x = Math.floor(cx - r - 1); x <= Math.ceil(cx + r + 1); x++) { if (!inMap(x, y)) continue; const d = Math.hypot(x - cx, (y - cy) * 1.15) + R() * 0.6; if (d < r) g[ix(x, y)] = 3; else if (d < r + 1.1 && g[ix(x, y)] !== 3) g[ix(x, y)] = 4; } };
-    staw(27, 23, 2.2); staw(34, 34, 3.6); staw(6, 9, 2.8); staw(12, 30, 2);
+    staw(35, 31, 2.2); staw(42, 42, 3.6); staw(14, 17, 2.8); staw(20, 38, 2); staw(4, 33, 2.4); staw(50, 14, 2.6);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const i = ix(x, y); if (g[i] === 3) continue;
-      const wC = x >= 15 && x <= 24 && y >= 15 && y <= 24, r = R();
+      const wC = x >= 23 && x <= 32 && y >= 23 && y <= 32, r = R();
       if (r < (wC ? 0.035 : 0.13)) o[i] = { k: 'w', v: (R() * 3) | 0 }; else if (r < (wC ? 0.05 : 0.17)) o[i] = { k: 'r' };
     }
-    for (let y = 16; y <= 23; y++) for (let x = 16; x <= 23; x++) if (o[ix(x, y)] && (y < 21 || x > 21)) o[ix(x, y)] = null;
+    for (let y = 24; y <= 31; y++) for (let x = 24; x <= 31; x++) if (o[ix(x, y)] && (y < 29 || x > 29)) o[ix(x, y)] = null;
     for (let x = 0; x < N; x++) { g[ix(x, DROGA_Y)] = 2; o[ix(x, DROGA_Y)] = null; }
-    for (let y = 20; y <= 22; y++) for (let x = 19; x <= 22; x++) { g[ix(x, y)] = 1; o[ix(x, y)] = null; }
-    const land = new Array(NCH * NCH).fill(0);[[2, 2], [1, 2], [3, 2], [2, 1], [2, 3]].forEach(([a, b]) => land[b * NCH + a] = 1);
-    this.W = { v: WERSJA, seed, t: 0, money: 400, xp: 0, lv: 1, g, o, land, kup: 0, orders: [], gracze: {}, stragan: {}, plot: {}, ceny: {}, ust: { S: 1200, off: 1, tempo: 1 }, poz: { typ: 'slonce', do: 300 }, zapis: Date.now(), oid: 1, stat: { zb: 0 } };
-    this.postaw('dom', 17, 17, true); this.postaw('stragan', 20, 18, true);
+    for (let y = 28; y <= 30; y++) for (let x = 27; x <= 30; x++) { g[ix(x, y)] = 1; o[ix(x, y)] = null; }
+    const land = new Array(NCH * NCH).fill(0);[[3, 3], [2, 3], [4, 3], [3, 2], [3, 4]].forEach(([a, b]) => land[b * NCH + a] = 1);
+    this.W = { v: WERSJA, seed, t: 0, money: 400, xp: 0, lv: 1, g, o, land, kup: 0, orders: [], gracze: {}, stragan: {}, plot: {}, ceny: {}, renoma: 50, mig: 3, ust: { S: 1200, off: 1, tempo: 1 }, poz: { typ: 'slonce', do: 300 }, zapis: Date.now(), oid: 1, stat: { zb: 0 } };
+    this.postaw('dom', 25, 25, true); this.postaw('stragan', 28, 26, true); this.gory();
     for (let k = 0; k < 3; k++) this.noweZlecenie();
     this.metaDirty = true; this.save_dirty = true;
   }
   po_wczytaniu() {
     const W = this.W;
+    if ((typeof W.g === 'string' ? W.g.length : (W.g || []).length) === STARE_N * STARE_N) this.zMapy40();
     if (typeof W.g === 'string') W.g = W.g.split('').map(Number);
     if (Array.isArray(W.o) && W.o.length && Array.isArray(W.o[0])) { const o = new Array(N * N).fill(null); W.o.forEach(([i, ob]) => o[i] = ob); W.o = o; }
     if (!W.o || W.o.length !== N * N) { const o = new Array(N * N).fill(null); (W.o || []).forEach((ob, i) => { if (ob) o[i] = ob; }); W.o = o; }
     if (typeof W.land === 'string') W.land = W.land.split('').map(Number);
-    W.gracze = W.gracze || {}; W.ust = W.ust || { S: 1200, off: 1 }; W.poz = W.poz || { typ: 'slonce', do: W.t + 200 }; W.orders = W.orders || []; W.stat = W.stat || { zb: 0 }; W.stragan = W.stragan || {}; W.ust.tempo = W.ust.tempo || 1; W.plot = W.plot || {}; W.ceny = W.ceny || {}; this.migruj();
+    W.gracze = W.gracze || {}; W.ust = W.ust || { S: 1200, off: 1 }; W.poz = W.poz || { typ: 'slonce', do: W.t + 200 }; W.orders = W.orders || []; W.stat = W.stat || { zb: 0 }; W.stragan = W.stragan || {}; W.ust.tempo = W.ust.tempo || 1; W.plot = W.plot || {}; W.ceny = W.ceny || {}; if (W.renoma === undefined) W.renoma = 50; this.migruj();
     const dt = (Date.now() - (W.zapis || Date.now())) / 1000;
     if (W.ust.off && dt > 5) { this.przelicz(); let left = Math.min(dt, 86400); const typ = W.poz.typ; W.poz.typ = 'slonce'; while (left > 0) { const s = Math.min(30, left); this.sim(s, true); left -= s; } W.poz.typ = typ; W.poz.do = W.t + 60; }
     while (W.orders.length < 3) this.noweZlecenie();
+  }
+  zMapy40() { // stary zapis 40×40 → mapa 56×56 z nowym pierścieniem dookoła (wszystko przesunięte o 8 pól)
+    const W = this.W, P = PRZES, SN = STARE_N, g0 = typeof W.g === 'string' ? W.g.split('').map(Number) : W.g, g = new Array(N * N).fill(0), o = new Array(N * N).fill(null);
+    const nowyIx = i => ix(i % SN + P, ((i / SN) | 0) + P);
+    g0.forEach((v, i) => g[nowyIx(i)] = v);
+    const lista = Array.isArray(W.o) && W.o.length && Array.isArray(W.o[0]) ? W.o : (W.o || []).map((ob, i) => [i, ob]).filter(e => e[1]);
+    lista.forEach(([i, ob]) => { if (!ob) return; if (ob.k === 'x') ob.a = nowyIx(ob.a); o[nowyIx(i)] = ob; });
+    const L0 = typeof W.land === 'string' ? W.land.split('').map(Number) : W.land, land = new Array(NCH * NCH).fill(0);
+    for (let b = 0; b < 5; b++) for (let a = 0; a < 5; a++) land[(b + 1) * NCH + a + 1] = L0[b * 5 + a];
+    const pl = {}; Object.keys(W.plot || {}).forEach(k => { const [t, a, b] = k.split(':'); pl[t + ':' + (+a + P) + ':' + (+b + P)] = 1; });
+    Object.values(W.gracze || {}).forEach(q => { if (q.x) { q.x += P; q.y += P; } });
+    // nowy pierścień: las, kamienie, stawy
+    const R = rng((W.seed || 1) * 31 + 7);
+    const staw = (cx, cy, r) => { for (let y = cy - 4; y <= cy + 4; y++) for (let x = cx - 4; x <= cx + 4; x++) { if (!inMap(x, y)) continue; const d = Math.hypot(x - cx, (y - cy) * 1.15) + R() * 0.6, j = ix(x, y); if (d < r) g[j] = 3; else if (d < r + 1.1 && g[j] !== 3) g[j] = 4; } };
+    staw(4, 33, 2.4); staw(50, 14, 2.6);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (x >= P && x < P + SN && y >= P && y < P + SN) continue; const j = ix(x, y); if (g[j] === 3) continue; const r = R(); if (r < 0.13) o[j] = { k: 'w', v: (R() * 3) | 0 }; else if (r < 0.17) o[j] = { k: 'r' }; }
+    W.g = g; W.o = o; W.land = land; W.plot = pl; this.W = W; this.gory();
+  }
+  gory() { // małe góry 3×3 w nowym pierścieniu – kopie się w nich kilofem bez końca
+    const W = this.W; for (const [x, y] of [[2, 3], [50, 3], [3, 49], [49, 48], [26, 1]]) { let ok = true;
+      for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) { const j = ix(x + dx, y + dy); if (!inMap(x + dx, y + dy) || W.g[j] === 3 || (W.o[j] && W.o[j].k !== 'w' && W.o[j].k !== 'r') || y + dy === DROGA_Y) ok = false; }
+      if (!ok) continue; for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) W.o[ix(x + dx, y + dy)] = dx || dy ? { k: 'x', a: ix(x, y) } : { k: 'g' }; }
   }
   migruj() { // droga przez całą mapę i stragan przy domu (także w starych zapisach)
     const W = this.W;
     for (let x = 0; x < N; x++) { const i = ix(x, DROGA_Y), o = W.o[i]; if (o && (o.k === 'w' || o.k === 'r')) W.o[i] = null; if (!W.o[i]) W.g[i] = 2; }
     if ((W.mig | 0) < 2) { W.mig = 2; // staw przy drodze przesunięty niżej (wcześniej droga go ucinała)
-      for (let y = 17; y <= 26; y++) for (let x = 23; x <= 32; x++) { const i = ix(x, y); if (y !== DROGA_Y && !W.o[i] && (W.g[i] === 3 || W.g[i] === 4)) W.g[i] = 0; }
-      const cx = 27, cy = 23, r = 2.2; for (let y = cy - 4; y <= cy + 4; y++) for (let x = cx - 4; x <= cx + 4; x++) { if (!inMap(x, y) || y <= DROGA_Y + 1) continue; const i = ix(x, y); if (W.o[i]) continue;
+      for (let y = 25; y <= 34; y++) for (let x = 31; x <= 40; x++) { const i = ix(x, y); if (y !== DROGA_Y && !W.o[i] && (W.g[i] === 3 || W.g[i] === 4)) W.g[i] = 0; }
+      const cx = 35, cy = 31, r = 2.2; for (let y = cy - 4; y <= cy + 4; y++) for (let x = cx - 4; x <= cx + 4; x++) { if (!inMap(x, y) || y <= DROGA_Y + 1) continue; const i = ix(x, y); if (W.o[i]) continue;
         const d = Math.hypot(x - cx, (y - cy) * 1.15) + ((x * 7 + y * 13) % 5) * 0.12; if (d < r) W.g[i] = 3; else if (d < r + 1.1 && W.g[i] !== 3) W.g[i] = 4; } }
-    if (!W.o.some(o => o && o.k === 'b' && o.id === 'stragan')) for (const [x, y] of [[20, 18], [21, 18], [22, 18], [23, 18], [16, 18], [15, 18], [20, 20], [21, 20], [23, 20]]) { if (!W.o[ix(x, y)] && W.g[ix(x, y)] !== 3) { this.postaw('stragan', x, y, true); break; } }
+    if (!W.o.some(o => o && o.k === 'b' && o.id === 'stragan')) for (const [x, y] of [[28, 26], [29, 26], [30, 26], [31, 26], [24, 26], [23, 26], [28, 28], [29, 28], [31, 28]]) { if (!W.o[ix(x, y)] && W.g[ix(x, y)] !== 3) { this.postaw('stragan', x, y, true); break; } }
   }
   ser() {
     const W = this.W, o = [];
@@ -517,7 +562,7 @@ class Serwer {
   }
   zapisz(force) {
     if (!force && !this.save_dirty) return;
-    this.gr.forEach(p => { this.W.gracze[p.pid] = { n: p.n, c: p.c, x: +p.x.toFixed(2), y: +p.y.toFixed(2) }; });
+    this.gr.forEach(p => { if (p.in) return; this.W.gracze[p.pid] = { n: p.n, c: p.c, x: +p.x.toFixed(2), y: +p.y.toFixed(2) }; });
     const s = this.ser();
     if (LS.set(this.key, s)) { this.save_dirty = false; this.lastSave = Date.now(); }
   }
@@ -631,8 +676,8 @@ class Serwer {
       if (this.gr.size >= MAXG) { conn.send({ t: 'err', s: 'Świat jest pełny (6/6 graczy).' }); return; }
       const zaj = new Set([...this.gr.values()].map(q => q.c)); let c = clamp(m.c | 0, 0, KOLORY.length - 1); if (zaj.has(c)) c = KOLORY.map((_, k) => k).find(k => !zaj.has(k));
       const old = this.W.gracze[pid] || {};
-      p = { id: this.nid++, pid, n: cleanName(m.n), c, x: old.x || 19.5, y: old.y || 20.5, path: [], q: [], act: null, conn, seen: Date.now(), dir: 0, via: conn.via || '' };
-      if (!this.przejdz(Math.floor(p.x), Math.floor(p.y))) { p.x = 19.5; p.y = 19.5; }
+      p = { id: this.nid++, pid, n: cleanName(m.n), c, x: old.x || 27.5, y: old.y || 28.5, in: 0, siad: -1, path: [], q: [], act: null, conn, seen: Date.now(), dir: 0, via: conn.via || '' };
+      if (!this.przejdz(Math.floor(p.x), Math.floor(p.y))) { p.x = 27.5; p.y = 27.5; }
       conn._p = p; this.gr.set(p.id, p);
       conn.send({ t: 'wel', id: p.id, c: p.c, kod: this.kod, W: this.stanDla() });
       this.doWsz({ t: 'info', s: '👋 ' + p.n + ' dołącza do farmy' }); this.wyslijListe(); this.metaDirty = true;
@@ -640,12 +685,17 @@ class Serwer {
     }
     if (!p) return;
     switch (m.t) {
-      case 'a': if (m.clr) { p.q = []; p.path = []; } if (Array.isArray(m.q)) for (const a of m.q.slice(0, 80)) if (p.q.length < 120) p.q.push(a); break;
+      case 'a': if (p.in) break; if (m.clr) { p.q = []; p.path = []; } if (Array.isArray(m.q)) for (const a of m.q.slice(0, 80)) if (p.q.length < 120) p.q.push(a); break;
       case 'stop': p.q = []; p.path = []; p.act = null; break;
-      case 'mv': p.q = [['idz', m.x | 0, m.y | 0]]; p.path = []; break;
+      case 'mv': if (p.in) break; p.q = [['idz', m.x | 0, m.y | 0]]; p.path = []; break;
       case 'chat': { const s = String(m.s || '').replace(/[<>]/g, '').slice(0, 120); if (s) this.doWsz({ t: 'chat', n: p.n, c: p.c, s, id: p.id }); break; }
       case 'land': this.kupZiemie(p, m.cx | 0, m.cy | 0); break;
+      case 'wejdz': { const z = this.W.o.findIndex(o => o && o.k === 'b' && o.id === 'dom'); if (z < 0 || p.in) break; const [dx, dy] = drzwiDomu(z % N, (z / N) | 0);
+        if (Math.hypot(p.x - dx, p.y - dy) > 2.6) { this.info(p, 'Podejdź bliżej drzwi'); break; } p.in = 1; p.siad = -1; p.q = []; p.path = []; p.act = null; p.x = POKOJ.wejscie[0]; p.y = POKOJ.wejscie[1]; break; }
+      case 'wyjdz': { if (!p.in) break; const z = this.W.o.findIndex(o => o && o.k === 'b' && o.id === 'dom'); p.in = 0; p.siad = -1; if (z >= 0) { const ax = z % N, ay = (z / N) | 0, Wm = wym(this.W.o[z]); p.x = ax + 0.6; p.y = ay + Wm.h + 0.5; } break; }
+      case 'siad': if (p.in) { p.siad = clamp(m.s | 0, -1, SIEDZENIA.length - 1); if (p.siad >= 0) { p.x = SIEDZENIA[p.siad][0]; p.y = SIEDZENIA[p.siad][1]; } } break;
       case 'poz': { const x = +m.x, y = +m.y; if (!isFinite(x) || !isFinite(y)) break;
+        if (p.in) { p.x = clamp(x, 0.3, POKOJ.w - 0.3); p.y = clamp(y, 0.3, POKOJ.h - 0.3); if (p.siad >= 0 && Math.hypot(p.x - SIEDZENIA[p.siad][0], p.y - SIEDZENIA[p.siad][1]) > 0.3) p.siad = -1; break; }
         const now = Date.now(), dtp = Math.min(2, (now - (p.pozAt || now - 250)) / 1000); p.pozAt = now;
         if (p.q.length || p.path.length || p.act) { p.q = []; p.path = []; p.act = null; }
         const d = Math.hypot(x - p.x, y - p.y), wolno = this.przejdz(Math.floor(x), Math.floor(y)) || !this.przejdz(Math.floor(p.x), Math.floor(p.y));
@@ -663,13 +713,13 @@ class Serwer {
   }
   wyjdz(p, cicho) {
     if (!this.gr.has(p.id)) return;
-    this.W.gracze[p.pid] = { n: p.n, c: p.c, x: p.x, y: p.y };
+    if (!p.in) this.W.gracze[p.pid] = { n: p.n, c: p.c, x: p.x, y: p.y };
     this.gr.delete(p.id); try { p.conn.close(); } catch (e) {}
     if (!cicho) this.doWsz({ t: 'info', s: '🚪 ' + p.n + ' wychodzi' }); this.wyslijListe(); this.save_dirty = true;
   }
   wyslijListe() { this.doWsz({ t: 'pl', l: [...this.gr.values()].map(p => [p.id, p.n, p.c, p.via]) }); }
   stanDla() { const W = this.W, o = []; W.o.forEach((ob, i) => { if (ob) o.push([i, ob]); }); return { g: W.g.join(''), o, meta: this.meta(), pl: [...this.gr.values()].map(p => [p.id, p.n, p.c, p.via]) }; }
-  meta() { const W = this.W; return { money: W.money, xp: W.xp, lv: W.lv, t: W.t, S: W.ust.S, poz: W.poz.typ, orders: W.orders, land: W.land.join(''), kup: W.kup, bs: this.bStod, bw: this.bWiatr, stragan: W.stragan, tempo: W.ust.tempo || 1, plot: Object.keys(W.plot).join(','), ceny: W.ceny, promo: W.promo || null, bdom: this.bDom }; }
+  meta() { const W = this.W; return { money: W.money, xp: W.xp, lv: W.lv, t: W.t, S: W.ust.S, poz: W.poz.typ, orders: W.orders, land: W.land.join(''), kup: W.kup, bs: this.bStod, bw: this.bWiatr, stragan: W.stragan, tempo: W.ust.tempo || 1, plot: Object.keys(W.plot).join(','), ceny: W.ceny, promo: W.promo || null, bdom: this.bDom, renoma: Math.round(W.renoma || 50) }; }
   doWsz(m) { for (const p of this.gr.values()) { try { p.conn.send(m); } catch (e) {} } for (const c of this.widz) { try { c.send(m); } catch (e) {} } if (m.t === 'info' || m.t === 'chat') this.events.push(m), this.events.length > 30 && this.events.shift(); }
   kupZiemie(p, cx, cy) {
     const W = this.W; if (cx < 0 || cy < 0 || cx >= NCH || cy >= NCH || W.land[cy * NCH + cx]) return;
@@ -681,7 +731,7 @@ class Serwer {
   }
 
   // ---------- akcje graczy ----------
-  dl(a) { const o = this.W.o[ix(a[1], a[2])]; if (a[0] === 'lowi') return 2.4; if (a[0] === 'usun' && o && (o.k === 'w' || o.k === 'r')) return 1.0; return SEK_AKCJA; }
+  dl(a) { let o = this.W.o[ix(a[1], a[2])]; if (o && o.k === 'x') o = this.W.o[o.a]; if (a[0] === 'lowi') return 2.4; if (a[0] === 'usun' && o && (o.k === 'w' || o.k === 'r' || o.k === 'g')) return 1.0; return SEK_AKCJA; }
   sprawdz(a, wyk, p) {
     const W = this.W, [tool, x, y, item] = a; if (!inMap(x, y)) return 'Poza mapą';
     if (!this.odblok(x, y)) return 'Ta ziemia nie jest kupiona – kup działkę w sklepie (🗺️)';
@@ -734,6 +784,7 @@ class Serwer {
       if (!o && pk.length) { if (wyk) { pk.forEach(k => delete W.plot[k]); this.kasa(Math.round(pk.length * BUDY.plot.k * 0.5)); this.metaDirty = true; this.save_dirty = true; } return ''; }
       if (!o) { if (g === 0) return 'Tu nic nie ma'; if (wyk) this.setG(i, 0); return ''; }
       if (o.k === 'x') { const a2 = o.a; return this.sprawdz(['usun', a2 % N, (a2 / N) | 0], wyk, p); }
+      if (o.k === 'g') { if (wyk) { this.kasa(5); this.dodajXp(1); fx('+5 🪨'); } return ''; }   // góra: kopie się bez końca
       if (wyk) {
         if (o.k === 'w') { this.kasa(12); this.dodajXp(2); fx('+12 🪵'); }
         else if (o.k === 'r') { this.kasa(8); this.dodajXp(2); fx('+8 🪨'); }
@@ -775,6 +826,7 @@ class Serwer {
     const now = Date.now(); this.fx = this.fx || [];
     for (const p of [...this.gr.values()]) {
       if (now - p.seen > 30000) { this.wyjdz(p); continue; }
+      if (p.in) continue;
       if (p.act) { p.act.t -= dt; if (p.act.t <= 0) { const a = p.act.a; p.act = null; const e = this.sprawdz(a, true, p); if (e) this.info(p, e); } continue; }
       if (p.path.length) {
         let step = SEK_RUCH * dt;
@@ -802,7 +854,7 @@ class Serwer {
     if (this.metaDirty && now - (this._mAt || 0) > 250) { this.metaDirty = false; this._mAt = now; this.doWsz({ t: 'M', m: this.meta() }); }
     if (now - (this._pAt || 0) >= 110) {
       this._pAt = now;
-      const P = [...this.gr.values()].map(p => [p.id, Math.round(p.x * 100), Math.round(p.y * 100), p.act ? NARZ.findIndex(n => n[0] === p.act.a[0]) + 1 : 0, Math.round(p.dir * 100), p.q.length + (p.path.length ? 1 : 0), p.act ? ix(p.act.a[1], p.act.a[2]) : -1]);
+      const P = [...this.gr.values()].map(p => [p.id, Math.round(p.x * 100), Math.round(p.y * 100), p.act ? NARZ.findIndex(n => n[0] === p.act.a[0]) + 1 : 0, Math.round(p.dir * 100), p.q.length + (p.path.length ? 1 : 0), p.act ? ix(p.act.a[1], p.act.a[2]) : -1, p.in ? 1 : 0, p.siad]);
       const NP = this.npc.map(n => [n.id, Math.round(n.x * 100), Math.round(n.y * 100), n.st, n.kol]); const s = JSON.stringify([P, NP]); if (s !== this.lastPos || now - (this._pFull || 0) > 3000) { this.lastPos = s; this._pFull = now; this.doWsz({ t: 'P', p: P, n: NP }); }
     }
   }
@@ -813,7 +865,7 @@ class Serwer {
   wPromo(k) { const P = this.W.promo; return P && P.k === k && this.W.t >= P.od && this.W.t < P.do; }
   sugerowana(k) { return Math.round(this.cenaT(k) * (this.wPromo(k) ? 1.3 : 1)); }
   cenaSt(k) { return this.W.ceny[k] || this.sugerowana(k); }
-  atrakcja(k) { const r = this.cenaSt(k) / Math.max(1, this.sugerowana(k)); return (r <= 1 ? 1 + (1 - r) * 1.5 : Math.max(0, (1.6 - r) / 0.6)) * (this.wPromo(k) ? 3 : 1); }
+  atrakcja(k) { const r = this.cenaSt(k) / Math.max(1, this.sugerowana(k)) / (0.85 + (this.W.renoma || 50) / 333); return (r <= 1 ? 1 + (1 - r) * 1.5 : Math.max(0, (1.6 - r) / 0.6)) * (this.wPromo(k) ? 3 : 1); }
   promocje() { // promocja na jeden produkt: 8:00–20:00 następnego dnia; zapowiedź dzień wcześniej i godzinę przed
     const W = this.W, t = W.t;
     if (!W.promo || t >= W.promo.do) {
@@ -837,7 +889,7 @@ class Serwer {
       for (let dy = 0; dy < R.h; dy++) for (let dx = 0; dx < R.w; dx++) if (dx || dy) this.setO(ix(x + dx, y + dy), { k: 'x', a: z }); this.dirty.add(z);
       this.przelicz(); this.dodajXp(80); this.doWsz({ t: 'info', s: '🏡 ' + p.n + ': dom rozbudowany – ' + R.n + '!', big: 1 }); }
   }
-  npcPass(x, y) { if (!inMap(x, y)) return false; const i = ix(x, y); if (this.W.g[i] === 3) return false; const o = this.W.o[i]; return !o || o.k === 'c' || (o.k === 'b' && !BUDY[o.id].sol); }
+  npcPass(x, y) { if (!inMap(x, y)) return false; const i = ix(x, y); if (this.W.g[i] === 3) return false; let o = this.W.o[i]; if (o && o.k === 'x') return false; return !o || o.k === 'c' || (o.k === 'b' && !BUDY[o.id].sol); }
   straganPoz() {
     const z = this.W.o.findIndex(o => o && o.k === 'b' && o.id === 'stragan'); if (z < 0) return null; const x = z % N, y = (z / N) | 0;
     const kand = [[x, y + 1], [x, y - 1], [x - 1, y], [x + 1, y]].filter(([a, b]) => this.npcPass(a, b)).sort((A, B) => Math.abs(A[1] - DROGA_Y) - Math.abs(B[1] - DROGA_Y));
@@ -856,7 +908,7 @@ class Serwer {
   npcTick(dt) {
     const W = this.W, now = Date.now(), suma = Object.values(W.stragan).reduce((a, b) => a + b, 0);
     if (suma > 0 && this.gr.size && this.npc.length < 8 && now >= (this.npcNext || 0)) {
-      const st = this.straganPoz(), typy = Object.keys(W.stragan).filter(q => W.stragan[q] > 0), atr = typy.reduce((a, q) => a + this.atrakcja(q), 0) / Math.max(1, typy.length); this.npcNext = now + 1000 * clamp(18 - suma * 0.25, 4, 18) * (0.7 + Math.random() * 0.6) / clamp(atr, 0.25, 2.5);
+      const st = this.straganPoz(), typy = Object.keys(W.stragan).filter(q => W.stragan[q] > 0), atr = typy.reduce((a, q) => a + this.atrakcja(q), 0) / Math.max(1, typy.length); this.npcNext = now + 1000 * clamp(18 - suma * 0.25, 4, 18) * (0.7 + Math.random() * 0.6) / clamp(atr, 0.25, 2.5) / (0.5 + (W.renoma || 50) / 100);
       if (st) { const lewa = Math.random() < 0.5, sx = lewa ? 0 : N - 1;
         const n = { id: this.npcId = (this.npcId || 0) + 1, x: sx + 0.5, y: DROGA_Y + 0.5, st: 0, kol: (Math.random() * 9) | 0, chce: 1 + ((Math.random() * Math.min(5, 1 + suma / 12)) | 0), wyj: lewa ? N - 1 : 0, t: 0 };
         n.path = this.npcDroga(sx, DROGA_Y, st.cel[0], st.cel[1]) || []; this.npc.push(n); } }
@@ -871,7 +923,9 @@ class Serwer {
     const S = this.W.stragan; let suma = 0; const co = [];
     for (let k = 0; k < n.chce; k++) { const ok = Object.keys(S).filter(q => S[q] > 0), wg = ok.map(q => this.atrakcja(q)), tot = wg.reduce((a, b) => a + b, 0); if (!tot) break;
       let r = Math.random() * tot, t = ok[0]; for (let j = 0; j < ok.length; j++) { r -= wg[j]; if (r <= 0) { t = ok[j]; break; } }
-      if (Math.random() > Math.min(1, wg[ok.indexOf(t)] / (this.wPromo(t) ? 3 : 1))) continue; S[t]--; if (!S[t]) delete S[t]; suma += this.cenaSt(t); co.push(towar(t).e); }
+      if (Math.random() > Math.min(1, wg[ok.indexOf(t)] / (this.wPromo(t) ? 3 : 1))) { this.W.renoma = clamp((this.W.renoma || 50) - 0.6, 1, 100); continue; }
+      const rr = this.cenaSt(t) / Math.max(1, this.sugerowana(t)); this.W.renoma = clamp((this.W.renoma || 50) + (1 - rr) * 1.2 + 0.05, 1, 100);
+      S[t]--; if (!S[t]) delete S[t]; suma += this.cenaSt(t); co.push(towar(t).e); }
     const st = this.straganPoz(); n.st = co.length ? 2 : 3;
     if (co.length) { this.kasa(suma); this.fx.push([st ? st.x : Math.floor(n.x), st ? st.y : Math.floor(n.y), '+' + suma + ' 💰 ' + co.join(''), '#ffe066']); }
     this.metaDirty = true; this.save_dirty = true;
@@ -901,7 +955,7 @@ class Serwer {
     LS.set('farma_kopia_' + this.slot, this.ser());
     if (nowyW) { this.W = nowyW; this.po_wczytaniu(); } else this.nowy(Date.now() % 100000);
     this.przelicz(); this.dirty.clear(); this.zapisz(true);
-    for (const p of this.gr.values()) { p.q = []; p.path = []; p.act = null; p.x = 19.5; p.y = 20.5; p.conn.send({ t: 'wel', id: p.id, c: p.c, kod: this.kod, W: this.stanDla() }); }
+    for (const p of this.gr.values()) { p.q = []; p.path = []; p.act = null; p.x = 27.5; p.y = 28.5; p.in = 0; p.conn.send({ t: 'wel', id: p.id, c: p.c, kod: this.kod, W: this.stanDla() }); }
     for (const c of this.widz) c.send({ t: 'wel', id: 0, c: 0, kod: this.kod, W: this.stanDla() });
   }
 }
@@ -909,7 +963,7 @@ class Serwer {
 // ===================== §KLIENT – rysowanie 3D (silnik i ludziki z Drwala) =====================
 const T3 = 2;   // jedno pole = 2 jednostki świata
 const K = { id: 0, c: 0, kod: '', g: new Uint8Array(N * N), o: new Array(N * N).fill(null), oT: new Float64Array(N * N), meta: null, pl: new Map(), conn: null,
-  tool: 'chodz', item: { siej: 'pszenica', buduj: 'kwiaty' }, cam: { x: 19.5, y: 20.5, z: 1.6 }, follow: true, kol: new Map(), fx: [], hover: null, npc: new Map(), przen: null, tBase: 0, tRecv: 0, gotowe: false, podglad: true, spect: false, ziemiaDo: null };
+  tool: 'chodz', item: { siej: 'pszenica', buduj: 'kwiaty' }, cam: { x: 27.5, y: 28.5, z: 1.6 }, follow: true, kol: new Map(), fx: [], hover: null, npc: new Map(), przen: null, tBase: 0, tRecv: 0, gotowe: false, podglad: true, spect: false, ziemiaDo: null };
 const cv = $('cv'), ov = $('ov'), octx = ov.getContext('2d');
 let VW = 0, VH = 0, DPR = 1, renderer = null, scene, camera, hemi, sun, R3ok = true;
 const nowT = () => K.tBase + (performance.now() - K.tRecv) / 1000;
@@ -1011,7 +1065,7 @@ function resize() {
 }
 addEventListener('resize', resize);
 function ustawKamere() {
-  const tx = K.cam.x * T3, tz = K.cam.y * T3; camera.position.set(tx + 40, 40, tz + 40); camera.lookAt(tx, 0, tz); camera.zoom = K.cam.z; camera.updateProjectionMatrix();
+  const tx = K.cam.x * T3, tz = K.cam.y * T3; camera.position.set(tx + 40, 40, tz + 40); camera.lookAt(tx, 0, tz); camera.zoom = K.wnetrze ? Math.min(VW / VH, 1.4) * 1.35 : K.cam.z; camera.updateProjectionMatrix();
   sun.position.set(tx + 14, 32, tz + 10); sun.target.position.set(tx, 0, tz); sun.target.updateMatrixWorld();
 }
 // ekran → pole (ułamkowo), przez promień na płaszczyznę ziemi
@@ -1215,14 +1269,14 @@ function budujBudynek(id, se, x, y) {
 }
 // --- synchronizacja: obiekty na polach ↔ sceny
 const INDIV = new Map(); let GPREV = null, znakiLand = '', ZNAKI = [];
-function kluczIndiv(i, o, se) { if (!o) return ''; if (o.k === 'a') return 'a|' + o.id; if (o.k === 'b') return 'b|' + o.id + '|' + (se === 3 ? 1 : 0) + (o.id === 'krzew' ? se : '') + (o.id === 'plot' ? '|' + kluczPlotu(i) : '') + (o.id === 'stragan' ? '|' + topStragan().join(',') : '') + (o.id === 'dom' ? '|' + (o.f | 0) + (o.r | 0) : ''); return ''; }
+function kluczIndiv(i, o, se) { if (!o) return ''; if (o.k === 'a') return 'a|' + o.id; if (o.k === 'g') return 'g|' + (se === 3 ? 1 : 0); if (o.k === 'b') return 'b|' + o.id + '|' + (se === 3 ? 1 : 0) + (o.id === 'krzew' ? se : '') + (o.id === 'plot' ? '|' + kluczPlotu(i) : '') + (o.id === 'stragan' ? '|' + topStragan().join(',') : '') + (o.id === 'dom' ? '|' + (o.f | 0) + (o.r | 0) : ''); return ''; }
 function kluczPlotu(i) { const x = i % N, y = (i / N) | 0, p = (a, b) => inMap(a, b) && K.o[ix(a, b)] && K.o[ix(a, b)].id === 'plot' ? 1 : 0; return '' + (p(x + 1, y) | p(x - 1, y)) + (p(x, y + 1) | p(x, y - 1)); }
 function syncIndiv(se) {
   for (let i = 0; i < N * N; i++) { const o = K.o[i], k = kluczIndiv(i, o, se), cur = INDIV.get(i);
     if (cur && cur.key === k) { cur.o = o; continue; }
     if (cur) { scene.remove(cur.obj.g); INDIV.delete(i); }
     if (!k) continue; const x = i % N, y = (i / N) | 0;
-    let obj; if (o.k === 'a') obj = budujZwierze(o.id); else obj = budujBudynek(o.id, se, x, y);
+    let obj; if (o.k === 'a') obj = budujZwierze(o.id); else if (o.k === 'g') obj = budujGore(se); else obj = budujBudynek(o.id, se, x, y);
     const B = wym(o); obj.g.position.set((x + B.w / 2) * T3, 0, (y + B.h / 2) * T3); scene.add(obj.g); INDIV.set(i, { key: k, obj, o, i }); }
 }
 function znakiDzialek() {
@@ -1260,10 +1314,12 @@ function syncGracze(now, dt) {
     const dx = p.x - c.px, dy = p.y - c.py, v = Math.hypot(dx, dy) / Math.max(dt, 0.001); c.px = p.x; c.py = p.y;
     c.moving = v > 0.4; if (c.moving) c.face = Math.atan2(dx, dy);
     if (p.act && p.cel >= 0 && !c.moving) { const fx = p.cel % N + 0.5 - p.x, fy = ((p.cel / N) | 0) + 0.5 - p.y; if (Math.hypot(fx, fy) > 0.05) c.face = Math.atan2(fx, fy); }   // przodem do środka pola, na którym pracuje
-    const r = c.rig; r.group.position.set(p.x * T3, 0, p.y * T3);
+    const r = c.rig, cel = p.in ? (ROOM || (budujPokoj(), ROOM)) : scene; if (cel && r.group.parent !== cel) cel.add(r.group); r.group.position.set(p.x * T3, 0, p.y * T3);
+    if (p.in && p.siad >= 0) { const S = SIEDZENIA[p.siad]; r.group.position.set(S[0] * T3, 0, S[1] * T3); r.mesh.rotation.y = S[2]; c.face = S[2]; r.mesh.position.y = S[3]; r.mesh.rotation.x = 0; r.arms[0].rotation.z = 0; r.legs[0].rotation.x = r.legs[1].rotation.x = -1.45; r.arms[0].rotation.x = r.arms[1].rotation.x = -0.35; c.swing = 0; [r.axe, r.kilof, r.seeds, r.sickle, r.pickaxe, r.can, r.rod].forEach(q => q.visible = false); continue; }   // siedzi
+    r.mesh.position.y += (0.75 - r.mesh.position.y) * Math.min(1, dt * 10);
     let d = c.face - r.mesh.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); r.mesh.rotation.y += d * Math.min(1, dt * 14);
     const n = p.act ? NARZ[p.act - 1][0] : '';
-    const celO = p.cel >= 0 ? K.o[p.cel] : null, kam = celO && celO.k === 'r';
+    const celO = p.cel >= 0 ? K.o[p.cel] : null, celA = celO && celO.k === 'x' ? K.o[celO.a] : celO, kam = celA && (celA.k === 'r' || celA.k === 'g');
     r.saw.visible = false; r.axe.visible = n === 'usun' && !kam; r.kilof.visible = n === 'usun' && kam; r.seeds.visible = n === 'siej';
     r.sickle.visible = n === 'zbierz'; r.pickaxe.visible = n === 'orka' || n === 'buduj'; r.can.visible = n === 'podlej'; r.rod.visible = n === 'lowi';
     if (n === 'zbierz') r.sickle.rotation.x = -Math.abs(Math.sin(now * 30)) * 0.8;
@@ -1367,15 +1423,27 @@ function klatka() {
   { const ts = topStragan().join(','); if (ts !== K._ts) { K._ts = ts; syncIndiv(se); } }
   if (K.meta && K.meta.plot !== K._plot) { K._plot = K.meta.plot; przebudujPule(se); }
   const ja = K.pl.get(K.id);
-  if (K.follow && ja && ja.x !== undefined) { K.cam.x += (ja.x - K.cam.x) * Math.min(1, dt * 4); K.cam.y += (ja.y - K.cam.y) * Math.min(1, dt * 4); }
+  { const wn = !!(ja && ja.in); if (wn !== !!K.wnetrze) { $('info').classList.add('hid'); K.hover = null; zamknijKolo(); } K.wnetrze = wn; } if (K.wnetrze && !ROOM) budujPokoj();
+  if (K.wnetrze) { K.cam.x = POKOJ.w / 2; K.cam.y = POKOJ.h / 2 - 0.3; }
+  else if (K.follow && ja && ja.x !== undefined) { K.cam.x += (ja.x - K.cam.x) * Math.min(1, dt * 4); K.cam.y += (ja.y - K.cam.y) * Math.min(1, dt * 4); }
   const ciem = ciemnosc(wt), noc = ciem > 0.18;
   NIEBO.setHex(se === 3 ? 0xc9d8e4 : 0x9ED8F5).lerp(NOC, ciem / 0.55 * 0.85); scene.background = NIEBO;
   sun.intensity = 0.8 * (1 - ciem * 1.45); hemi.intensity = 0.62 * (1 - ciem * 0.8); hemi.color.setHex(noc ? 0x9fb4ff : 0xEAF6FF);
   WODA.material.color.setHex(se === 3 ? 0xb9dcf0 : 0x3f97d6); WODA.position.y = -0.28 + Math.sin(t * 1.3) * 0.02;
   syncGracze(t, dt); syncMieszkancy(t, dt); animujObiekty(t, dt, noc); drzewaDrza(t); slady(now, dt, se === 3); chmurkaStraganu(); upadkiKlatka(dt); rosnijKlatka(now); znaczniki(); ustawKamere();
-  renderer.render(scene, camera); nakladka(now, dt, t);
+  if (K.wnetrze) { ustawKamere(); if (ROOM.userData.plomien) { const f = 1 + Math.sin(t * 13) * 0.12 + Math.sin(t * 7.3) * 0.08; ROOM.userData.plomien.scale.set(f, 1.2 * f, f); ROOM.userData.ogien.intensity = 0.8 * f; }
+    renderer.render(ROOM, camera); } else renderer.render(scene, camera);
+  drzwiPrzyciski(ja); nakladka(now, dt, t);
 }
 init3D(); requestAnimationFrame(klatka);
+
+// przyciski „Wejdź” przy drzwiach domu i „Wyjdź” w środku
+function drzwiPrzyciski(ja) {
+  const bW = $('bWejdz'), bX = $('bWyjdz'); if (!bW || K.spect) return;
+  let blisko = false; if (ja && ja.x !== undefined && !ja.in) { const z = K.o.findIndex(o => o && o.k === 'b' && o.id === 'dom'); if (z >= 0) { const [dx, dy] = drzwiDomu(z % N, (z / N) | 0); blisko = Math.hypot(ja.x - dx, ja.y - dy) < 2.4; } }
+  if (blisko && K.wejdzPo) { K.wejdzPo = false; wyslij({ t: 'wejdz' }); }
+  bW.classList.toggle('hid', !blisko); bX.classList.toggle('hid', !K.wnetrze); $('bar').classList.toggle('hid', K.wnetrze || !K.gotowe);
+}
 
 // ===================== §KLIENT – dom z bali jak w Drwalu, płoty, karmnik, poidło, ślady na śniegu, drżenie drzew =====================
 const ML_DZIURA = new THREE.MeshLambertMaterial({ color: 0x2B1D12, emissive: 0x000000 });
@@ -1531,6 +1599,51 @@ function rosnijKlatka(now) {
   brudne.forEach(m => m.instanceMatrix.needsUpdate = true);
 }
 
+// ===================== §KLIENT – góry, wnętrze domu (jak w Farm Together 2), siadanie =====================
+function budujGore(se) {
+  const zima = se === 3, P = [], sk = [0x7d776e, 0x8c857a, 0x6b665e, 0x9a9389];
+  P.push(SP(2.6, 0, 1.3, 0, sk[0], 1, 1.15, 0.95, 1.1)); P.push(SP(1.7, -1.5, 0.9, 1.2, sk[1], 0, 1, 0.9, 1)); P.push(SP(1.6, 1.6, 0.8, -1.1, sk[2], 0, 1.1, 0.8, 1));
+  P.push(SP(1.3, 1.5, 0.6, 1.6, sk[3], 0)); P.push(SP(1.2, -1.8, 0.6, -1.5, sk[1], 0)); P.push(SP(1.5, 0.3, 3.1, -0.2, sk[2], 0, 1, 0.9, 1));
+  P.push(SP(0.95, 0.3, 4.05, -0.2, zima ? 0xffffff : 0xf0f3f5, 0, 1, 0.55, 1)); if (zima) { P.push(SP(1.2, -1.5, 1.6, 1.2, 0xf4f8fb, 0, 1, 0.35, 1)); P.push(SP(1.1, 1.6, 1.4, -1.1, 0xf4f8fb, 0, 1, 0.35, 1)); }
+  // ciemny otwór – miejsce na przyszłą kopalnię
+  P.push(BX(1.0, 1.1, 0.4, 0.4, 0.55, 2.55, 0x2a2520)); P.push(BX(0.12, 1.25, 0.12, -0.15, 0.62, 2.75, 0x6b4a2a)); P.push(BX(0.12, 1.25, 0.12, 0.95, 0.62, 2.75, 0x6b4a2a)); P.push(BX(1.3, 0.14, 0.14, 0.4, 1.25, 2.75, 0x6b4a2a));
+  for (let k = 0; k < 6; k++) P.push(SP(0.35, Math.cos(k * 1.1) * 2.6, 0.2, Math.sin(k * 1.1) * 2.6, zima ? 0xe9eff3 : 0x5f9a3a, 0, 1, 0.5, 1));
+  const g = new THREE.Group(); g.add(siatka(P, true)); return { g, an: {} };
+}
+// --- pokój w domu: osobna scena
+let ROOM = null; const ML_OGIEN = new THREE.MeshLambertMaterial({ color: 0xff9a2a, emissive: 0xff6a00 });
+const MEBLE = [[1.3, 0.4, 4.5, 1.25], [6.05, 2.95, 6.95, 3.85], [5.4, 0, 7.0, 0.75], [0, 1, 0.45, 2.5]];   // prostokąty, przez które nie da się przejść (pola pokoju)
+function budujPokoj() {
+  ROOM = new THREE.Scene(); ROOM.background = new THREE.Color(0x1d140c);
+  ROOM.add(new THREE.HemisphereLight(0xfff1da, 0x4a3420, 0.75)); const d = new THREE.DirectionalLight(0xfff1da, 0.55); d.position.set(20, 30, 25); d.castShadow = true; d.shadow.mapSize.set(1024, 1024);
+  const c = d.shadow.camera; c.left = -16; c.right = 16; c.top = 16; c.bottom = -16; d.target.position.set(8, 0, 6); ROOM.add(d); ROOM.add(d.target);
+  const ogienSw = new THREE.PointLight(0xff8a3a, 0.9, 14); ogienSw.position.set(12.4, 1.2, 1.2); ROOM.add(ogienSw); ROOM.userData.ogien = ogienSw;
+  const W = POKOJ.w * T3, D = POKOJ.h * T3, P = [];
+  for (let k = 0; k < D; k++) P.push(BX(W, 0.12, 1.0, W / 2, -0.06, k + 0.5, k % 2 ? 0xA0703F : 0x93653A));
+  const logA = 0x8B5A2B, logB = 0x7A4E25, kloda = (len, x, y, z, wzdluzX, k) => { const g = new THREE.CylinderGeometry(0.2, 0.2, len, 8); if (wzdluzX) g.rotateZ(Math.PI / 2); else g.rotateX(Math.PI / 2); g.translate(x, y, z); P.push([g, k]); };
+  for (let r = 0; r < 9; r++) { kloda(W + 0.4, W / 2, 0.2 + r * 0.38, -0.2, true, r % 2 ? logA : logB); kloda(D + 0.4, -0.2, 0.39 + r * 0.38, D / 2, false, r % 2 ? logB : logA); }
+  // okno w tylnej ścianie, drzwi w lewej
+  P.push(BX(1.6, 1.3, 0.12, 4.5, 2.0, 0.02, 0x4E342E)); P.push(BX(1.3, 1.0, 0.06, 4.5, 2.0, 0.08, 0x9fd3f0)); P.push(BX(0.08, 1.0, 0.08, 4.5, 2.0, 0.12, 0x4E342E)); P.push(BX(1.3, 0.08, 0.08, 4.5, 2.0, 0.12, 0x4E342E));
+  P.push(BX(0.14, 2.3, 1.3, 0.05, 1.15, POKOJ.wejscie[1] * T3, 0x6B4423)); P.push(BX(0.18, 0.12, 1.5, 0.05, 2.35, POKOJ.wejscie[1] * T3, 0x4E342E)); P.push(BX(0.08, 0.08, 0.08, 0.16, 1.1, POKOJ.wejscie[1] * T3 + 0.4, 0xC9A06B));
+  P.push(BX(1.6, 0.03, 1.0, 1.0, 0.01, POKOJ.wejscie[1] * T3, 0x6E8B3D));   // wycieraczka
+  // kominek
+  P.push(BX(3.0, 2.4, 1.3, 12.4, 1.2, 0.65, 0x8E8A80)); P.push(BX(1.6, 1.1, 0.3, 12.4, 0.6, 1.2, 0x2a2018)); P.push(BX(0.9, 0.14, 0.16, 12.4, 0.12, 1.25, 0x5D3A1A)); P.push(BX(0.16, 0.14, 0.5, 12.25, 0.2, 1.2, 0x4E342E)); P.push(BX(3.3, 0.2, 1.5, 12.4, 2.45, 0.75, 0x6B4A2A)); P.push(BX(1.1, 2.8, 0.9, 12.4, 3.9, 0.45, 0x8E8A80));
+  // dywan, kanapa, stół z krzesłami, regał, roślina, lampa
+  P.push(BX(5.0, 0.03, 3.6, 8.2, 0.02, 6.6, 0xA8452E)); P.push(BX(4.4, 0.035, 3.0, 8.2, 0.025, 6.6, 0xC4644A));
+  P.push(BX(3.8, 0.5, 1.4, 5.8, 0.35, 2.15, 0x6B4423)); P.push(BX(3.6, 0.25, 1.2, 5.8, 0.72, 2.2, 0x3E6FB0)); P.push(BX(3.8, 1.0, 0.35, 5.8, 1.0, 1.4, 0x3E6FB0)); P.push(BX(0.35, 0.8, 1.4, 3.8, 0.7, 2.15, 0x355f99)); P.push(BX(0.35, 0.8, 1.4, 7.8, 0.7, 2.15, 0x355f99));
+  P.push(BX(1.7, 0.1, 1.7, 13.0, 1.0, 6.8, 0xA0703F)); [[12.3, 6.1], [13.7, 6.1], [12.3, 7.5], [13.7, 7.5]].forEach(([a, b]) => P.push(BX(0.12, 1.0, 0.12, a, 0.5, b, 0x6B4A2A)));
+  P.push(SP(0.22, 13.0, 1.25, 6.8, 0xf2c14e)); P.push(BX(0.5, 0.06, 0.5, 13.0, 1.07, 6.8, 0xffffff));
+  for (const [sx, , f] of SIEDZENIA.slice(2)) { const x = sx * T3, z = 3.4 * T3, b = f > 0 ? -1 : 1; P.push(BX(0.85, 0.1, 0.85, x, 0.6, z, 0xA0703F)); P.push(BX(0.1, 1.0, 0.85, x + b * 0.4, 1.1, z, 0x8B5A2B));
+    [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]].forEach(([a, c2]) => P.push(BX(0.08, 0.6, 0.08, x + a, 0.3, z + c2, 0x6B4A2A))); }
+  P.push(BX(0.6, 2.6, 2.2, 0.35, 1.3, 3.5, 0x7A4E25)); for (let r = 0; r < 4; r++) { P.push(BX(0.55, 0.06, 2.1, 0.38, 0.3 + r * 0.62, 3.5, 0x5D3A1A)); for (let b = 0; b < 6; b++) P.push(BX(0.4, 0.42, 0.18, 0.4, 0.55 + r * 0.62, 2.6 + b * 0.32, [0xC62828, 0x2E7D32, 0x1565C0, 0xF9A825, 0x6D4C41, 0x8E24AA][(b + r) % 6])); }
+  P.push(CY(0.35, 0.28, 0.6, 15.0, 0.3, 1.1, 0x8a5a33, 8)); P.push(SP(0.6, 15.0, 1.0, 1.1, 0x4f9a3a, 0)); P.push(SP(0.45, 15.2, 1.45, 1.0, 0x5dbb4a, 0));
+  P.push(CY(0.05, 0.05, 2.0, 2.6, 1.0, 1.0, 0x3a3a3a, 6)); P.push(CY(0.25, 0.25, 0.04, 2.6, 0.02, 1.0, 0x3a3a3a, 8));
+  const m = siatka(P); ROOM.add(m);
+  const klosz = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.45, 8, 1, true), ML_LAMPA); klosz.position.set(2.6, 2.1, 1.0); ROOM.add(klosz);
+  const ogien = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.55, 6), ML_OGIEN); ogien.position.set(12.4, 0.42, 1.1); ROOM.add(ogien); ROOM.userData.plomien = ogien;
+}
+function wPokoju(x, y, dlaSiad) { if (x < 0.35 || y < 0.35 || x > POKOJ.w - 0.35 || y > POKOJ.h - 0.35) return false; if (dlaSiad) return true; for (const [a, b, c, d] of MEBLE) if (x > a - 0.25 && x < c + 0.25 && y > b - 0.25 && y < d + 0.25) return false; return true; }
+
 // ===================== §KLIENT – sieć, panele, sterowanie =====================
 function toast(s, big) { const d = document.createElement('div'); d.className = 'tst'; d.textContent = s; if (big) d.style.fontSize = '16px'; $('toast').appendChild(d); setTimeout(() => d.remove(), 3300); while ($('toast').children.length > 4) $('toast').firstChild.remove(); }
 function wyslij(m) { if (K.conn && K.conn.open !== false) try { K.conn.send(m); } catch (e) {} }
@@ -1545,9 +1658,9 @@ function obsluz(m) {
       K.id = m.id; K.c = m.c; K.kod = m.kod; const W = m.W; K.npc.clear();
       for (let i = 0; i < N * N; i++) { K.g[i] = +W.g[i]; K.o[i] = null; } const tn = performance.now() / 1000; K.oT.fill(tn);
       W.o.forEach(([i, o]) => K.o[i] = o); ustawMeta(W.meta); ustawListe(W.pl);
-      K.gotowe = true; odswiezZiemie(true); K.follow = true; $('start').classList.add('hid');
+      K.gotowe = true; podpowiedzKola(); odswiezZiemie(true); K.follow = true; $('start').classList.add('hid');
       ['top', 'bar', 'chatbox'].forEach(id => $(id).classList.remove('hid')); if (!K.spect) pasek();
-      K.cam.x = 19.5; K.cam.y = 20.5; K.cam.z = VW < VH ? 1.0 : 1.6; break;
+      K.cam.x = 27.5; K.cam.y = 28.5; K.cam.z = VW < VH ? 1.0 : 1.6; break;
     }
     case 'T': { const tn = performance.now() / 1000; K.ziemiaDo = K.ziemiaDo || new Set();
       for (const [i, g, o] of m.c) { const st = K.o[i]; if (st && (st.k === 'w' || st.k === 't') && (!o || o.k !== st.k)) upadek(i, st);
@@ -1555,7 +1668,7 @@ function obsluz(m) {
         K.g[i] = g; K.o[i] = o; K.oT[i] = tn; K.ziemiaDo.add(i); K.kol.delete(i); }
       if (m.fx) for (const f of m.fx) K.fx.push({ x: f[0], y: f[1], s: f[2], k: f[3], t0: performance.now() }); break; }
     case 'M': ustawMeta(m.m); break;
-    case 'P': for (const [id, x, y, act, dir, q, cel] of m.p) { let p = K.pl.get(id); if (!p) continue; p.cel = cel === undefined ? -1 : cel; if (!(id === K.id && performance.now() - (K.recznie || 0) < 700)) { p.tx = x / 100; p.ty = y / 100; } if (p.x === undefined) { p.x = p.tx; p.y = p.ty; } p.act = act; p.q = q; if (id === K.id && !q) K.kol.clear(); }
+    case 'P': for (const [id, x, y, act, dir, q, cel, wn, siad] of m.p) { let p = K.pl.get(id); if (!p) continue; p.cel = cel === undefined ? -1 : cel; const byl = p.in; p.in = wn | 0; p.siad = siad === undefined ? -1 : siad; if (byl !== undefined && byl !== p.in) { p.x = undefined; if (id === K.id) { K.recznie = 0; K.cel = null; } } if (!(id === K.id && performance.now() - (K.recznie || 0) < 700)) { p.tx = x / 100; p.ty = y / 100; } if (p.x === undefined) { p.x = p.tx; p.y = p.ty; } p.act = act; p.q = q; if (id === K.id && !q) K.kol.clear(); }
       if (m.n) { const ids = new Set(); for (const [id, x, y, st, kol] of m.n) { ids.add(id); let n = K.npc.get(id); if (!n) { n = { id, kol }; K.npc.set(id, n); } n.tx = x / 100; n.ty = y / 100; n.st = st; } for (const id of [...K.npc.keys()]) if (!ids.has(id)) K.npc.delete(id); }
       break;
     case 'pl': ustawListe(m.l); break;
@@ -1572,7 +1685,7 @@ function ustawListe(l) { const ids = new Set(); for (const [id, n, c, via] of l)
 function ustawMeta(m) { K.meta = m; K.plotSet = {}; (m.plot || '').split(',').forEach(k => { if (k) K.plotSet[k] = 1; }); K.tBase = m.t; K.tRecv = performance.now(); gora(); if (!$('panel').classList.contains('hid') && K.panel === 'zlec') panelZlecen(); if (!$('panel').classList.contains('hid') && K.panel === 'stragan' && !K.cenaEdyt) panelStragan(); if (!$('panel').classList.contains('hid') && K.panel === 'dom') panelDom(); }
 function gora() {
   const m = K.meta; if (!m) return; const t = nowT(), se = sezonK(), dzien = Math.floor(t / 600) + 1, poz = { slonce: '☀️', deszcz: '🌧️', snieg: '🌨️' }[m.poz] || '';
-  $('pMoney').textContent = '💰 ' + fmt(m.money); $('pLevel').firstChild.textContent = '⭐ ' + m.lv + ' '; $('xpfill').style.width = Math.min(100, m.xp / xpNa(m.lv) * 100) + '%';
+  $('pMoney').textContent = '💰 ' + fmt(m.money); { const r = m.renoma || 50, el = $('pRenoma'); el.firstChild.textContent = '🏅 ' + r + ' '; el.querySelector('i').style.width = r + '%'; el.querySelector('i').style.background = r < 30 ? '#e0533a' : r < 65 ? '#f0b429' : '#4caf50'; } $('pLevel').firstChild.textContent = '⭐ ' + m.lv + ' '; $('xpfill').style.width = Math.min(100, m.xp / xpNa(m.lv) * 100) + '%';
   const doKonca = m.S - (t % m.S);
   $('pSeason').textContent = SEZ_IC[se] + ' ' + SEZ[se] + ' · dzień ' + dzien + ' ' + poz; $('pSeason').title = 'Do końca pory roku: ' + czas(doKonca);
   const via = K.conn ? (K.conn.via || '') : ''; const cisza = performance.now() - (K.lastMsg || 0) > 8000;
@@ -1583,35 +1696,34 @@ setInterval(() => { if (K.meta) $('pZegar').textContent = '🕐 ' + godzinaMin(n
 // ---------- pasek narzędzi ----------
 function pasek() {
   const b = $('bar'); b.innerHTML = '';
-  const dodaj = (id, ic, txt, fn, cls, cel) => { const d = document.createElement('div'); d.className = 'tb' + (cls ? ' ' + cls : '') + (id && K.tool === id ? ' on' : ''); d.innerHTML = ic + '<small>' + txt + '</small>'; d.onclick = fn; (cel || b).appendChild(d); return d; };
-  const narz = id => () => { if (K.tool === id && (id === 'siej' || id === 'buduj')) { sklep(id === 'siej' ? 'u' : 'b'); return; } K.tool = id; K.przen = null; pasek(); };
-  if (K.tool === 'przesun') dodaj('przesun', '✋', 'Koniec', () => { K.tool = 'chodz'; K.przen = null; pasek(); });
-  // główny pasek: tylko najczęstsze narzędzia, reszta pod ☰
-  dodaj('chodz', '👣', 'Chodź', narz('chodz'));
-  dodaj('orka', '⛏️', 'Orka', narz('orka'));
-  const U = UPRAWY[K.item.siej]; dodaj('siej', U.e, U.n, narz('siej'));
-  dodaj('podlej', '💧', 'Podlej', narz('podlej'));
-  dodaj('zbierz', '🧺', 'Zbierz', narz('zbierz'));
-  dodaj('usun', '🪚', 'Wytnij', narz('usun'));
-  const it = infoPrzedmiotu(K.item.buduj); dodaj('buduj', it ? it.e : '🏗️', it ? it.n : 'Buduj', narz('buduj'));
-  if (K.tool === 'buduj' && K.item.buduj === 'plot') dodaj('', '↻', ['góra', 'prawo', 'dół', 'lewo'][K.rot || 0], obrocPlot);
+  const dodaj = (id, ic, txt, fn, cls) => { const d = document.createElement('div'); d.className = 'tb' + (cls ? ' ' + cls : '') + (id && K.tool === id ? ' on' : ''); d.innerHTML = ic + '<small>' + txt + '</small>'; d.onclick = fn; b.appendChild(d); return d; };
+  const NZ = { orka: ['⛏️', 'Orka'], siej: [UPRAWY[K.item.siej].e, UPRAWY[K.item.siej].n], podlej: ['💧', 'Podlej'], zbierz: ['🧺', 'Zbierz'], usun: ['🪚', 'Wytnij'], lowi: ['🎣', 'Łów'], ziemia: ['🗺️', 'Działki'], przesun: ['✋', 'Przesuwanie'] };
+  if (K.tool === 'buduj') { const it = infoPrzedmiotu(K.item.buduj); NZ.buduj = [it ? it.e : '🏗️', it ? it.n : 'Buduj']; }
+  // gdy trwa tryb narzędzia – pokazuj go, ✕ wraca do zwykłego chodzenia
+  if (K.tool !== 'chodz' && NZ[K.tool]) { dodaj(K.tool, NZ[K.tool][0], NZ[K.tool][1] + ' ✕', () => { K.tool = 'chodz'; K.przen = null; K.kolPrzes = false; pasek(); }, 'tryb');
+    if (K.tool === 'buduj' && K.item.buduj === 'plot') dodaj('', '↻', ['góra', 'prawo', 'dół', 'lewo'][K.rot || 0], obrocPlot); }
+  else dodaj('chodz', '👆', 'Przytrzymaj', () => toast('👆 Przytrzymaj palec na polu (prawy klik na komputerze) – koło z akcjami. Zwykłe stuknięcie robi najczęstszą rzecz.'));
   dodaj('', '🛒', 'Sklep', () => sklep(K.tool === 'buduj' ? 'b' : 'u'), 'sep');
-  dodaj(['lowi', 'ziemia'].includes(K.tool) ? K.tool : '', ['lowi', 'ziemia'].includes(K.tool) ? (K.tool === 'lowi' ? '🎣' : '🗺️') : '☰', 'Więcej', wiecej);
+  dodaj('', '🧺', 'Stragan', panelStragan); dodaj('', '📋', 'Zlecenia', panelZlecen);
+  dodaj('', '☰', 'Więcej', wiecej);
 }
 function wiecej() {
   otworz('<h2>☰ Więcej <button class="x">✕</button></h2><div class="wiecej" id="wGrid"></div>', 'wiecej');
   const g = $('wGrid'), d = (ic, t, fn) => { const e = document.createElement('div'); e.className = 'tb'; e.innerHTML = ic + '<small>' + t + '</small>'; e.onclick = () => { zamknij(); fn(); }; g.appendChild(e); };
+  const narz = (id, ms) => () => { K.tool = id; K.przen = null; pasek(); toast(ms); };
+  d('⛏️', 'Orka', narz('orka', '⛏️ Przeciągaj po polach – orka')); d(UPRAWY[K.item.siej].e, 'Siew', () => { K.tool = 'siej'; pasek(); sklep('u'); });
+  d('💧', 'Podlewanie', narz('podlej', '💧 Przeciągaj po uprawach')); d('🧺', 'Zbieranie', narz('zbierz', '🧺 Przeciągaj po gotowych'));
+  d('🪚', 'Wycinanie', narz('usun', '🪚 Przeciągaj – wycina i rozbiera')); d('🏗️', 'Budowanie', () => { K.tool = 'buduj'; pasek(); sklep('b'); });
   d('🎣', 'Łów ryby', () => { K.tool = 'lowi'; pasek(); toast('🎣 Stuknij wodę – postać będzie łowić'); });
   d('🗺️', 'Działki', () => { K.tool = 'ziemia'; pasek(); toast('Stuknij działkę z tabliczką, żeby ją kupić'); });
-  d('🧺', 'Stragan', panelStragan); d('📋', 'Zlecenia', panelZlecen);
   d('💬', 'Czat', () => { const c = $('chatin'); c.classList.remove('hid'); c.focus(); });
-  d('📍', 'Do mnie', () => { K.follow = true; }); d('✋', 'Przesuwanie', () => { K.tool = 'przesun'; K.przen = null; pasek(); toast('✋ Przeciągnij budynek, zwierzę lub drzewo w nowe miejsce'); });
+  d('📍', 'Do mnie', () => { K.follow = true; }); d('✋', 'Przesuń', () => { K.tool = 'przesun'; K.przen = null; pasek(); toast('✋ Przeciągnij budynek, zwierzę lub drzewo w nowe miejsce'); });
   d('⚙️', 'Menu', panelMenu);
 }
 $('chatin').addEventListener('keydown', e => { if (e.key === 'Enter') { const s = e.target.value.trim(); if (s) wyslij({ t: 'chat', s }); e.target.value = ''; e.target.classList.add('hid'); } e.stopPropagation(); });
 // ---------- panele ----------
 function otworz(html, kto) { const p = $('panel'); p.innerHTML = html; p.classList.remove('hid'); K.panel = kto; const x = p.querySelector('.x'); if (x) x.onclick = zamknij; }
-function zamknij() { $('panel').classList.add('hid'); K.panel = ''; }
+function zamknij() { $('panel').classList.add('hid'); K.panel = ''; K.kolCel = null; }
 const sezony = s => s.map(k => SEZ_IC[k]).join('');
 function sklep(tab) {
   K.tab = tab || K.tab || 'u'; const lv = K.meta ? K.meta.lv : 1, se = sezonK();
@@ -1627,6 +1739,7 @@ function sklep(tab) {
     '<div class="small" style="margin-top:8px">Kasa jest wspólna dla wszystkich graczy na farmie. 🌾 obok zwierzęcia = głodne (karma z kasy).</div>', 'sklep');
   $('panel').querySelectorAll('.tab').forEach(e => e.onclick = () => sklep(e.dataset.t));
   $('panel').querySelectorAll('.it').forEach(e => e.onclick = () => { const id = e.dataset.id, d = infoPrzedmiotu(id); if (d.L > lv) { toast('Odblokujesz na poziomie ' + d.L); return; }
+    if (K.kolCel) { const [cx, cy] = K.kolCel; K.kolCel = null; if (UPRAWY[id]) K.item.siej = id; else K.item.buduj = id; akcja(UPRAWY[id] ? 'siej' : 'buduj', cx, cy); zamknij(); pasek(); toast(d.e + ' ' + d.n + ' – stawiam tutaj'); return; }
     if (UPRAWY[id]) { K.item.siej = id; K.tool = 'siej'; } else { K.item.buduj = id; K.tool = 'buduj'; } zamknij(); pasek(); toast('Wybrano: ' + d.e + ' ' + d.n + ' – stuknij pole'); });
 }
 function panelZlecen() {
@@ -1674,14 +1787,15 @@ const sugerowanaK = k => Math.round(cenaBaza(k) * (wPromoK(k) ? 1.3 : 1));
 function panelStragan() {
   const m = K.meta || {}, S = m.stragan || {}, C = m.ceny || {}, P = m.promo; const L = Object.entries(S).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]);
   if (P && !S[P.k]) L.push([P.k, 0]); let suma = 0, szt = 0;
-  const rows = L.map(([k, n]) => { const t = towar(k), sg = sugerowanaK(k), c = C[k] || sg, pr = wPromoK(k), r = c / sg; suma += c * n; szt += n;
+  const rows = L.map(([k, n]) => { const t = towar(k), sg = sugerowanaK(k), c = C[k] || sg, pr = wPromoK(k), r = c / sg / (0.85 + (m.renoma || 50) / 333); suma += c * n; szt += n;
     const ocena = r > 1.45 ? '😠 za drogo – nikt nie kupi' : r > 1.15 ? '🙁 drogo – mniej klientów' : r < 0.85 ? '😃 tanio – więcej klientów' : '🙂 dobra cena';
     return '<div class="ord"><span class="ic">' + t.e + '</span><div style="flex:1"><b>' + esc(t.n) + '</b> ' + (pr ? '<b style="color:#d9480f">🔥 PROMOCJA</b>' : '') + ' – ' + n + ' szt.<br>' +
       '<div class="row" style="gap:4px;margin-top:3px"><button class="btn w" data-k="' + k + '" data-d="-1" style="padding:3px 10px;margin:0">−</button><b style="min-width:58px;text-align:center">' + c + ' 💰</b><button class="btn w" data-k="' + k + '" data-d="1" style="padding:3px 10px;margin:0">+</button>' +
       '<button class="btn" data-k="' + k + '" data-s="1" style="padding:3px 8px;margin:0;font-size:12px">sugerowana ' + sg + '</button></div><span class="small">' + ocena + '</span></div></div>'; }).join('');
   let pinfo = ''; if (P) { const t = nowT(), T = towar(P.k), dp = Math.floor(P.od / DZIEN) + 1, kiedy = (Math.floor(P.od / DZIEN) > Math.floor(t / DZIEN) ? 'jutro' : 'dziś') + ' (dzień ' + dp + '), 8:00–20:00';
     pinfo = '<div class="ord" style="background:#fff2c2"><span class="ic">' + T.e + '</span><div><b>' + (t >= P.od && t < P.do ? '🔥 Trwa promocja: ' + T.n + '</b><br>do 20:00 (teraz ' + godzinaMin(t) + ')' : '📢 Promocja: ' + T.n + '</b><br>' + kiedy + (t >= P.od - GODZ ? ' – zaczyna się za chwilę!' : '')) + '<br><span class="small">Mieszkańcy kupują wtedy ten towar 3× chętniej i płacą +30%.</span></div></div>'; }
-  otworz('<h2>🧺 Stragan <button class="x">✕</button></h2>' + pinfo + '<div class="small">Sam ustalasz ceny. Wyższa cena = mniej klientów, niższa = więcej. Cena sugerowana daje zwykły ruch.</div>' +
+  const rn = m.renoma || 50, rOp = rn >= 85 ? 'słynna w okolicy' : rn >= 65 ? 'lubiana' : rn >= 40 ? 'zwyczajna' : rn >= 20 ? 'kiepska' : 'fatalna';
+  otworz('<h2>🧺 Stragan <button class="x">✕</button></h2>' + pinfo + '<div class="ord"><span class="ic">🏅</span><div style="flex:1"><b>Renoma farmy: ' + rn + '/100</b> – ' + rOp + '<div class="prog"><i style="width:' + rn + '%"></i></div><span class="small">Sprzedajesz taniej niż sugerowana → renoma rośnie. Za drogo i klient odchodzi bez zakupu → spada. Wyższa renoma = więcej klientów i akceptują wyższe ceny.</span></div></div><div class="small">Sam ustalasz ceny. Wyższa cena = mniej klientów, niższa = więcej. Cena sugerowana daje zwykły ruch.</div>' +
     (rows || '<p>Stragan jest pusty – zbierz coś z pola.</p>') + (szt ? '<div style="margin:6px 0"><b>Razem: ' + szt + ' szt., wartość ok. ' + fmt(suma) + ' 💰</b></div><button class="btn" id="hurt">🚚 Sprzedaj wszystko hurtem (70% ceny sugerowanej)</button>' : ''), 'stragan');
   const h = $('hurt'); if (h) h.onclick = () => { wyslij({ t: 'hurt' }); zamknij(); };
   $('panel').querySelectorAll('button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, sg = sugerowanaK(k), c = ((K.meta.ceny || {})[k]) || sg;
@@ -1699,38 +1813,107 @@ function panelDom() {
 function kotwica(x, y) { if (!inMap(x, y)) return null; let i = ix(x, y), o = K.o[i]; if (o && o.k === 'x') { i = o.a; o = K.o[i]; } if (!o || !PRZESUWALNE[o.k]) return null;
   const B = o.k === 'b' ? BUDY[o.id] : null, Wm = wym(o); return { z: i, w: Wm.w, h: Wm.h, n: B ? B.n : o.k === 'a' ? ZWIERZ[o.id].n : o.k === 't' ? DRZEWA[o.id].n : o.k === 'w' ? 'Drzewo' : 'Kamień' }; }
 
+$('bWejdz').onclick = () => { wyslij({ t: 'wejdz' }); toast('🏡 Wchodzisz do domu'); };
+$('bWyjdz').onclick = () => { wyslij({ t: 'wyjdz' }); };
+
+// ===================== §KOŁO – okrągłe menu akcji (przytrzymaj pole palcem/myszką albo prawy klik) =====================
+// Opcje ułożone jak godziny na tarczy zegara (od 12 zgodnie ze wskazówkami); tylko to, co ma sens na danym polu.
+function opcjeKola(x, y) {
+  const L = [], d = (e, n, fn) => L.push({ e, n, fn });
+  if (!inMap(x, y)) return { t: '', L };
+  if (!odblokK(x, y)) { d('🗺️', 'Kup działkę', () => kupDzialke(Math.floor(x / CH), Math.floor(y / CH))); return { t: '🔒 Działka do kupienia', L }; }
+  const i = ix(x, y), g = K.g[i]; let o = K.o[i], ax = x, ay = y;
+  if (o && o.k === 'x') { const a = o.a; o = K.o[a]; ax = a % N; ay = (a / N) | 0; }
+  const PS = K.plotSet || {}, plotTu = [0, 1, 2, 3].some(e => PS[plotKlucz(x, y, e)]);
+  const raz = (tool, msg) => () => { akcja(tool, ax, ay); if (msg) toast(msg); };
+  const tryb = (tool, msg) => () => { akcja(tool, x, y); K.tool = tool; pasek(); toast(msg + ' · tryb zostaje – stukaj dalej, ✕ na dole kończy'); };
+  const przes = () => { const a = kotwica(x, y); if (!a) return; K.tool = 'przesun'; K.przen = Object.assign(a, { dx: 0, dy: 0 }); K.kolPrzes = true; pasek(); toast('✋ ' + a.n + ' – stuknij nowe miejsce'); };
+  const idz = () => { wyslij({ t: 'mv', x, y }); K.kol.clear(); K.follow = true; };
+  const tutaj = (tab, msg) => () => { K.kolCel = [x, y]; sklep(tab); toast(msg); };
+  let t = '';
+  if (!o) {
+    if (g === 3) { t = '💧 Woda'; d('🎣', 'Łów ryby', raz('lowi', '🎣 Łowię')); }
+    else if (g === 1) { t = '🟫 Zaorane pole'; d('🌱', 'Posiej', () => menuSiewu(x, y)); d('👣', 'Idź tu', idz); d('🏗️', 'Buduj tu', tutaj('b', 'Wybierz budynek – stanie na tym polu')); d('🟩', 'Zasyp', raz('usun', '🟩 Zasypuję')); }
+    else { t = ['🌿 Trawa', '', '🟫 Ścieżka', '', '🟨 Piasek'][g] || ''; d('👣', 'Idź tu', idz); if (y !== DROGA_Y) d('⛏️', 'Zaorz', tryb('orka', '⛏️ Orka'));
+      d('🏗️', 'Buduj tu', tutaj('b', 'Wybierz budynek – stanie na tym polu')); d('🌳', 'Drzewo', tutaj('d', 'Wybierz drzewko')); d('🐔', 'Zwierzę', tutaj('z', 'Wybierz zwierzę')); d('🌷', 'Ozdoba', tutaj('o', 'Wybierz ozdobę'));
+      if (g === 2 && y !== DROGA_Y) d('🟩', 'Usuń ścieżkę', raz('usun')); }
+  } else if (o.k === 'c') { const U = UPRAWY[o.id]; t = U.e + ' ' + U.n;
+    if (o.p >= 1) d('🧺', 'Zbierz', tryb('zbierz', '🧺 Zbieram')); else { if (!(o.w > 0)) d('💧', 'Podlej', tryb('podlej', '💧 Podlewam')); d('🗑️', 'Usuń', raz('usun')); }
+  } else if (o.k === 't') { const D = DRZEWA[o.id]; t = D.e + ' ' + D.n; if (o.p >= 1 && o.f >= 1) d('🧺', 'Zbierz owoce', raz('zbierz')); d('🪓', 'Zetnij', raz('usun', '🪓 Ścinam')); d('✋', 'Przesuń', przes); }
+  else if (o.k === 'w') { t = '🌳 Dzikie drzewo'; d('🪓', 'Zetnij', raz('usun', '🪓 Ścinam')); d('✋', 'Przesuń', przes); }
+  else if (o.k === 'r') { t = '🪨 Kamień'; d('⛏️', 'Rozbij', raz('usun', '⛏️ Rozbijam')); d('✋', 'Przesuń', przes); }
+  else if (o.k === 'g') { t = '⛰️ Góra'; d('⛏️', 'Kop', raz('usun', '⛏️ Kopię – góra się nie kończy')); }
+  else if (o.k === 'a') { const Z = ZWIERZ[o.id]; t = Z.e + ' ' + Z.n; d(o.p >= 1 ? '🧺' : '🌾', o.p >= 1 ? 'Zbierz ' + Z.pn.toLowerCase() : o.fed ? 'Pogłaszcz' : 'Nakarm', raz('zbierz')); d('✋', 'Przesuń', przes); d('💰', 'Sprzedaj', raz('usun', '💰 Sprzedane')); }
+  else if (o.k === 'b') { const B = BUDY[o.id]; t = B.e + ' ' + B.n;
+    if (o.id === 'dom') { d('🚪', 'Wejdź', wejdzDoDomu); d('🏡', 'Ulepsz', panelDom); d('✋', 'Przesuń', przes); }
+    else if (o.id === 'stragan') { d('🧺', 'Otwórz', panelStragan); d('✋', 'Przesuń', przes); }
+    else { if (o.id === 'ul' && (o.p || 0) >= 1) d('🍯', 'Zbierz miód', raz('zbierz')); d('✋', 'Przesuń', przes); d('🗑️', 'Rozbierz', raz('usun')); }
+  }
+  if (plotTu && !(o && o.k === 'b')) d('🚧', 'Rozbierz płot', raz('usun', '🚧 Rozbieram płot'));
+  return { t, L };
+}
+function wejdzDoDomu() {
+  const z = K.o.findIndex(o => o && o.k === 'b' && o.id === 'dom'), ja = K.pl.get(K.id); if (z < 0 || !ja) return;
+  const [dx, dy] = drzwiDomu(z % N, (z / N) | 0);
+  if (Math.hypot(ja.x - dx, ja.y - dy) < 2.4) { wyslij({ t: 'wejdz' }); return; }
+  K.wejdzPo = true; wyslij({ t: 'mv', x: Math.floor(dx), y: Math.floor(dy) + 1 }); K.follow = true; toast('🚪 Idę do drzwi');
+}
+function zamknijKolo() { const k = $('kolo'); if (k) k.remove(); K.kolo = null; }
+function otworzKolo(sx, sy) {
+  zamknijKolo(); if (K.wnetrze || K.spect) return;
+  const [x, y] = tileAt(sx, sy), { t, L } = opcjeKola(x, y); if (!L.length) return;
+  K.kolo = [x, y]; K.hover = [x, y]; if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) {}
+  const R = L.length <= 3 ? 70 : L.length <= 5 ? 82 : 96, M = R + 44, cx = clamp(sx, M, innerWidth - M), cy = clamp(sy, M + 40, innerHeight - M - 20);
+  const w = document.createElement('div'); w.id = 'kolo'; const t0 = performance.now();
+  w.innerHTML = '<div class="kc" style="left:' + cx + 'px;top:' + cy + 'px;width:' + (2 * R + 70) + 'px;height:' + (2 * R + 70) + 'px"><div class="kt">' + esc(t) + '<b>✕</b></div></div>';
+  const c = w.firstChild;
+  L.forEach((op, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / Math.max(L.length, 3), b = document.createElement('div'); b.className = 'kb';
+    b.style.left = (R + 35 + Math.cos(a) * R) + 'px'; b.style.top = (R + 35 + Math.sin(a) * R) + 'px'; b.style.animationDelay = (k * 22) + 'ms';
+    b.innerHTML = op.e + '<small>' + op.n + '</small>'; b.onclick = ev => { ev.stopPropagation(); if (performance.now() - t0 < 180 || performance.now() - (K.koloPusc || 0) < 350) return; zamknijKolo(); op.fn(); }; c.appendChild(b); });
+  w.onclick = () => { if (performance.now() - t0 > 180 && performance.now() - (K.koloPusc || 0) > 350) zamknijKolo(); };
+  w.oncontextmenu = e => { e.preventDefault(); zamknijKolo(); };
+  document.body.appendChild(w);
+}
+// podpowiedź przy pierwszym uruchomieniu
+function podpowiedzKola() { let byla = 0; try { byla = +localStorage.getItem('farma_kolo_info'); localStorage.setItem('farma_kolo_info', '1'); } catch (e) {} if (!byla) setTimeout(() => toast('👆 Przytrzymaj palec na polu (na komputerze prawy klik) – otworzy się koło z akcjami', true), 1500); }
+
 // ---------- dotyk i mysz ----------
 const PT = new Map(); let DR = null, PINCH = null;
 function tileAt(sx, sy) { const [a, b] = s2t(sx, sy); return [Math.floor(a), Math.floor(b)]; }
 cv.addEventListener('pointerdown', e => {
   if (!K.gotowe) return; cv.setPointerCapture(e.pointerId); PT.set(e.pointerId, [e.clientX, e.clientY]);
+  if (DR && DR.lp) clearTimeout(DR.lp);
   if (PT.size === 2) { const [a, b] = [...PT.values()]; PINCH = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 }; DR = null; return; }
-  DR = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, pan: e.button === 1 || e.button === 2 || K.tool === 'chodz' || K.tool === 'ziemia' || K.spect, set: new Set() };
+  DR = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, pan: e.button === 1 || e.button === 2 || K.tool === 'chodz' || K.tool === 'ziemia' || K.spect, set: new Set(), btn: e.button };
+  if (K.wnetrze) DR.pan = DR.przenStop = true;
+  else if (e.button === 0 && !K.spect) { const sx = e.clientX, sy = e.clientY, d0 = DR; DR.lp = setTimeout(() => { if (DR === d0 && !d0.moved && PT.size === 1) { d0.kolo = true; otworzKolo(sx, sy); } }, 430); }
   if (K.tool === 'przesun' && !DR.pan) { const [tx, ty] = tileAt(e.clientX, e.clientY), a = kotwica(tx, ty); if (a) { K.przen = Object.assign(a, { dx: tx - a.z % N, dy: ty - ((a.z / N) | 0) }); DR.przen = true; } else DR.pan = true; }
 });
 cv.addEventListener('pointermove', e => {
   if (!K.gotowe) return;
-  if (e.pointerType === 'mouse') { K.hover = tileAt(e.clientX, e.clientY); pokazInfo(K.hover); }
+  if (e.pointerType === 'mouse' && !K.wnetrze) { K.hover = tileAt(e.clientX, e.clientY); pokazInfo(K.hover); }
   if (!PT.has(e.pointerId)) return; PT.set(e.pointerId, [e.clientX, e.clientY]);
   if (PINCH && PT.size >= 2) { const [a, b] = [...PT.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
     przesunPx(cx - PINCH.cx, cy - PINCH.cy); zoomWokol(cx, cy, d / PINCH.d); PINCH = { d, cx, cy }; K.follow = false; return; }
   if (!DR) return;
-  if (!DR.moved && Math.hypot(e.clientX - DR.x, e.clientY - DR.y) > 9) { DR.moved = true; if (!DR.pan && !DR.przen) maluj(DR.x, DR.y); }
-  if (DR.moved) { if (DR.pan) przesunPx(e.clientX - DR.lx, e.clientY - DR.ly); else if (DR.przen) K.hover = tileAt(e.clientX, e.clientY); else maluj(e.clientX, e.clientY); }
+  if (!DR.moved && Math.hypot(e.clientX - DR.x, e.clientY - DR.y) > 9) { DR.moved = true; clearTimeout(DR.lp); if (!DR.pan && !DR.przen) maluj(DR.x, DR.y); }
+  if (DR.moved) { if (DR.pan) { if (!K.wnetrze) przesunPx(e.clientX - DR.lx, e.clientY - DR.ly); } else if (DR.przen) K.hover = tileAt(e.clientX, e.clientY); else maluj(e.clientX, e.clientY); }
   DR.lx = e.clientX; DR.ly = e.clientY;
 });
-function konczP(e) { PT.delete(e.pointerId); if (PT.size < 2) PINCH = null; if (!DR || PT.size) { if (!PT.size) DR = null; return; } const d = DR; DR = null; if (d.przen && d.moved && K.przen && K.hover) { wyslij({ t: 'przenies', z: K.przen.z, x: K.hover[0] - K.przen.dx, y: K.hover[1] - K.przen.dy }); K.przen = null; return; } if (!d.moved && e.type === 'pointerup' && e.button !== 2) stuk(e.clientX, e.clientY); }
+function konczP(e) { PT.delete(e.pointerId); if (PT.size < 2) PINCH = null; if (!DR || PT.size) { if (!PT.size) DR = null; return; } const d = DR; DR = null; clearTimeout(d.lp); if (d.kolo) { K.koloPusc = performance.now(); return; } if (!d.moved && e.type === 'pointerup' && e.button === 2) { otworzKolo(e.clientX, e.clientY); return; } if (d.przen && d.moved && K.przen && K.hover) { wyslij({ t: 'przenies', z: K.przen.z, x: K.hover[0] - K.przen.dx, y: K.hover[1] - K.przen.dy }); K.przen = null; return; } if (!d.moved && e.type === 'pointerup' && e.button !== 2) stuk(e.clientX, e.clientY); }
 cv.addEventListener('pointerup', konczP); cv.addEventListener('pointercancel', konczP);
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomWokol(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
 function maluj(sx, sy) { const [x, y] = tileAt(sx, sy); const k = ix(x, y); if (!inMap(x, y) || DR.set.has(k)) return; DR.set.add(k); K.hover = [x, y]; const o0 = K.o[k]; if (K.tool === 'orka' && o0 && (o0.k === 'w' || o0.k === 'r')) akcja('usun', x, y); akcja(K.tool, x, y); }
 function stuk(sx, sy) {
+  if (K.wnetrze) { stukPokoj(sx, sy); return; }
   const [x, y] = tileAt(sx, sy); K.hover = [x, y]; pokazInfo([x, y], true); if (!inMap(x, y) || K.spect) return;
   if (K.tool === 'ziemia') { kupDzialke(Math.floor(x / CH), Math.floor(y / CH)); return; }
   if (K.tool === 'przesun') { const a = kotwica(x, y); if (a) { K.przen = Object.assign(a, { dx: 0, dy: 0 }); toast('✋ ' + a.n + ' – stuknij nowe miejsce albo przeciągnij'); return; }
-    if (K.przen) { wyslij({ t: 'przenies', z: K.przen.z, x, y }); K.przen = null; } else toast('Stuknij budynek, zwierzę albo drzewo do przesunięcia'); return; }
+    if (K.przen) { wyslij({ t: 'przenies', z: K.przen.z, x, y }); K.przen = null; if (K.kolPrzes) { K.kolPrzes = false; K.tool = 'chodz'; pasek(); } } else toast('Stuknij budynek, zwierzę albo drzewo do przesunięcia'); return; }
   // drzewo albo kamień: od razu ścinanie / rozbijanie, bez przełączania narzędzia
-  { const o0 = K.o[ix(x, y)]; if (o0 && (o0.k === 'w' || o0.k === 'r') && odblokK(x, y) && K.tool !== 'buduj' && K.tool !== 'usun') { akcja('usun', x, y); if (K.tool === 'orka') akcja('orka', x, y); toast(o0.k === 'w' ? '🪚 Ścinam drzewo' : '⛏️ Rozbijam kamień'); return; } }
+  { let o0 = K.o[ix(x, y)]; if (o0 && o0.k === 'x' && K.o[o0.a] && K.o[o0.a].k === 'g') o0 = K.o[o0.a]; if (o0 && o0.k === 'g' && odblokK(x, y) && K.tool !== 'buduj') { akcja('usun', x, y); toast('⛏️ Kopię w górze'); return; }
+    if (o0 && (o0.k === 'w' || o0.k === 'r') && odblokK(x, y) && K.tool !== 'buduj' && K.tool !== 'usun') { akcja('usun', x, y); if (K.tool === 'orka') akcja('orka', x, y); toast(o0.k === 'w' ? '🪚 Ścinam drzewo' : '⛏️ Rozbijam kamień'); return; } }
   if (K.tool === 'orka' && K.g[ix(x, y)] === 1 && !K.o[ix(x, y)] && odblokK(x, y)) { menuSiewu(x, y); return; }
   if (K.tool !== 'chodz') { akcja(K.tool, x, y); return; }
   // 👣 – sprytne stuknięcie
@@ -1763,7 +1946,7 @@ function pokazInfo(h, tap) {
   else if (o.k === 't') { const D = DRZEWA[o.id]; s = D.e + ' <b>' + D.n + '</b><br>' + (o.p < 1 ? 'dorasta: ' + Math.floor(o.p * 100) + '%' : o.f >= 1 ? '✅ owoce do zebrania' : sezonK() === 3 ? '❄️ zimą odpoczywa' : 'owoce: ' + Math.floor(o.f * 100) + '%'); }
   else if (o.k === 'a') { const Z = ZWIERZ[o.id]; s = Z.e + ' <b>' + Z.n + '</b><br>' + (o.p >= 1 ? '✅ ' + Z.pn + ' do zebrania' : o.fed ? '😊 najedzona: ' + Math.floor(o.p * 100) + '%' : '🌾 głodna – stuknij, żeby nakarmić (' + Z.kar + ' 💰)'); }
   else if (o.k === 'b') { const B = BUDY[o.id]; s = B.e + ' <b>' + B.n + '</b>' + (B.opis ? '<br>' + B.opis : '') + (o.id === 'ul' ? '<br>' + ((o.p || 0) >= 1 ? '✅ miód gotowy' : 'miód: ' + Math.floor((o.p || 0) * 100) + '%') : '') + (o.id === 'stragan' ? '<br>Towaru: ' + Object.values((K.meta && K.meta.stragan) || {}).reduce((a, b) => a + b, 0) + ' szt. – stuknij, żeby zobaczyć' : ''); }
-  else if (o.k === 'w') s = '🌳 Dzikie drzewo – 🧹 wytnij (+12 💰)'; else if (o.k === 'r') s = '🪨 Kamień – 🧹 usuń (+8 💰)';
+  else if (o.k === 'w') s = '🌳 Dzikie drzewo – stuknij, żeby ściąć (+12 💰)'; else if (o.k === 'r') s = '🪨 Kamień – stuknij, żeby rozbić (+8 💰)'; else if (o.k === 'g') s = '⛰️ Góra – stuknij i kop kilofem bez końca (+5 💰). Kiedyś będzie tu kopalnia.';
   el.innerHTML = s; el.classList.remove('hid'); clearTimeout(infoT); if (tap) infoT = setTimeout(() => el.classList.add('hid'), 4000);
 }
 addEventListener('keydown', e => {
@@ -1783,6 +1966,7 @@ function ruchKlatka(dt) {
   if (!sx && !sy) { sx = RUCH.jx; sy = RUCH.jy; }
   const L = Math.hypot(sx, sy), ja = K.pl.get(K.id);
   if (!ja || ja.x === undefined || K.spect) return;
+  if (K.wnetrze) { pokojRuch(dt, L, sx, sy, ja); return; }
   if (L < 0.15) { if (RUCH.szedl) { RUCH.szedl = false; wyslij({ t: 'poz', x: +ja.x.toFixed(3), y: +ja.y.toFixed(3) }); } return; }
   const sila = Math.min(1, L), nx = sx / L, ny = sy / L;
   // ekran → pola (kamera izometryczna): w prawo = (+1,-1), w dół = (+1,+1)
@@ -1799,6 +1983,28 @@ function ruchKlatka(dt) {
   x = clamp(x, 0.3, N - 0.3); y = clamp(y, 0.3, N - 0.3);
   ja.x = ja.tx = x; ja.y = ja.ty = y; K.recznie = performance.now(); K.follow = true; RUCH.szedl = true; K.kol.clear();
   if (performance.now() - RUCH.wysl > 80) { RUCH.wysl = performance.now(); wyslij({ t: 'poz', x: +x.toFixed(3), y: +y.toFixed(3) }); }
+}
+// ruch w domu: strzałki/joystick albo dojście do stukniętego miejsca; dojście do krzesła = siadanie
+function pokojRuch(dt, L, sx, sy, ja) {
+  let dx = 0, dy = 0, sila = 1;
+  if (L >= 0.15) { const nx = sx / L, ny = sy / L; dx = (nx + ny) / Math.SQRT2; dy = (ny - nx) / Math.SQRT2; sila = Math.min(1, L); K.cel = null; if (ja.siad >= 0) { ja.siad = -1; wyslij({ t: 'siad', s: -1 }); } }
+  else if (K.cel) { const ex = K.cel[0] - ja.x, ey = K.cel[1] - ja.y, d = Math.hypot(ex, ey);
+    if (d <= SEK_RUCH * 0.8 * dt + 0.03) { const s = K.cel[2]; ja.x = ja.tx = K.cel[0]; ja.y = ja.ty = K.cel[1]; K.cel = null; K.recznie = performance.now(); RUCH.szedl = false; wyslij({ t: 'poz', x: +ja.x.toFixed(3), y: +ja.y.toFixed(3) }); if (s >= 0) { wyslij({ t: 'siad', s }); ja.siad = s; } return; }
+    dx = ex / d; dy = ey / d; }
+  else { if (RUCH.szedl) { RUCH.szedl = false; wyslij({ t: 'poz', x: +ja.x.toFixed(3), y: +ja.y.toFixed(3) }); } return; }
+  const v = SEK_RUCH * 0.8 * sila * dt, doSiad = K.cel && K.cel[2] >= 0; let x = ja.x, y = ja.y;
+  const uw = !wPokoju(ja.x, ja.y), ok = (a, b) => wPokoju(a, b, uw || (doSiad && Math.hypot(a - K.cel[0], b - K.cel[1]) < 1.2));   // uw: wstaje z kanapy/krzesła
+  if (ok(x + dx * Math.min(v, 1), y)) x += dx * v; if (ok(x, y + dy * Math.min(v, 1))) y += dy * v;
+  if (K.cel && x === ja.x && y === ja.y) { if ((K.celStoi = (K.celStoi || 0) + dt) > 0.4) { K.cel = null; K.celStoi = 0; } } else K.celStoi = 0;   // zablokowany meblem
+  ja.x = ja.tx = x; ja.y = ja.ty = y; if (ja.siad >= 0 && L >= 0.15) ja.siad = -1; K.recznie = performance.now(); RUCH.szedl = true;
+  if (performance.now() - RUCH.wysl > 80) { RUCH.wysl = performance.now(); wyslij({ t: 'poz', x: +x.toFixed(3), y: +y.toFixed(3) }); }
+}
+function stukPokoj(sx, sy) {
+  const [fx, fy] = s2t(sx, sy); let best = -1, bd = 0.9;
+  SIEDZENIA.forEach(([a, b], k) => { const d = Math.hypot(fx - a, fy - b - 0.3); if (d < bd) { bd = d; best = k; } });
+  if (best >= 0) { K.cel = [SIEDZENIA[best][0], SIEDZENIA[best][1], best]; toast('🪑 Siadam'); return; }
+  if (Math.hypot(fx - POKOJ.wejscie[0], fy - POKOJ.wejscie[1]) < 0.9) { wyslij({ t: 'wyjdz' }); return; }
+  K.cel = [clamp(fx, 0.4, POKOJ.w - 0.4), clamp(fy, 0.4, POKOJ.h - 0.4), -1];
 }
 // joystick jak w Drwalu (na telefonie)
 (function () {
