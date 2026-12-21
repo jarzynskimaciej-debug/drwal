@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v294</title>
+    <title>Gra Idle Drwal v295</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -554,7 +554,7 @@ window.onerror = function(msg, src, line, col, err) {
         <!-- Opcje – góra prawy róg, margin 10px -->
         <button id="btn-online" class="tool-btn" onclick="Online.openPanel()">🌐</button>
         <button id="btn-options" class="tool-btn" onclick="toggleOptions()" style="position:absolute;top:10px;right:10px;z-index:100;pointer-events:auto;">⚙️</button>
-        <div id="options-panel" style="display:none;position:absolute;top:65px;right:10px;background:transparent;border-radius:10px;padding:0;pointer-events:auto;z-index:101;flex-direction:column;gap:5px;">
+        <div id="options-panel" style="display:none;position:absolute;top:65px;right:10px;background:transparent;border-radius:10px;padding:0;pointer-events:auto;z-index:101;flex-direction:column;flex-wrap:wrap;max-height:calc(100vh - 75px);gap:5px;">
             <button onclick="saveGame()" class="tool-btn" style="width:48px;height:48px;font-size:22px;">💾</button>
             <button onclick="loadGame()" class="tool-btn" style="width:48px;height:48px;font-size:22px;">📂</button>
             <button onclick="exportSaveFile()" class="tool-btn" title="Zapisz do pliku" style="width:48px;height:48px;font-size:22px;">📤</button>
@@ -563,6 +563,7 @@ window.onerror = function(msg, src, line, col, err) {
             <button onclick="reloadGame()" class="tool-btn" style="width:48px;height:48px;font-size:22px;">🔄</button>
             <button onclick="cheatCoins()" class="tool-btn" style="width:48px;height:48px;font-size:22px;">🔒</button>
             <button onclick="Welcome.backToMenu()" class="tool-btn" title="Menu startowe" style="width:48px;height:48px;font-size:22px;">🏠</button>
+            <button id="btn-sfx" onclick="Sfx.toggle()" class="tool-btn" title="Dźwięki" style="width:48px;height:48px;font-size:22px;">🔊</button>
             <button onclick="toggleOptions()" class="tool-btn" style="width:48px;height:48px;font-size:22px;">✖️</button>
             <div id="fps-info" style="font-size:10px;line-height:1.2;color:#fff;text-align:center;background:rgba(0,0,0,0.5);border-radius:6px;padding:3px 2px;max-width:48px;">…</div>
         </div>
@@ -823,6 +824,7 @@ window.onerror = function(msg, src, line, col, err) {
     }
 
     function showToast(msg) {
+        try { if (window.Sfx) window.Sfx.toast(msg); } catch (e) {}   // v295: delikatny dźwięk komunikatu
         let t = document.getElementById('toast-msg');
         if (!t) {
             t = document.createElement('div');
@@ -866,7 +868,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v294';
+    const GAME_VERSION = 'v295';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -6583,6 +6585,7 @@ window.onerror = function(msg, src, line, col, err) {
             state.bank = bank - fromBank; state.player.coins = mine - (pr - fromBank);
             const bpc = worldObjects.playerBackpackCoins;
             while (bpc.length > Math.min(state.player.coins, COIN_VIS)) { const m = bpc.pop(); if (m && m.parent) m.parent.remove(m); }
+            sfxL('buy');   // v295
             if (it.ext) it.apply();
             else if (k === 'wage') { state.wage = (state.wage | 0) + 1; if (curCtx === localCtx()) showToast(`💰 Podwyżka! Pracownicy są ${Math.round((Wage.m() - 1) * 100)}% szybsi`); }
             else { Porters.buy(it.fac); if (curCtx === localCtx()) showToast('🧺 ' + it.name + ' zatrudniony – ' + it.desc.toLowerCase()); }
@@ -7542,7 +7545,7 @@ window.onerror = function(msg, src, line, col, err) {
         if (k > 1) { state.player.coins -= k - 1; }
         payCoinTo(tgt, () => {
             let left = k;
-            while (left > 0 && !b.done() && b.paid() < b.cost() && !(rk && Req.hold(rk, b.paid(), b.cost()))) { b.add(); left--; if (b.paid() >= b.cost()) { b.finish(); break; } }
+            while (left > 0 && !b.done() && b.paid() < b.cost() && !(rk && Req.hold(rk, b.paid(), b.cost()))) { b.add(); left--; if (b.paid() >= b.cost()) { b.finish(); sfxL('buy'); break; } }
             if (left > 0) state.player.coins += left;
         });
         return true;
@@ -15505,6 +15508,107 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     });
     MV.add('well2', 'STUDNIA (farma)', [[WELL2, ['X'], ['Z']]], ['well2']);
 
+    // =====================================================================
+    // v295: DŹWIĘKI – delikatne, retro (8-bit), robione na żywo w przeglądarce (bez plików). Tylko na Twoim urządzeniu
+    // i tylko Twoje akcje: ścinanie, sierp, kilof, zbieranie i odkładanie towaru, woda, monety, zakupy, komunikaty.
+    // Włącz/wyłącz: ⚙️ → 🔊. Serwer gra bez dźwięku. Nie dotyka symulacji (bez rand(), bez zmian stanu gry).
+    // =====================================================================
+    const Sfx = (() => {
+        let ac = null, out = null, noise = null, on = true, last = {}, streak = {}, quiet = 0, buyAt = 0;
+        const srv = (() => { try { return /[?&]serwer\b/.test(location.search) || window.DRWAL_SERVER === true; } catch (e) { return false; } })();
+        try { on = localStorage.getItem('drwal_sfx') !== '0'; } catch (e) {}
+        function init() {
+            if (ac || srv) return ac;
+            const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+            try {
+                ac = new AC();
+                const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; lp.Q.value = 0.4;   // miękko – bez ostrych „pisków”
+                out = ac.createGain(); out.gain.value = 0.32; out.connect(lp); lp.connect(ac.destination);
+                const b = ac.createBuffer(1, ac.sampleRate * 0.6, ac.sampleRate), d = b.getChannelData(0);
+                for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+                noise = b;
+            } catch (e) { ac = null; }
+            return ac;
+        }
+        function unlock() {
+            if (!on || srv) return; init(); if (!ac) return;
+            if (ac.state === 'suspended') ac.resume().catch(() => {});
+            try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); } catch (e) {}   // iPhone: odblokowanie
+        }
+        ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { capture: true, passive: true }));
+        document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else if (on) ac.resume().catch(() => {}); });
+        // jedna nuta: kształt fali, częstotliwość (z poślizgiem), głośność, długość
+        function tone(type, f0, f1, vol, dur, at) {
+            const t = ac.currentTime + (at || 0), o = ac.createOscillator(), g = ac.createGain();
+            o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.9);
+            g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+        }
+        function hiss(f0, f1, q, vol, dur, at) {   // szum przez filtr: drewno, szelest, plusk
+            const t = ac.currentTime + (at || 0), s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+            s.buffer = noise; bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+            g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            s.connect(bp); bp.connect(g); g.connect(out); s.start(t, Math.random() * 0.3); s.stop(t + dur + 0.02);
+        }
+        const st = (k, gap) => { const n = performance.now(), s = streak[k] || (streak[k] = { n: 0, t: 0 }); s.n = n - s.t < (gap || 600) ? Math.min(s.n + 1, 9) : 0; s.t = n; return s.n; };
+        const semi = n => Math.pow(2, n / 12), PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+        const S = {
+            pick() { const k = semi(PENTA[st('pick')]); tone('triangle', 620 * k, 860 * k, 0.22, 0.08); },                 // towar na plecy – „blip” w górę
+            drop() { const k = semi(-PENTA[Math.min(st('drop'), 5)] / 2); tone('triangle', 440 * k, 300 * k, 0.2, 0.08); },   // towar na ramkę – miękkie „tup”
+            coin() { const k = semi(Math.min(st('coin', 450), 7)); tone('square', 988 * k, 0, 0.07, 0.05); tone('square', 1319 * k, 0, 0.07, 0.16, 0.05); },   // moneta
+            pay() { tone('square', 700, 560, 0.035, 0.05); },                                                              // płacenie – ciche „tik”
+            water() { tone('sine', 300, 760, 0.24, 0.13); },                                                               // woda – „blup”
+            chop() { hiss(900, 500, 2.2, 0.22, 0.07); tone('triangle', 190, 110, 0.24, 0.09); },                         // siekiera w drewno – „tok”
+            fall() { hiss(600, 140, 1.2, 0.16, 0.45, 0.05); tone('triangle', 220, 62, 0.22, 0.5, 0.04); },               // drzewo pada – miękkie „łuup”
+            swish() { hiss(2400, 700, 1.4, 0.13, 0.14); },                                                                 // sierp – „ciach”
+            clink() { tone('square', 1568, 0, 0.05, 0.035); tone('triangle', 784, 740, 0.14, 0.11, 0.01); },             // kilof w kamień – „dzyń”
+            buy() { [523, 659, 784, 1047].forEach((f, i) => { tone('triangle', f, 0, 0.2, 0.17, i * 0.075); tone('square', f, 0, 0.035, 0.12, i * 0.075); }); },   // zakup – wesołe arpeggio
+            chime() { tone('triangle', 784, 0, 0.13, 0.22); tone('triangle', 1047, 0, 0.13, 0.3, 0.09); },               // komunikat – „dzyń-dzyń”
+            warn() { tone('triangle', 392, 0, 0.15, 0.16); tone('triangle', 294, 0, 0.15, 0.24, 0.13); }                   // ostrzeżenie – dwie niższe nuty
+        };
+        const GAP = { pick: 55, drop: 55, coin: 60, pay: 85, water: 90, chop: 60, fall: 500, swish: 80, clink: 60, buy: 300, chime: 250, warn: 400 };
+        function play(k) {
+            if (!on || srv || !S[k] || document.hidden) return;
+            if (!init() || ac.state !== 'running') { unlock(); if (!ac || ac.state !== 'running') return; }
+            const n = performance.now();
+            if ((k === 'pick' || k === 'drop') && n < quiet) return;   // po ścięciu/sierpie/kilofie – sam odgłos narzędzia
+            if (n - (last[k] || 0) < (GAP[k] || 50)) return; last[k] = n;
+            if (k === 'chop' || k === 'swish' || k === 'clink' || k === 'fall') quiet = n + 140;
+            if (k === 'buy') buyAt = n;
+            try { S[k](); } catch (e) {}
+        }
+        function toast(msg) {
+            if (performance.now() - buyAt < 450) return;   // zakup już zagrał swoje
+            play(/^\s*(🐺|⚠|❗|❌|⛔|🎒|🔒|🚫)/.test(String(msg || '')) ? 'warn' : 'chime');
+        }
+        function btn() { const b = document.getElementById('btn-sfx'); if (b) { b.textContent = on ? '🔊' : '🔇'; b.title = on ? 'Dźwięki: włączone' : 'Dźwięki: wyłączone'; } }
+        function toggle() {
+            on = !on; try { localStorage.setItem('drwal_sfx', on ? '1' : '0'); } catch (e) {}
+            if (on) { unlock(); setTimeout(() => play('chime'), 30); } else if (ac) ac.suspend().catch(() => {});
+            btn(); showToast(on ? '🔊 Dźwięki włączone' : '🔇 Dźwięki wyłączone');
+        }
+        setTimeout(btn, 0);
+        return { play, toast, toggle, btn, isOn: () => on && !srv, ready: () => on && !srv && !!ac && ac.state === 'running' };
+    })();
+    window.Sfx = Sfx;
+    function sfxL(k) { if (curCtx === localCtx()) Sfx.play(k); }   // tylko akcje Twojej postaci
+    // plecak i monety Twojej postaci: przybyło → „blip”/moneta, ubyło → „tup”/„tik” (obejmuje każdy sposób zbierania i oddawania)
+    w2mod({ key: 'sfx', L: null, K: null,
+        render() {
+            if (!Sfx.ready()) { this.L = null; return; }
+            const c = localCtx(); if (!c || !c.player) return;
+            if (!this.K) this.K = Array.from(new Set(['wood', 'planks', 'plants', 'twine', 'herbs', 'stone', 'fish', 'roastedFish', 'wheat', 'wheatBags', 'beer', 'gems', 'snopki']
+                .concat(Object.keys(IT2), Object.keys(BP_OF))));
+            const p = c.player; let items = 0; for (const k of this.K) { const v = p[k]; if (typeof v === 'number' && v > 0) items += v; }
+            const coins = p.coins | 0, water = c.water ? (c.water.collected | 0) : 0, L = this.L;
+            if (!L || L.p !== p) { this.L = { p, items, coins, water }; return; }   // nowa postać / wczytanie – bez dźwięku
+            const di = items - L.items, dc = coins - L.coins, dw = water - L.water;
+            L.items = items; L.coins = coins; L.water = water;
+            if (Math.abs(di) > 60 || Math.abs(dw) > 60 || Math.abs(dc) > 300) return;   // wczytanie albo wyrównanie świata
+            if (dw > 0) Sfx.play('water'); else if (di > 0) Sfx.play('pick'); else if (di < 0 || dw < 0) Sfx.play('drop');
+            if (dc > 0) Sfx.play('coin'); else if (dc < 0) Sfx.play('pay');
+        } });
+
     // v286: widoczność ramek wina i ulepszeń liczona w symulacji (nie tylko przy rysowaniu) – auto-miejsce i sprawdzanie tak samo u wszystkich
     ['tavup', 'tavstock'].forEach(key => { const m = W2.mods.find(q => q.key === key); if (!m) return; const u0 = m.update;
         m.update = function (now) { if (u0) u0.call(this, now); const R = this.R; if (R && R.f) for (const k in R.f) { const f = R.f[k]; if (f) f.vis = !!this.vis(k); } }; });
@@ -17452,6 +17556,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     }
 
     function chopTree(tree) {
+        sfxL(tree.health <= 1 ? 'fall' : 'chop');   // v295
         tree.container.rotation.z = (rand() - 0.5) * 0.15; tree.container.rotation.x = (rand() - 0.5) * 0.15;
         setTimeout(() => { if (tree.state === 'ALIVE') tree.container.rotation.set(0,0,0); }, 100);
         tree.health--;
@@ -17467,6 +17572,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     }
 
     function chopPlant(plant) {
+        sfxL('swish');   // v295
         plant.state = 'GROWING'; plant.mesh.visible = false; plant.growTimer = 0;
         state.player.plants++;
         const pMesh = createBackpackPlantMesh();
@@ -17493,6 +17599,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     }
 
     function harvestWheat(plantObj, forHelper) {
+        if (!forHelper) sfxL('swish');   // v295
         plantObj.grown = false; plantObj.mesh.visible = false;
         const m = createWheatMesh(true);
         const sp = new THREE.Vector3(); plantObj.mesh.getWorldPosition(sp); sp.y += 0.5;
@@ -17522,6 +17629,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     }
 
     function mineRock() {
+        sfxL('clink');   // v295
         state.player.stone++;
         const sMesh = new THREE.Mesh(geoStone, matStone);
         const startPos = worldObjects.rockZone.position.clone().add(new THREE.Vector3(0, 1, 0));
