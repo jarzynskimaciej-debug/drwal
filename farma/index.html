@@ -29,12 +29,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#20301c;font-family:Ta
 #xpfill{height:100%;background:#f0b431;width:0}
 #plist{display:flex;gap:3px}
 .pdot{width:22px;height:22px;border-radius:50%;border:2px solid #fff;font-size:11px;line-height:18px;text-align:center;color:#fff;font-weight:bold;text-shadow:0 1px 1px #000}
-#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:5px;padding:6px;padding-bottom:max(6px,env(safe-area-inset-bottom));overflow-x:auto;z-index:5;background:linear-gradient(transparent,rgba(30,40,20,.55));scrollbar-width:none}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:3px;padding:6px 4px;padding-bottom:max(6px,env(safe-area-inset-bottom));overflow-x:auto;z-index:5;background:linear-gradient(transparent,rgba(30,40,20,.55));scrollbar-width:none}
 #bar::-webkit-scrollbar{display:none}
-.tb{flex:0 0 auto;min-width:54px;height:58px;border-radius:12px;border:2px solid #7a5a2e;background:#fff7e2;box-shadow:0 3px 0 #5b4220;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:0 4px}
-.tb small{font-size:10px;font-weight:bold;color:#5b4220;margin-top:1px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb{flex:1 1 0;min-width:34px;max-width:78px;height:58px;padding:0 1px!important;border-radius:12px;border:2px solid #7a5a2e;background:#fff7e2;box-shadow:0 3px 0 #5b4220;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:0 4px}
+.tb small{font-size:9.5px;font-weight:bold;color:#5b4220;margin-top:1px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tb.on{background:#ffd76a;transform:translateY(2px);box-shadow:0 1px 0 #5b4220}
-.tb.sep{margin-left:8px}
+.tb.sep{margin-left:6px}
+.wiecej{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.wiecej .tb{max-width:none;height:70px;font-size:28px}.wiecej .tb small{font-size:12px}
 .panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:86vh;overflow:auto;background:#fff7e2;border:3px solid #7a5a2e;border-radius:16px;box-shadow:0 6px 0 #5b4220,0 10px 30px rgba(0,0,0,.5);z-index:20;padding:12px 14px;touch-action:pan-y}
 .panel h2{margin:0 0 8px;font-size:19px;color:#5b4220;display:flex;justify-content:space-between;align-items:center}
 .x{border:none;background:#c0563b;color:#fff;border-radius:10px;width:34px;height:34px;font-size:18px;cursor:pointer}
@@ -131,7 +132,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F3.3';
+const WERSJA = 'F3.4';
 const N = 40, CH = 8, NCH = N / CH;            // mapa 40×40, działki 8×8 (5×5 działek)
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
 const KOLORY = ['#1E90FF', '#8E44AD', '#2E7D32', '#EF6C00', '#00838F', '#C2185B', '#F4C20D'];   // jak gracze w Drwalu
@@ -197,7 +198,7 @@ const PRZESUWALNE = { b: 1, a: 1, t: 1, w: 1, r: 1 };
 const RYBY = [['Płotka', '🐟', 18, 0.45], ['Okoń', '🐠', 32, 0.3], ['Karp', '🐡', 60, 0.17], ['Złota rybka', '✨', 160, 0.06], ['Stary but', '👢', 1, 0.02]];
 const NARZ = [
   ['chodz', '👣', 'Chodź'], ['orka', '⛏️', 'Orka'], ['siej', '🌱', 'Siej'], ['podlej', '💧', 'Podlej'],
-  ['zbierz', '🧺', 'Zbierz'], ['buduj', '🏗️', 'Buduj'], ['usun', '🧹', 'Usuń'], ['lowi', '🎣', 'Łów']
+  ['zbierz', '🧺', 'Zbierz'], ['buduj', '🏗️', 'Buduj'], ['usun', '🪚', 'Wytnij'], ['lowi', '🎣', 'Łów']
 ];
 const xpNa = L => Math.round(80 * Math.pow(L, 1.55));        // XP potrzebne na kolejny poziom
 const cenaDzialki = n => Math.round(400 * Math.pow(n + 1, 1.6) / 10) * 10; // n = ile już dokupiono
@@ -1346,21 +1347,29 @@ setInterval(gora, 1000);
 // ---------- pasek narzędzi ----------
 function pasek() {
   const b = $('bar'); b.innerHTML = '';
-  const dodaj = (id, ic, txt, fn, cls) => { const d = document.createElement('div'); d.className = 'tb' + (cls ? ' ' + cls : '') + (K.tool === id ? ' on' : ''); d.innerHTML = ic + '<small>' + txt + '</small>'; d.onclick = fn; b.appendChild(d); };
-  if (K.tool === 'przesun') dodaj('przesun', '✋', 'Koniec przes.', () => { K.tool = 'chodz'; K.przen = null; pasek(); });
-  for (const [id, ic, nz] of NARZ) {
-    let i2 = ic, t2 = nz;
-    if (id === 'siej') { const U = UPRAWY[K.item.siej]; i2 = U.e; t2 = U.n; }
-    if (id === 'buduj') { const it = infoPrzedmiotu(K.item.buduj); if (it) { i2 = it.e; t2 = it.n; } }
-    dodaj(id, i2, t2, () => { if (K.tool === id && (id === 'siej' || id === 'buduj')) { sklep(id === 'siej' ? 'u' : 'b'); return; } K.tool = id; pasek(); if (id === 'siej' || id === 'buduj') toast('Stuknij pole lub przeciągnij po polach. Stuknij jeszcze raz przycisk – wybór w sklepie.'); });
-  }
-  dodaj('ziemia', '🗺️', 'Działki', () => { K.tool = 'ziemia'; pasek(); toast('Stuknij działkę z tabliczką, żeby ją kupić'); }, 'sep');
-  dodaj('', '🛒', 'Sklep', () => sklep(K.tool === 'buduj' ? 'b' : 'u'));
-  dodaj('', '🧺', 'Stragan', panelStragan);
-  dodaj('', '📋', 'Zlecenia', panelZlecen);
-  dodaj('', '💬', 'Czat', () => { const c = $('chatin'); c.classList.toggle('hid'); if (!c.classList.contains('hid')) c.focus(); });
-  dodaj('', '📍', 'Do mnie', () => { K.follow = true; });
-  dodaj('', '⚙️', 'Menu', panelMenu);
+  const dodaj = (id, ic, txt, fn, cls, cel) => { const d = document.createElement('div'); d.className = 'tb' + (cls ? ' ' + cls : '') + (id && K.tool === id ? ' on' : ''); d.innerHTML = ic + '<small>' + txt + '</small>'; d.onclick = fn; (cel || b).appendChild(d); return d; };
+  const narz = id => () => { if (K.tool === id && (id === 'siej' || id === 'buduj')) { sklep(id === 'siej' ? 'u' : 'b'); return; } K.tool = id; K.przen = null; pasek(); };
+  if (K.tool === 'przesun') dodaj('przesun', '✋', 'Koniec', () => { K.tool = 'chodz'; K.przen = null; pasek(); });
+  // główny pasek: tylko najczęstsze narzędzia, reszta pod ☰
+  dodaj('chodz', '👣', 'Chodź', narz('chodz'));
+  dodaj('orka', '⛏️', 'Orka', narz('orka'));
+  const U = UPRAWY[K.item.siej]; dodaj('siej', U.e, U.n, narz('siej'));
+  dodaj('podlej', '💧', 'Podlej', narz('podlej'));
+  dodaj('zbierz', '🧺', 'Zbierz', narz('zbierz'));
+  dodaj('usun', '🪚', 'Wytnij', narz('usun'));
+  const it = infoPrzedmiotu(K.item.buduj); dodaj('buduj', it ? it.e : '🏗️', it ? it.n : 'Buduj', narz('buduj'));
+  dodaj('', '🛒', 'Sklep', () => sklep(K.tool === 'buduj' ? 'b' : 'u'), 'sep');
+  dodaj(['lowi', 'ziemia'].includes(K.tool) ? K.tool : '', ['lowi', 'ziemia'].includes(K.tool) ? (K.tool === 'lowi' ? '🎣' : '🗺️') : '☰', 'Więcej', wiecej);
+}
+function wiecej() {
+  otworz('<h2>☰ Więcej <button class="x">✕</button></h2><div class="wiecej" id="wGrid"></div>', 'wiecej');
+  const g = $('wGrid'), d = (ic, t, fn) => { const e = document.createElement('div'); e.className = 'tb'; e.innerHTML = ic + '<small>' + t + '</small>'; e.onclick = () => { zamknij(); fn(); }; g.appendChild(e); };
+  d('🎣', 'Łów ryby', () => { K.tool = 'lowi'; pasek(); toast('🎣 Stuknij wodę – postać będzie łowić'); });
+  d('🗺️', 'Działki', () => { K.tool = 'ziemia'; pasek(); toast('Stuknij działkę z tabliczką, żeby ją kupić'); });
+  d('🧺', 'Stragan', panelStragan); d('📋', 'Zlecenia', panelZlecen);
+  d('💬', 'Czat', () => { const c = $('chatin'); c.classList.remove('hid'); c.focus(); });
+  d('📍', 'Do mnie', () => { K.follow = true; }); d('✋', 'Przesuwanie', () => { K.tool = 'przesun'; K.przen = null; pasek(); toast('✋ Przeciągnij budynek, zwierzę lub drzewo w nowe miejsce'); });
+  d('⚙️', 'Menu', panelMenu);
 }
 $('chatin').addEventListener('keydown', e => { if (e.key === 'Enter') { const s = e.target.value.trim(); if (s) wyslij({ t: 'chat', s }); e.target.value = ''; e.target.classList.add('hid'); } e.stopPropagation(); });
 // ---------- panele ----------
@@ -1454,12 +1463,14 @@ function konczP(e) { PT.delete(e.pointerId); if (PT.size < 2) PINCH = null; if (
 cv.addEventListener('pointerup', konczP); cv.addEventListener('pointercancel', konczP);
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomWokol(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
-function maluj(sx, sy) { const [x, y] = tileAt(sx, sy); const k = ix(x, y); if (!inMap(x, y) || DR.set.has(k)) return; DR.set.add(k); K.hover = [x, y]; akcja(K.tool, x, y); }
+function maluj(sx, sy) { const [x, y] = tileAt(sx, sy); const k = ix(x, y); if (!inMap(x, y) || DR.set.has(k)) return; DR.set.add(k); K.hover = [x, y]; const o0 = K.o[k]; if (K.tool === 'orka' && o0 && (o0.k === 'w' || o0.k === 'r')) akcja('usun', x, y); akcja(K.tool, x, y); }
 function stuk(sx, sy) {
   const [x, y] = tileAt(sx, sy); K.hover = [x, y]; pokazInfo([x, y], true); if (!inMap(x, y) || K.spect) return;
   if (K.tool === 'ziemia') { kupDzialke(Math.floor(x / CH), Math.floor(y / CH)); return; }
   if (K.tool === 'przesun') { const a = kotwica(x, y); if (a) { K.przen = Object.assign(a, { dx: 0, dy: 0 }); toast('✋ ' + a.n + ' – stuknij nowe miejsce albo przeciągnij'); return; }
     if (K.przen) { wyslij({ t: 'przenies', z: K.przen.z, x, y }); K.przen = null; } else toast('Stuknij budynek, zwierzę albo drzewo do przesunięcia'); return; }
+  // drzewo albo kamień: od razu ścinanie / rozbijanie, bez przełączania narzędzia
+  { const o0 = K.o[ix(x, y)]; if (o0 && (o0.k === 'w' || o0.k === 'r') && odblokK(x, y) && K.tool !== 'buduj' && K.tool !== 'usun') { akcja('usun', x, y); if (K.tool === 'orka') akcja('orka', x, y); toast(o0.k === 'w' ? '🪚 Ścinam drzewo' : '⛏️ Rozbijam kamień'); return; } }
   if (K.tool === 'orka' && K.g[ix(x, y)] === 1 && !K.o[ix(x, y)] && odblokK(x, y)) { menuSiewu(x, y); return; }
   if (K.tool !== 'chodz') { akcja(K.tool, x, y); return; }
   // 👣 – sprytne stuknięcie
@@ -1468,6 +1479,7 @@ function stuk(sx, sy) {
   if (o && o.k === 'b' && o.id === 'stragan') { panelStragan(); return; }
   if (!o && K.g[i] === 1) { menuSiewu(x, y); return; }
   if (o && ((o.k === 'c' && o.p >= 1) || (o.k === 't' && o.p >= 1 && o.f >= 1) || o.k === 'a' || (o.k === 'b' && o.id === 'ul' && o.p >= 1))) { akcja('zbierz', x, y); return; }
+  if (o && o.k === 'c' && o.p < 1 && !(o.w > 0)) { akcja('podlej', x, y); toast('💧 Podlewam'); return; }
   if (K.g[i] === 3) { akcja('lowi', x, y); return; }
   wyslij({ t: 'mv', x, y }); K.kol.clear(); K.follow = true;
 }
