@@ -74,6 +74,9 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 .prog i{display:block;height:100%;background:#7cc24a}
 #info{position:fixed;right:8px;top:48px;z-index:6;background:rgba(255,250,235,.92);border:2px solid #7a5a2e;border-radius:12px;padding:5px 9px;font-size:12px;max-width:220px;pointer-events:none}
 #net{font-size:12px}
+#joystick-wrapper{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);width:150px;z-index:6;touch-action:none}
+#joystick-zone{position:relative;width:150px;height:150px;background:rgba(0,0,0,0.15);border-radius:50%}
+#joystick-stick{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,0.8);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 4px 8px rgba(0,0,0,0.5);border:2px solid #333}
 .small{font-size:12px;color:#6b5a3a}
 </style>
 </head>
@@ -91,6 +94,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 <div id="bar" class="hid"></div>
 <div id="chatbox" class="hid"><div id="chatlog"></div><input id="chatin" class="hid" maxlength="120" placeholder="Napisz i Enter…"></div>
 <div id="toast"></div>
+<div id="joystick-wrapper" class="hid"><div id="joystick-zone"><div id="joystick-stick"></div></div></div>
 <div id="panel" class="panel hid"></div>
 <div id="srv" class="hid"></div>
 <div id="start">
@@ -125,7 +129,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F2.0';
+const WERSJA = 'F2.1';
 const N = 40, CH = 8, NCH = N / CH;            // mapa 40×40, działki 8×8 (5×5 działek)
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
 const KOLORY = ['#1E90FF', '#8E44AD', '#2E7D32', '#EF6C00', '#00838F', '#C2185B'];   // jak gracze w Drwalu
@@ -593,6 +597,12 @@ class Serwer {
       case 'mv': p.q = [['idz', m.x | 0, m.y | 0]]; p.path = []; break;
       case 'chat': { const s = String(m.s || '').replace(/[<>]/g, '').slice(0, 120); if (s) this.doWsz({ t: 'chat', n: p.n, c: p.c, s, id: p.id }); break; }
       case 'land': this.kupZiemie(p, m.cx | 0, m.cy | 0); break;
+      case 'poz': { const x = +m.x, y = +m.y; if (!isFinite(x) || !isFinite(y)) break;
+        const now = Date.now(), dtp = Math.min(2, (now - (p.pozAt || now - 250)) / 1000); p.pozAt = now;
+        if (p.q.length || p.path.length || p.act) { p.q = []; p.path = []; p.act = null; }
+        const d = Math.hypot(x - p.x, y - p.y), wolno = this.przejdz(Math.floor(x), Math.floor(y)) || !this.przejdz(Math.floor(p.x), Math.floor(p.y));
+        if (d <= SEK_RUCH * 1.25 * dtp + 0.7 && wolno && x > 0 && y > 0 && x < N && y < N) { if (d > 0.001) p.dir = Math.atan2(y - p.y, x - p.x); p.x = x; p.y = y; }
+        else conn.send({ t: 'kor', x: p.x, y: p.y }); break; }
       case 'ping': break;
     }
   }
@@ -1113,6 +1123,7 @@ function klatka() {
   if (!K.gotowe || !K.podglad || !renderer) return;
   if (K.spect && now - (K._sp || 0) < 180) return; K._sp = now;
   const t = now / 1000, se = sezonK(), wt = nowT();
+  if (window.ruchKlatka) ruchKlatka(dt);
   for (const p of K.pl.values()) { if (p.tx === undefined) continue; const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy); if (d > 4) { p.x = p.tx; p.y = p.ty; } else { const k = Math.min(1, dt * 10); p.x += dx * k; p.y += dy * k; } }
   if (se !== gSe || (K.meta && K.meta.land !== gLand)) { gSe = se; gLand = K.meta ? K.meta.land : ''; for (let i = 0; i < N * N; i++) malujPole(i, se); budujBrzegi(se); GPREV = K.g.slice(); przebudujPule(se); syncIndiv(se); K.ziemiaDo = null; poleDirty = false; }
   if (K.ziemiaDo || poleDirty) { let woda = false; if (K.ziemiaDo) for (const i of K.ziemiaDo) { malujPole(i, se); if (GPREV && (GPREV[i] === 3) !== (K.g[i] === 3)) woda = true; }
@@ -1145,14 +1156,15 @@ function obsluz(m) {
       W.o.forEach(([i, o]) => K.o[i] = o); ustawMeta(W.meta); ustawListe(W.pl);
       K.gotowe = true; odswiezZiemie(true); K.follow = true; $('start').classList.add('hid');
       ['top', 'bar', 'chatbox'].forEach(id => $(id).classList.remove('hid')); if (!K.spect) pasek();
-      K.cam.x = 19.5; K.cam.y = 20.5; break;
+      K.cam.x = 19.5; K.cam.y = 20.5; K.cam.z = VW < VH ? 1.0 : 1.6; break;
     }
     case 'T': { const tn = performance.now() / 1000; K.ziemiaDo = K.ziemiaDo || new Set();
       for (const [i, g, o] of m.c) { K.g[i] = g; K.o[i] = o; K.oT[i] = tn; K.ziemiaDo.add(i); K.kol.delete(i); }
       if (m.fx) for (const f of m.fx) K.fx.push({ x: f[0], y: f[1], s: f[2], k: f[3], t0: performance.now() }); break; }
     case 'M': ustawMeta(m.m); break;
-    case 'P': for (const [id, x, y, act, dir, q] of m.p) { let p = K.pl.get(id); if (!p) continue; p.tx = x / 100; p.ty = y / 100; if (p.x === undefined) { p.x = p.tx; p.y = p.ty; } p.act = act; p.q = q; if (id === K.id && !q) K.kol.clear(); } break;
+    case 'P': for (const [id, x, y, act, dir, q] of m.p) { let p = K.pl.get(id); if (!p) continue; if (!(id === K.id && performance.now() - (K.recznie || 0) < 700)) { p.tx = x / 100; p.ty = y / 100; } if (p.x === undefined) { p.x = p.tx; p.y = p.ty; } p.act = act; p.q = q; if (id === K.id && !q) K.kol.clear(); } break;
     case 'pl': ustawListe(m.l); break;
+    case 'kor': { const p = K.pl.get(K.id); if (p) { p.x = p.tx = m.x; p.y = p.ty = m.y; } K.recznie = 0; break; }
     case 'info': toast(m.s, m.big); break;
     case 'chat': { const p = K.pl.get(m.id); if (p) { p.say = m.s; p.sayT = performance.now(); } dopiszCzat(m); break; }
     case 'err': if (/Inna wersja/.test(m.s) && /^https?:/.test(location.protocol) && !sessionStorage.getItem('farma_odsw')) { try { sessionStorage.setItem('farma_odsw', '1'); } catch (e) {} setTimeout(() => location.href = location.pathname + '?t=' + Date.now(), 1500); }
@@ -1226,6 +1238,21 @@ function panelMenu() {
 }
 function wczytajPlik() { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.onchange = () => { const r = new FileReader(); r.onload = () => { try { const W = JSON.parse(r.result); if (!W || !W.g || !W.o) throw 0; if (confirm('Wczytać ten zapis? Obecny świat trafi do kopii zapasowej.')) { SRV.zastap(W); toast('Wczytano zapis'); } } catch (e) { alert('To nie jest zapis Farmy Razem.'); } }; r.readAsText(f.files[0]); }; f.click(); }
 
+function menuSiewu(x, y) {
+  const lv = K.meta ? K.meta.lv : 1, se = sezonK(), m = K.meta ? K.meta.money : 0;
+  const kafel = (id, d, opis, ok) => '<div class="it' + (ok ? '' : ' lock') + (id === K.item.siej ? ' sel' : '') + '" data-id="' + id + '"><span class="ic">' + d.e + '</span><b>' + d.n + '</b><br>' + opis + '</div>';
+  let h = '<h2>🌱 Co sadzimy? <button class="x">✕</button></h2><div class="grid">';
+  for (const [id, u] of Object.entries(UPRAWY)) { const ok = u.L <= lv && u.s.includes(se); h += kafel(id, u, (u.L > lv ? '🔒 poz. ' + u.L : !u.s.includes(se) ? '⛔ nie ta pora ' + sezony(u.s) : '⏱ ' + czas(u.t)) + '<br>💰 ' + u.k + ' → ' + u.c, ok); }
+  h += '</div><div class="small" style="margin:8px 0 4px"><b>🌳 Drzewka owocowe</b></div><div class="grid">';
+  for (const [id, d] of Object.entries(DRZEWA)) h += kafel(id, d, (d.L > lv ? '🔒 poz. ' + d.L : 'owoce co ' + czas(d.f)) + '<br>💰 ' + d.k, d.L <= lv);
+  h += '</div><div class="small" style="margin-top:6px">Kasa wspólna: ' + fmt(m) + ' 💰. Wybrane nasiona zostają też pod przyciskiem 🌱 – możesz siać przeciągając po polach.</div>';
+  otworz(h, 'siew');
+  $('panel').querySelectorAll('.it').forEach(e => e.onclick = () => { const id = e.dataset.id;
+    if (e.classList.contains('lock')) { const u = UPRAWY[id] || DRZEWA[id]; toast(u.L > lv ? 'Odblokujesz na poziomie ' + u.L : u.n + ' nie sieje się w porze ' + SEZ[se].toLowerCase()); return; }
+    if (UPRAWY[id]) { K.item.siej = id; akcja('siej', x, y); } else { const b = K.item.buduj; K.item.buduj = id; akcja('buduj', x, y); K.item.buduj = b; }
+    zamknij(); pasek(); });
+}
+
 // ---------- dotyk i mysz ----------
 const PT = new Map(); let DR = null, PINCH = null;
 function tileAt(sx, sy) { const [a, b] = s2t(sx, sy); return [Math.floor(a), Math.floor(b)]; }
@@ -1253,10 +1280,12 @@ function maluj(sx, sy) { const [x, y] = tileAt(sx, sy); const k = ix(x, y); if (
 function stuk(sx, sy) {
   const [x, y] = tileAt(sx, sy); K.hover = [x, y]; pokazInfo([x, y], true); if (!inMap(x, y) || K.spect) return;
   if (K.tool === 'ziemia') { kupDzialke(Math.floor(x / CH), Math.floor(y / CH)); return; }
+  if (K.tool === 'orka' && K.g[ix(x, y)] === 1 && !K.o[ix(x, y)] && odblokK(x, y)) { menuSiewu(x, y); return; }
   if (K.tool !== 'chodz') { akcja(K.tool, x, y); return; }
   // 👣 – sprytne stuknięcie
   const i = ix(x, y); let o = K.o[i]; if (o && o.k === 'x') o = K.o[o.a];
   if (!odblokK(x, y)) { kupDzialke(Math.floor(x / CH), Math.floor(y / CH)); return; }
+  if (!o && K.g[i] === 1) { menuSiewu(x, y); return; }
   if (o && ((o.k === 'c' && o.p >= 1) || (o.k === 't' && o.p >= 1 && o.f >= 1) || o.k === 'a' || (o.k === 'b' && o.id === 'ul' && o.p >= 1))) { akcja('zbierz', x, y); return; }
   if (K.g[i] === 3) { akcja('lowi', x, y); return; }
   wyslij({ t: 'mv', x, y }); K.kol.clear(); K.follow = true;
@@ -1287,8 +1316,44 @@ addEventListener('keydown', e => {
   if (!K.gotowe || e.target.tagName === 'INPUT') return;
   const n = parseInt(e.key, 10); if (n >= 1 && n <= NARZ.length) { K.tool = NARZ[n - 1][0]; pasek(); }
   if (e.key === 'Escape') zamknij(); if (e.key === 'Enter') { const c = $('chatin'); c.classList.remove('hid'); c.focus(); e.preventDefault(); }
-  if (e.key === 'ArrowLeft' || e.key === 'a') przesunPx(-60, 0); if (e.key === 'ArrowRight' || e.key === 'd') przesunPx(60, 0); if (e.key === 'ArrowUp' || e.key === 'w') przesunPx(0, -60); if (e.key === 'ArrowDown' || e.key === 's') przesunPx(0, 60);
 });
+// ===================== §KLIENT – ruch: strzałki (komputer) i joystick (telefon) jak w Drwalu =====================
+const RUCH = { kx: 0, ky: 0, jx: 0, jy: 0, klaw: new Set(), wysl: 0, szedl: false };
+const przejdzK = (x, y) => { if (!odblokK(x, y)) return false; const i = ix(x, y); if (K.g[i] === 3) return false; const o = K.o[i]; if (!o) return true; if (o.k === 'c') return true; if (o.k === 'b') return !BUDY[o.id].sol; return false; };
+const KLAW = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] };
+addEventListener('keydown', e => { if (!K.gotowe || e.target.tagName === 'INPUT' || !KLAW[e.key]) return; RUCH.klaw.add(e.key); e.preventDefault(); });
+addEventListener('keyup', e => RUCH.klaw.delete(e.key));
+addEventListener('blur', () => RUCH.klaw.clear());
+function ruchKlatka(dt) {
+  let sx = 0, sy = 0; for (const k of RUCH.klaw) { sx += KLAW[k][0]; sy += KLAW[k][1]; }
+  if (!sx && !sy) { sx = RUCH.jx; sy = RUCH.jy; }
+  const L = Math.hypot(sx, sy), ja = K.pl.get(K.id);
+  if (!ja || ja.x === undefined || K.spect) return;
+  if (L < 0.15) { if (RUCH.szedl) { RUCH.szedl = false; wyslij({ t: 'poz', x: +ja.x.toFixed(3), y: +ja.y.toFixed(3) }); } return; }
+  const sila = Math.min(1, L), nx = sx / L, ny = sy / L;
+  // ekran → pola (kamera izometryczna): w prawo = (+1,-1), w dół = (+1,+1)
+  let dx = (nx + ny) / Math.SQRT2, dy = (ny - nx) / Math.SQRT2;
+  const v = SEK_RUCH * sila * dt, r = 0.28;
+  const wolne = (x, y) => przejdzK(Math.floor(x - r), Math.floor(y - r)) && przejdzK(Math.floor(x + r), Math.floor(y - r)) && przejdzK(Math.floor(x - r), Math.floor(y + r)) && przejdzK(Math.floor(x + r), Math.floor(y + r));
+  const stoiZle = !przejdzK(Math.floor(ja.x), Math.floor(ja.y));
+  let x = ja.x, y = ja.y;
+  if (stoiZle || wolne(x + dx * v, y)) x += dx * v;
+  if (stoiZle || wolne(x, y + dy * v)) y += dy * v;
+  x = clamp(x, 0.3, N - 0.3); y = clamp(y, 0.3, N - 0.3);
+  ja.x = ja.tx = x; ja.y = ja.ty = y; K.recznie = performance.now(); K.follow = true; RUCH.szedl = true; K.kol.clear();
+  if (performance.now() - RUCH.wysl > 80) { RUCH.wysl = performance.now(); wyslij({ t: 'poz', x: +x.toFixed(3), y: +y.toFixed(3) }); }
+}
+// joystick jak w Drwalu (na telefonie)
+(function () {
+  const dotyk = ('ontouchstart' in window) || navigator.maxTouchPoints > 0; if (!dotyk) return;
+  const wr = $('joystick-wrapper'), zone = $('joystick-zone'), stick = $('joystick-stick'), maxDist = 35; let aktywny = null, cx = 0, cy = 0;
+  const pokaz = setInterval(() => { if (K.gotowe && !K.spect) { wr.classList.remove('hid'); clearInterval(pokaz); } }, 500);
+  const ruch = (px, py) => { let dx = px - cx, dy = py - cy; const d = Math.hypot(dx, dy); if (d > maxDist) { dx = dx / d * maxDist; dy = dy / d * maxDist; } stick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`; RUCH.jx = dx / maxDist; RUCH.jy = dy / maxDist; };
+  const reset = () => { aktywny = null; stick.style.transform = 'translate(-50%, -50%)'; RUCH.jx = 0; RUCH.jy = 0; };
+  zone.addEventListener('pointerdown', e => { aktywny = e.pointerId; const r = zone.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; try { zone.setPointerCapture(e.pointerId); } catch (er) {} ruch(e.clientX, e.clientY); e.preventDefault(); e.stopPropagation(); });
+  zone.addEventListener('pointermove', e => { if (e.pointerId === aktywny) { ruch(e.clientX, e.clientY); e.preventDefault(); } });
+  zone.addEventListener('pointerup', e => { if (e.pointerId === aktywny) reset(); }); zone.addEventListener('pointercancel', reset);
+})();
 
 // ===================== §START =====================
 const Q = new URLSearchParams(location.search);
