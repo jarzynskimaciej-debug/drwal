@@ -66,7 +66,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 .colors{display:flex;gap:6px;margin:4px 0 8px}
 .col{width:34px;height:34px;border-radius:50%;border:3px solid #fff;cursor:pointer;box-shadow:0 0 0 2px #7a5a2e}
 .col.on{box-shadow:0 0 0 4px #e0a000}
-#srv{position:fixed;left:8px;top:8px;z-index:25;background:rgba(255,247,226,.96);border:3px solid #7a5a2e;border-radius:14px;padding:10px 12px;width:min(380px,94vw);font-size:13px;max-height:94vh;overflow:auto;touch-action:pan-y}
+#srv{position:fixed;left:8px;top:62px;z-index:25;background:rgba(255,247,226,.96);border:3px solid #7a5a2e;border-radius:14px;padding:10px 12px;width:min(380px,94vw);font-size:13px;max-height:calc(100vh - 72px);overflow:auto;touch-action:pan-y}
 #srv h3{margin:0 0 6px;color:#5b4220}
 #srv td{padding:1px 6px 1px 0;vertical-align:top}
 .ord{border:2px solid #b89a63;border-radius:12px;background:#fffdf5;padding:8px;margin:5px 0;display:flex;gap:8px;align-items:center}
@@ -109,6 +109,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
   <div class="cols"><button class="btn g" id="sJoin">▶ Dołącz</button><button class="btn" id="sHost">🏡 Załóż świat tutaj</button></div>
   <button id="sPwa" class="btn g hid" style="display:block;width:100%">📲 Zainstaluj grę na telefonie (bez APK)</button>
   <a id="sApk" class="btn w hid" href="FarmaRazem.apk" style="display:block;text-align:center;text-decoration:none">📱 Pobierz aplikację na Androida (APK)</a>
+  <div class="small" id="sWer" style="text-align:right;margin-top:4px"></div>
   <div class="small" id="sMsg" style="margin-top:6px">Serwer na laptopie: plik „Farma SERWER.bat” (światy FARMA, FARMA2, FARMA3). „Załóż świat tutaj” – świat w tej przeglądarce, inni wchodzą Twoim kodem.</div>
  </div>
 </div>
@@ -132,7 +133,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F4.0';
+const WERSJA = 'F4.1';
 const N = 40, CH = 8, NCH = N / CH;            // mapa 40×40, działki 8×8 (5×5 działek)
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
 const KOLORY = ['#1E90FF', '#8E44AD', '#2E7D32', '#EF6C00', '#00838F', '#C2185B', '#F4C20D'];   // jak gracze w Drwalu
@@ -1513,7 +1514,7 @@ function gora() {
   const doKonca = m.S - (t % m.S);
   $('pSeason').textContent = SEZ_IC[se] + ' ' + SEZ[se] + ' · dzień ' + dzien + ' · ' + godzina(t) + ' ' + poz; $('pSeason').title = 'Do końca pory roku: ' + czas(doKonca);
   const via = K.conn ? (K.conn.via || '') : ''; const cisza = performance.now() - (K.lastMsg || 0) > 8000;
-  $('pNet').textContent = (cisza ? '⚠️' : '🌐') + ' ' + (K.kod || '') + (via ? ' · ' + via : '');
+  $('pNet').textContent = (cisza ? '⚠️' : '🌐') + ' ' + (K.kod || '') + (via ? ' · ' + via : '') + ' · ' + WERSJA;
 }
 setInterval(gora, 1000);
 // ---------- pasek narzędzi ----------
@@ -1772,6 +1773,7 @@ function zalozSwiat(kod, slot) {
   return srv;
 }
 function startEkran() {
+  $('sWer').textContent = 'Wersja gry: ' + WERSJA;
   $('sName').value = LS.get('farma_name', ''); $('sCode').value = LS.get('farma_kod', 'FARMA');
   let kol = +LS.get('farma_kolor', '0');
   const rys = () => { $('sColors').innerHTML = KOLORY.map((k, i) => '<span class="col' + (i === kol ? ' on' : '') + '" data-i="' + i + '" style="background:' + k + '"></span>').join(''); $('sColors').querySelectorAll('.col').forEach(e => e.onclick = () => { kol = +e.dataset.i; rys(); }); };
@@ -1796,6 +1798,7 @@ function trybSerwera() {
   const rys = () => {
     const W = srv.W, se = srv.sezon(), gr = [...srv.gr.values()];
     el.innerHTML = '<h3>🖥️ Serwer Farmy – kod <span style="font-size:20px">' + kod + '</span> (zapis ' + slot + ')</h3><table>' +
+      '<tr><td>Wersja gry</td><td><b>' + WERSJA + '</b>' + (K.verNet ? (K.verNet === WERSJA ? ' ✅ aktualna' : ' → na GitHubie ' + esc(K.verNet) + ' (zaraz się zaktualizuje)') : '') + '</td></tr>' +
       '<tr><td>Bezpośrednio (P2P)</td><td><b>' + esc(Net.st.p2p) + '</b></td></tr><tr><td>Przekaźnik</td><td><b>' + esc(Relay.summary()) + '</b></td></tr>' +
       '<tr><td>Gracze</td><td><b>' + gr.length + '/6</b> ' + gr.map(p => '<span style="color:' + KOLORY[p.c] + '">●</span>' + esc(p.n) + ' <span class="small">' + esc(p.via) + '</span>').join(', ') + '</td></tr>' +
       '<tr><td>Kasa</td><td><b>' + fmt(W.money) + ' 💰</b> · poziom ' + W.lv + '</td></tr><tr><td>Pora roku</td><td>' + SEZ_IC[se] + ' ' + SEZ[se] + ', dzień ' + (Math.floor(W.t / 600) + 1) + ', ' + ({ slonce: '☀️', deszcz: '🌧️', snieg: '🌨️' }[W.poz.typ] || '') + '</td></tr>' +
@@ -1813,13 +1816,14 @@ function trybSerwera() {
   };
   rys(); setInterval(() => { if (!el.contains(document.activeElement)) rys(); }, 2000);
   // samo-aktualizacja jak w Drwalu: nowa wersja na GitHubie → zapis i przeładowanie
-  if (/^https?:/.test(location.protocol)) setInterval(() => {
+  const spr = () => {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
-      if (!j || !j.v || j.v === WERSJA) return;
+      if (j && j.v) K.verNet = j.v; if (!j || !j.v || j.v === WERSJA) return;
       srv.zapisz(true); srv.doWsz({ t: 'info', s: '🔄 Serwer przechodzi na nową wersję gry – za chwilę odśwież', big: 1 });
       setTimeout(() => { location.href = location.pathname + '?serwer&kod=' + kod + '&slot=' + slot + '&v=' + encodeURIComponent(j.v); }, 2500);
     }).catch(() => {});
-  }, 180000);
+  };
+  if (/^https?:/.test(location.protocol)) { setTimeout(spr, 4000); setInterval(spr, 180000); }
 }
 if (/Android/i.test(navigator.userAgent) && !/FarmaRazemApp/.test(navigator.userAgent) && /^https?:/.test(location.protocol)) $('sApk').classList.remove('hid');
 // instalacja jako aplikacja przez Chrome (omija blokadę nieznanych aplikacji na Samsungu)
