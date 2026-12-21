@@ -90,6 +90,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
  <span class="pill" id="pSeason">🌱</span>
  <span class="pill" id="pNet" title="Połączenie">🌐</span>
  <span class="pill" id="plist"></span>
+ <span class="pill hid" id="pNowa" style="background:#ffd76a;cursor:pointer"></span>
  <span class="pill" id="pZegar" style="margin-left:auto;font-size:16px;font-variant-numeric:tabular-nums">🕐 --:--</span>
 </div>
 <div id="info" class="hid"></div>
@@ -134,7 +135,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F4.2';
+const WERSJA = 'F4.3';
 const N = 40, CH = 8, NCH = N / CH;            // mapa 40×40, działki 8×8 (5×5 działek)
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
 const KOLORY = ['#1E90FF', '#8E44AD', '#2E7D32', '#EF6C00', '#00838F', '#C2185B', '#F4C20D'];   // jak gracze w Drwalu
@@ -1584,12 +1585,13 @@ function panelMenu() {
   const lista = [...K.pl.values()].map(p => '<div><span class="pdot" style="display:inline-block;background:' + KOLORY[p.c] + '">' + esc((p.n || '?')[0]) + '</span> ' + esc(p.n || '') + (p.id === K.id ? ' (Ty)' : '') + ' <span class="small">' + esc(p.via || '') + '</span></div>').join('');
   otworz('<h2>⚙️ Menu <button class="x">✕</button></h2><div><b>Świat:</b> ' + esc(K.kod) + ' · połączenie: ' + esc(K.conn ? K.conn.via || '' : '') + ' · wersja ' + WERSJA + '</div><div style="margin:6px 0"><b>Gracze (' + K.pl.size + '/6):</b>' + lista + '</div>' +
     (window.SRV ? '<div class="row"><button class="btn g" id="mSave">💾 Zapisz</button><button class="btn" id="mExp">⬇️ Pobierz zapis</button><button class="btn w" id="mImp">⬆️ Wczytaj zapis</button></div>' : '') +
-    '<div class="row" style="margin-top:6px"><button class="btn w" id="mPrz">✋ Przesuwanie (jak w Drwalu)</button></div>' +
+    '<div class="row" style="margin-top:6px"><button class="btn w" id="mPrz">✋ Przesuwanie (jak w Drwalu)</button><button class="btn g" id="mOdsw">🔄 Odśwież grę</button></div>' +
     '<div style="margin-top:8px;padding:8px;border:2px dashed #b89a63;border-radius:12px"><b>🧙 Tryb boga</b><div class="row"><button class="btn g" id="gKasa">+1000 💰</button><button class="btn" id="gRos">⚡ Wszystko urośnie teraz</button></div>' +
     '<label>Tempo rośnięcia (wszystkie rośliny, drzewa, zwierzęta): ×<span id="gTv">' + ((K.meta && K.meta.tempo) || 1) + '</span></label><input type="range" id="gT" min="1" max="20" step="1" value="' + ((K.meta && K.meta.tempo) || 1) + '" style="padding:0"></div>' +
     '<div class="small" style="margin-top:6px"><b>Sterowanie:</b> strzałki lub W A S D (na telefonie joystick) – chodzenie. wybierz narzędzie i stuknij pole albo przeciągnij po wielu polach (postać sama tam dojdzie). 👣 Chodź: stuknięcie = idź / zbierz / nakarm / łów. Przesuwanie mapy: 👣 i przeciąganie, dwa palce, prawy przycisk myszy. Przybliżanie: kółko myszy lub szczypanie. Klawisze 1–8 = narzędzia.<br><b>Rośliny:</b> podlane rosną 3× szybciej (deszcz i zraszacz podlewają same). Poza swoją porą rosną wolniej. Zimą drzewa i pszczoły odpoczywają.</div>' +
     '<div class="row" style="margin-top:6px"><button class="btn r" id="mOut">🚪 Wyjdź do menu</button></div>', 'menu');
   $('mOut').onclick = () => location.href = location.pathname + (K.testQ || '');
+  $('mOdsw').onclick = odswiezGre;
   $('mPrz').onclick = () => { K.tool = 'przesun'; K.przen = null; zamknij(); pasek(); toast('✋ Przeciągnij budynek, zwierzę lub drzewo w nowe miejsce – albo stuknij je, a potem nowe miejsce'); };
   $('gKasa').onclick = () => wyslij({ t: 'bog', a: 'kasa' }); $('gRos').onclick = () => { wyslij({ t: 'bog', a: 'urosnij' }); zamknij(); };
   $('gT').oninput = e => { $('gTv').textContent = e.target.value; }; $('gT').onchange = e => { wyslij({ t: 'bog', a: 'tempo', v: +e.target.value }); toast('🧙 Tempo rośnięcia ×' + e.target.value); };
@@ -1815,13 +1817,14 @@ function trybSerwera() {
       '<tr><td>Ostatni zapis</td><td>' + (srv.lastSave ? new Date(srv.lastSave).toLocaleTimeString('pl-PL') : '–') + '</td></tr></table>' +
       '<div style="margin:6px 0"><label>Długość pory roku</label><select id="vS">' + [[600, '10 min'], [1200, '20 min'], [2400, '40 min'], [3600, '1 h'], [21600, '6 h'], [86400, '1 dzień']].map(([v, n]) => '<option value="' + v + '"' + (W.ust.S === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
       '<label><input type="checkbox" id="vOff" style="width:auto"' + (W.ust.off ? ' checked' : '') + '> rośliny rosną, gdy serwer wyłączony (do 24 h)</label></div>' +
-      '<div class="row"><button class="btn g" id="vSave">💾 Zapisz</button><button class="btn" id="vExp">⬇️ Pobierz zapis</button><button class="btn w" id="vImp">⬆️ Wczytaj</button><button class="btn w" id="vPod">' + (K.podglad ? '🙈 Ukryj podgląd' : '👁️ Podgląd') + '</button><button class="btn r" id="vNew">🆕 Nowy świat</button></div>' +
+      '<div class="row"><button class="btn g" id="vSave">💾 Zapisz</button><button class="btn" id="vExp">⬇️ Pobierz zapis</button><button class="btn w" id="vImp">⬆️ Wczytaj</button><button class="btn w" id="vPod">' + (K.podglad ? '🙈 Ukryj podgląd' : '👁️ Podgląd') + '</button><button class="btn r" id="vNew">🆕 Nowy świat</button><button class="btn g" id="vAkt">🔄 Aktualizuj teraz</button></div>' +
       '<div class="small">Zostaw to okno otwarte. Gracze: otwórz grę, wpisz kod <b>' + kod + '</b> i „Dołącz”. Świat zapisuje się sam co 20 s.</div>' +
       '<div class="small" style="margin-top:4px">' + srv.events.slice(-5).map(e => esc(e.t === 'chat' ? e.n + ': ' + e.s : e.s)).join('<br>') + '</div>';
     $('vS').onchange = e => { const v = +e.target.value, t = W.t, S0 = W.ust.S, y = Math.floor(t / (4 * S0)), f = (t % S0) / S0, se0 = Math.floor(t / S0) % 4, d = (y * 4 + se0 + f) * v - t; W.ust.S = v; W.t += d; W.poz.do += d; W.orders.forEach(z => { z.do += d; if (z.ok) z.ok += d; }); srv.metaDirty = true; srv.save_dirty = true; };
     $('vOff').onchange = e => { W.ust.off = e.target.checked ? 1 : 0; srv.save_dirty = true; };
     $('vSave').onclick = () => { srv.zapisz(true); rys(); }; $('vExp').onclick = () => srv.pobierzZapis(); $('vImp').onclick = wczytajPlik;
     $('vPod').onclick = () => { K.podglad = !K.podglad; if (!K.podglad) { octx.clearRect(0, 0, ov.width, ov.height); renderer && renderer.clear(); } rys(); };
+    $('vAkt').onclick = () => { srv.zapisz(true); el.querySelector('#vAkt').textContent = '⏳ Pobieram najnowszą…'; setTimeout(() => { location.href = location.pathname + '?serwer&kod=' + kod + '&slot=' + slot + '&t=' + Date.now(); }, 400); };
     $('vNew').onclick = () => { if (confirm('Na pewno nowy świat? Obecny trafi do kopii zapasowej (i możesz go wcześniej pobrać).')) { srv.zastap(null); rys(); } };
   };
   rys(); setInterval(() => { if (!el.contains(document.activeElement)) rys(); }, 2000);
@@ -1833,7 +1836,7 @@ function trybSerwera() {
       setTimeout(() => { location.href = location.pathname + '?serwer&kod=' + kod + '&slot=' + slot + '&v=' + encodeURIComponent(j.v); }, 2500);
     }).catch(() => {});
   };
-  if (/^https?:/.test(location.protocol)) { setTimeout(spr, 4000); setInterval(spr, 180000); }
+  if (/^https?:/.test(location.protocol)) { setTimeout(spr, 4000); setInterval(spr, 60000); }
 }
 if (/Android/i.test(navigator.userAgent) && !/FarmaRazemApp/.test(navigator.userAgent) && /^https?:/.test(location.protocol)) $('sApk').classList.remove('hid');
 // instalacja jako aplikacja przez Chrome (omija blokadę nieznanych aplikacji na Samsungu)
@@ -1841,6 +1844,10 @@ let PWA = null;
 if ('serviceWorker' in navigator && /^https:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA = e; $('sPwa').classList.remove('hid'); });
 $('sPwa').onclick = () => { if (!PWA) return; PWA.prompt(); PWA.userChoice.finally(() => { PWA = null; $('sPwa').classList.add('hid'); }); };
+function odswiezGre() { const q = K.kod ? '?dolacz=' + encodeURIComponent(K.kod) + '&t=' + Date.now() : '?t=' + Date.now(); location.href = location.pathname + q; }
+if (!Q.has('serwer') && /^https?:/.test(location.protocol)) { const sprK = () => fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+    if (j && j.v && j.v !== WERSJA) { const e = $('pNowa'); e.textContent = '🔄 Nowa wersja ' + j.v + ' – stuknij'; e.classList.remove('hid'); e.onclick = odswiezGre; } }).catch(() => {});
+  setTimeout(sprK, 15000); setInterval(sprK, 90000); }
 if (Q.has('serwer')) trybSerwera(); else {
   startEkran();
   const jc = (location.search.match(/[?&]dolacz=([A-Za-z0-9]{3,8})/) || [])[1];   // link jak w Drwalu: ?dolacz=FARMA
