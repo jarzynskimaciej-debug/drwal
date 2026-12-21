@@ -135,7 +135,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F4.3';
+const WERSJA = 'F4.4';
 const N = 40, CH = 8, NCH = N / CH;            // mapa 40×40, działki 8×8 (5×5 działek)
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
 const KOLORY = ['#1E90FF', '#8E44AD', '#2E7D32', '#EF6C00', '#00838F', '#C2185B', '#F4C20D'];   // jak gracze w Drwalu
@@ -475,7 +475,7 @@ class Serwer {
   nowy(seed) {
     const R = rng(seed * 7919 + 13), g = new Array(N * N).fill(0), o = new Array(N * N).fill(null);
     const staw = (cx, cy, r) => { for (let y = Math.floor(cy - r - 1); y <= Math.ceil(cy + r + 1); y++) for (let x = Math.floor(cx - r - 1); x <= Math.ceil(cx + r + 1); x++) { if (!inMap(x, y)) continue; const d = Math.hypot(x - cx, (y - cy) * 1.15) + R() * 0.6; if (d < r) g[ix(x, y)] = 3; else if (d < r + 1.1 && g[ix(x, y)] !== 3) g[ix(x, y)] = 4; } };
-    staw(27, 21, 2.2); staw(34, 34, 3.6); staw(6, 9, 2.8); staw(12, 30, 2);
+    staw(27, 23, 2.2); staw(34, 34, 3.6); staw(6, 9, 2.8); staw(12, 30, 2);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const i = ix(x, y); if (g[i] === 3) continue;
       const wC = x >= 15 && x <= 24 && y >= 15 && y <= 24, r = R();
@@ -504,6 +504,10 @@ class Serwer {
   migruj() { // droga przez całą mapę i stragan przy domu (także w starych zapisach)
     const W = this.W;
     for (let x = 0; x < N; x++) { const i = ix(x, DROGA_Y), o = W.o[i]; if (o && (o.k === 'w' || o.k === 'r')) W.o[i] = null; if (!W.o[i]) W.g[i] = 2; }
+    if ((W.mig | 0) < 2) { W.mig = 2; // staw przy drodze przesunięty niżej (wcześniej droga go ucinała)
+      for (let y = 17; y <= 26; y++) for (let x = 23; x <= 32; x++) { const i = ix(x, y); if (y !== DROGA_Y && !W.o[i] && (W.g[i] === 3 || W.g[i] === 4)) W.g[i] = 0; }
+      const cx = 27, cy = 23, r = 2.2; for (let y = cy - 4; y <= cy + 4; y++) for (let x = cx - 4; x <= cx + 4; x++) { if (!inMap(x, y) || y <= DROGA_Y + 1) continue; const i = ix(x, y); if (W.o[i]) continue;
+        const d = Math.hypot(x - cx, (y - cy) * 1.15) + ((x * 7 + y * 13) % 5) * 0.12; if (d < r) W.g[i] = 3; else if (d < r + 1.1 && W.g[i] !== 3) W.g[i] = 4; } }
     if (!W.o.some(o => o && o.k === 'b' && o.id === 'stragan')) for (const [x, y] of [[20, 18], [21, 18], [22, 18], [23, 18], [16, 18], [15, 18], [20, 20], [21, 20], [23, 20]]) { if (!W.o[ix(x, y)] && W.g[ix(x, y)] !== 3) { this.postaw('stragan', x, y, true); break; } }
   }
   ser() {
@@ -1151,10 +1155,10 @@ function przebudujPule(se) {
   for (let i = 0; i < N * N; i++) { const o = K.o[i], x = i % N, y = (i / N) | 0, cx = (x + 0.5) * T3, cz = (y + 0.5) * T3, h = (i * 2654435761) >>> 0;
     if (K.g[i] === 1) { const mok = o && o.k === 'c' && o.w > 0 && o.p < 1; mok ? pulaDodaj('rolaM', ROLA_MOKRA, 0, cx, cz) : pulaDodaj('rola' + (se === 3 ? 'Z' : ''), ZIEMIA_ROLA(se), 0, cx, cz); }
     if (!o) continue;
-    if (o.k === 'c' && UPRAWY[o.id]) { const st = Math.min(3, Math.floor(o.p * 4)), got = o.p >= 1; pulaDodaj('c|' + o.id + '|' + st + '|' + (got ? 1 : 0), () => czesciUprawy(o.id, st, got), 0, cx, cz, (h % 4) * Math.PI / 2); }
+    if (o.k === 'c' && UPRAWY[o.id]) { const st = Math.min(3, Math.floor(o.p * 4)), got = o.p >= 1; pulaDodaj('c|' + o.id + '|' + st + '|' + (got ? 1 : 0), () => czesciUprawy(o.id, st, got), 0, cx, cz, (h % 4) * Math.PI / 2, skalaRosnij(i, o), i); }
     else if (o.k === 'w') { const t = o.v | 0; pulaDodaj('w|' + t + '|' + se, () => czesciDrzewa(t, se), 1, cx, cz, (h % 628) / 100, 0.9 + (h % 30) / 100, i); }
     else if (o.k === 'r') pulaDodaj('r', KAMIEN, 1, cx, cz, (h % 628) / 100, 0.8 + (h % 40) / 100);
-    else if (o.k === 't' && DRZEWA[o.id]) { const ml2 = o.p < 1, ow = !ml2 && o.f >= 1 && se !== 3, sk = ml2 ? 0.35 + Math.round(o.p * 4) / 4 * 0.5 : 1; pulaDodaj('t|' + o.id + '|' + se + '|' + (ow ? 1 : 0) + '|' + (ml2 ? 1 : 0), () => czesciOwocowego(o.id, se, ow, ml2), 1, cx, cz, (h % 628) / 100, sk, i); }
+    else if (o.k === 't' && DRZEWA[o.id]) { const ml2 = o.p < 1, ow = !ml2 && o.f >= 1 && se !== 3, sk = skalaRosnij(i, o); pulaDodaj('t|' + o.id + '|' + se + '|' + (ow ? 1 : 0) + '|' + (ml2 ? 1 : 0), () => czesciOwocowego(o.id, se, ow, ml2), 1, cx, cz, (h % 628) / 100, sk, i); }
   }
   for (const k in INSTP) delete INSTP[k]; plotyDoPuli(); pulaKoniec();
 }
@@ -1255,6 +1259,7 @@ function syncGracze(now, dt) {
     if (!c) { const rig = createPlayerRig(p.c); rig.mesh.rotation.order = 'YXZ'; rig.group.scale.setScalar(0.8); [rig.saw, rig.sickle, rig.pickaxe, rig.can, rig.rod].forEach(q => { rig.group.remove(q); q.position.y -= 0.75; rig.mesh.add(q); }); const lab = makeLabelSprite(p.n || '?', p.id === K.id ? '#ffe066' : (PLAYER_LOOKS[p.c] || PLAYER_LOOKS[0]).label); lab.position.y = 3.3; rig.group.add(lab); scene.add(rig.group); c = { rig, swing: 0, c: p.c, n: p.n, face: 0, px: p.x, py: p.y }; RIGI.set(p.id, c); }
     const dx = p.x - c.px, dy = p.y - c.py, v = Math.hypot(dx, dy) / Math.max(dt, 0.001); c.px = p.x; c.py = p.y;
     c.moving = v > 0.4; if (c.moving) c.face = Math.atan2(dx, dy);
+    if (p.act && p.cel >= 0 && !c.moving) { const fx = p.cel % N + 0.5 - p.x, fy = ((p.cel / N) | 0) + 0.5 - p.y; if (Math.hypot(fx, fy) > 0.05) c.face = Math.atan2(fx, fy); }   // przodem do środka pola, na którym pracuje
     const r = c.rig; r.group.position.set(p.x * T3, 0, p.y * T3);
     let d = c.face - r.mesh.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); r.mesh.rotation.y += d * Math.min(1, dt * 14);
     const n = p.act ? NARZ[p.act - 1][0] : '';
@@ -1367,7 +1372,7 @@ function klatka() {
   NIEBO.setHex(se === 3 ? 0xc9d8e4 : 0x9ED8F5).lerp(NOC, ciem / 0.55 * 0.85); scene.background = NIEBO;
   sun.intensity = 0.8 * (1 - ciem * 1.45); hemi.intensity = 0.62 * (1 - ciem * 0.8); hemi.color.setHex(noc ? 0x9fb4ff : 0xEAF6FF);
   WODA.material.color.setHex(se === 3 ? 0xb9dcf0 : 0x3f97d6); WODA.position.y = -0.28 + Math.sin(t * 1.3) * 0.02;
-  syncGracze(t, dt); syncMieszkancy(t, dt); animujObiekty(t, dt, noc); drzewaDrza(t); slady(now, dt, se === 3); chmurkaStraganu(); znaczniki(); ustawKamere();
+  syncGracze(t, dt); syncMieszkancy(t, dt); animujObiekty(t, dt, noc); drzewaDrza(t); slady(now, dt, se === 3); chmurkaStraganu(); upadkiKlatka(dt); rosnijKlatka(now); znaczniki(); ustawKamere();
   renderer.render(scene, camera); nakladka(now, dt, t);
 }
 init3D(); requestAnimationFrame(klatka);
@@ -1480,6 +1485,52 @@ function chmurkaStraganu() {
   CHMURKA = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); CHMURKA.scale.set(7, 1.75, 1); CHMURKA.position.y = 4.2; CHMURKA.renderOrder = 997; st.obj.g.add(CHMURKA);
 }
 
+// ===== efekty z Drwala: upadek ściętego drzewa (obrót do ziemi, pień) i płynne rośnięcie =====
+const UPADKI = [], POPY = new Map();
+function upadek(i, o) {
+  const se = sezonK(), x = i % N, y = (i / N) | 0, cx = (x + 0.5) * T3, cz = (y + 0.5) * T3, I = INSTP[i] || { ry: 0, s: 1 };
+  let key, parts; if (o.k === 'w') { const t = o.v | 0; key = 'w|' + t + '|' + se; parts = () => czesciDrzewa(t, se); }
+  else { const ow = o.p >= 1 && o.f >= 1 && se !== 3, ml2 = o.p < 1; key = 't|' + o.id + '|' + se + '|' + (ow ? 1 : 0) + '|' + (ml2 ? 1 : 0); parts = () => czesciOwocowego(o.id, se, ow, ml2); }
+  const mesh = new THREE.Mesh(geo(key, parts), MVf); mesh.castShadow = true; mesh.scale.setScalar(I.s || 1);
+  let ang = Math.random() * 6.28; for (const p of K.pl.values()) if (p.cel === i && p.x !== undefined) ang = Math.atan2(x + 0.5 - p.x, y + 0.5 - p.y);
+  const piv = new THREE.Group(); piv.rotation.order = 'YXZ'; piv.rotation.y = ang; piv.position.set(cx, 0, cz); mesh.rotation.y = (I.ry || 0) - ang; piv.add(mesh); scene.add(piv);
+  const pien = siatka([CY(0.3, 0.38, 0.4, 0, 0.2, 0, 0x6B4226, 8), CY(0.27, 0.27, 0.03, 0, 0.41, 0, 0xC9A06B, 8)]); pien.position.set(cx, 0, cz); scene.add(pien);
+  UPADKI.push({ piv, mesh, pien, t: 0, liscie: null, kol: o.k === 'w' && (o.v | 0) === 0 ? 0x2E7D32 : se === 2 ? 0xd9822b : se === 3 ? 0xf4f8fb : 0x5dbb4a, ang });
+}
+function upadkiKlatka(dt) {
+  for (let k = UPADKI.length - 1; k >= 0; k--) { const u = UPADKI[k]; u.t += dt;
+    if (u.piv.rotation.x < Math.PI / 2) { u.piv.rotation.x = Math.min(Math.PI / 2, u.piv.rotation.x + 2 * dt);   // jak w Drwalu: obrót 2 rad/s aż do ziemi
+      if (u.piv.rotation.x >= Math.PI / 2) { u.liscie = []; for (let j = 0; j < 12; j++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.18), ml(u.kol)); const d = 1.6 + Math.random() * 1.4;
+          l.position.set(u.piv.position.x + Math.sin(u.ang) * d + (Math.random() - 0.5), 0.4, u.piv.position.z + Math.cos(u.ang) * d + (Math.random() - 0.5)); l.userData.v = [(Math.random() - 0.5) * 3, 2 + Math.random() * 2.5, (Math.random() - 0.5) * 3]; scene.add(l); u.liscie.push(l); } } }
+    if (u.liscie) u.liscie.forEach(l => { const v = l.userData.v; v[1] -= 9 * dt; l.position.x += v[0] * dt; l.position.y = Math.max(0.05, l.position.y + v[1] * dt); l.position.z += v[2] * dt; l.rotation.x += dt * 5; });
+    if (u.t > 1.4) { const a = Math.min(1, (u.t - 1.4) / 0.7); u.mesh.scale.setScalar(Math.max(0.01, (1 - a)) * (u.mesh.userData.s0 || (u.mesh.userData.s0 = u.mesh.scale.x))); u.piv.position.y = -a * 0.4; }
+    if (u.t > 2.4) u.pien.position.y = -(u.t - 2.4) * 0.6;
+    if (u.t > 3.2) { scene.remove(u.piv); scene.remove(u.pien); if (u.liscie) u.liscie.forEach(l => scene.remove(l)); UPADKI.splice(k, 1); } }
+}
+// płynne rośnięcie: młode drzewko 0,1 → 1 (jak w Drwalu), uprawy rosną płynnie w swojej fazie i „podskakują” przy nowej fazie
+function postepK(i, o) {
+  const dt = performance.now() / 1000 - K.oT[i], tp = (K.meta && K.meta.tempo) || 1;
+  if (o.k === 'c') return Math.min(1, o.p + (o.r || 0) * dt);
+  if (o.k === 't') return Math.min(1, o.p + (o.p < 1 ? dt * tp / DRZEWA[o.id].t : 0)); return 1;
+}
+function skalaRosnij(i, o) {
+  const pn = postepK(i, o); let s;
+  if (o.k === 't') s = o.p >= 1 ? 1 : 0.1 + Math.min(pn, 1) * 0.9;
+  else { if (o.p >= 1) s = 1; else { const st = Math.min(3, Math.floor(o.p * 4)), fr = clamp(pn * 4 - st, 0, 1); s = 0.78 + 0.22 * fr; } }
+  const t0 = POPY.get(i); if (t0) { const a = (performance.now() - t0) / 380; if (a >= 1) POPY.delete(i); else s *= 1 + 0.28 * Math.sin(Math.PI * a); }
+  return s;
+}
+let rosnijT = 0;
+function rosnijKlatka(now) {
+  const wszystko = now - rosnijT > 400; if (wszystko) rosnijT = now;
+  const tiles = wszystko ? Object.keys(INSTP) : [...POPY.keys()];
+  const brudne = new Set();
+  for (const k of tiles) { const i = +k, I = INSTP[i], o = K.o[i]; if (!I || !o || (o.k !== 'c' && o.k !== 't') || DRZY.has(i)) continue;
+    const s = skalaRosnij(i, o); if (Math.abs(s - I.s) < 0.002 && !POPY.has(i)) continue; I.s = s;
+    EU.set(0, I.ry, 0); QT.setFromEuler(EU); SV.set(s, s, s); PV.set(I.x, 0, I.z); MT.compose(PV, QT, SV); I.P.m.setMatrixAt(I.j, MT); brudne.add(I.P.m); }
+  brudne.forEach(m => m.instanceMatrix.needsUpdate = true);
+}
+
 // ===================== §KLIENT – sieć, panele, sterowanie =====================
 function toast(s, big) { const d = document.createElement('div'); d.className = 'tst'; d.textContent = s; if (big) d.style.fontSize = '16px'; $('toast').appendChild(d); setTimeout(() => d.remove(), 3300); while ($('toast').children.length > 4) $('toast').firstChild.remove(); }
 function wyslij(m) { if (K.conn && K.conn.open !== false) try { K.conn.send(m); } catch (e) {} }
@@ -1499,7 +1550,9 @@ function obsluz(m) {
       K.cam.x = 19.5; K.cam.y = 20.5; K.cam.z = VW < VH ? 1.0 : 1.6; break;
     }
     case 'T': { const tn = performance.now() / 1000; K.ziemiaDo = K.ziemiaDo || new Set();
-      for (const [i, g, o] of m.c) { K.g[i] = g; K.o[i] = o; K.oT[i] = tn; K.ziemiaDo.add(i); K.kol.delete(i); }
+      for (const [i, g, o] of m.c) { const st = K.o[i]; if (st && (st.k === 'w' || st.k === 't') && (!o || o.k !== st.k)) upadek(i, st);
+        if (o && (o.k === 'c' || o.k === 't') && (!st || st.k !== o.k || Math.floor(st.p * 4) !== Math.floor(o.p * 4))) POPY.set(i, performance.now());
+        K.g[i] = g; K.o[i] = o; K.oT[i] = tn; K.ziemiaDo.add(i); K.kol.delete(i); }
       if (m.fx) for (const f of m.fx) K.fx.push({ x: f[0], y: f[1], s: f[2], k: f[3], t0: performance.now() }); break; }
     case 'M': ustawMeta(m.m); break;
     case 'P': for (const [id, x, y, act, dir, q, cel] of m.p) { let p = K.pl.get(id); if (!p) continue; p.cel = cel === undefined ? -1 : cel; if (!(id === K.id && performance.now() - (K.recznie || 0) < 700)) { p.tx = x / 100; p.ty = y / 100; } if (p.x === undefined) { p.x = p.tx; p.y = p.ty; } p.act = act; p.q = q; if (id === K.id && !q) K.kol.clear(); }
