@@ -149,7 +149,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F5.0';
+const WERSJA = 'F5.1';
 const N = 56, CH = 8, NCH = N / CH;            // mapa 56×56, działki 8×8 (7×7 działek; od 21.12.2026 dodatkowy pierścień)
 const STARE_N = 40, PRZES = 8;                  // stare zapisy 40×40 przesuwamy o 8 pól
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
@@ -1381,7 +1381,7 @@ function znaczniki() {
   KURSOR.visible = !!K.hover && !K.spect;
   if (K.hover) { let w = 1, h = 1; const B = BUDY[K.item.buduj]; if (K.tool === 'buduj' && B && B.kat !== 'z') { w = B.w; h = B.h; }
     if (K.tool === 'przesun' && K.przen) { w = K.przen.w; h = K.przen.h; }
-    if (K.tool === 'buduj' && K.item.buduj === 'plot') { const e = K.rot || 0, hx2 = K.hover[0], hy2 = K.hover[1]; const pion = e === 1 || e === 3; KURSOR.scale.set(pion ? 0.35 : T3, pion ? T3 : 0.35, 1);
+    if (K.tool === 'buduj' && K.item.buduj === 'plot') { const e = K.hoverE === undefined ? (K.rot || 0) : K.hoverE, hx2 = K.hover[0], hy2 = K.hover[1]; const pion = e === 1 || e === 3; KURSOR.scale.set(pion ? 0.35 : T3, pion ? T3 : 0.35, 1);
       KURSOR.position.set(pion ? (hx2 + (e === 1 ? 1 : 0)) * T3 : (hx2 + 0.5) * T3, 0.32, pion ? (hy2 + 0.5) * T3 : (hy2 + (e === 2 ? 1 : 0)) * T3); KURSOR.material.color.setHex(0xffd040); KURSOR.visible = true; w = 0; }
     if (w) { KURSOR.scale.set(w * T3, h * T3, 1); const ox = K.tool === 'przesun' && K.przen ? K.przen.dx : 0, oy = K.tool === 'przesun' && K.przen ? K.przen.dy : 0; KURSOR.position.set((K.hover[0] - ox + w / 2) * T3, 0.32, (K.hover[1] - oy + h / 2) * T3); KURSOR.material.color.setHex(K.tool === 'usun' ? 0xff5040 : K.tool === 'przesun' ? 0xffd040 : 0xffffff); } }
   let n = 0; for (const [i] of K.kol) { if (n >= 200) break; PV.set((i % N + 0.5) * T3, 0.3, (((i / N) | 0) + 0.5) * T3); MT.makeTranslation(PV.x, PV.y, PV.z); KOLEJ.setMatrixAt(n++, MT); }
@@ -1648,7 +1648,7 @@ function wPokoju(x, y, dlaSiad) { if (x < 0.35 || y < 0.35 || x > POKOJ.w - 0.35
 function toast(s, big) { const d = document.createElement('div'); d.className = 'tst'; d.textContent = s; if (big) d.style.fontSize = '16px'; $('toast').appendChild(d); setTimeout(() => d.remove(), 3300); while ($('toast').children.length > 4) $('toast').firstChild.remove(); }
 function wyslij(m) { if (K.conn && K.conn.open !== false) try { K.conn.send(m); } catch (e) {} }
 let BATCH = [];
-function akcja(tool, x, y) { if (!inMap(x, y)) return; const it = tool === 'siej' ? K.item.siej : tool === 'buduj' ? (K.item.buduj === 'plot' ? 'plot:' + (K.rot || 0) : K.item.buduj) : ''; BATCH.push([tool, x, y, it]); if (tool !== 'idz') K.kol.set(ix(x, y), performance.now()); }
+function akcja(tool, x, y, e) { if (!inMap(x, y)) return; const it = tool === 'siej' ? K.item.siej : tool === 'buduj' ? (K.item.buduj === 'plot' ? 'plot:' + (e === undefined ? (K.rot || 0) : e) : K.item.buduj) : ''; BATCH.push([tool, x, y, it]); if (tool !== 'idz') K.kol.set(ix(x, y), performance.now()); }
 setInterval(() => { if (BATCH.length) { wyslij({ t: 'a', q: BATCH }); BATCH = []; } }, 90);
 setInterval(() => { const n = performance.now(); for (const [i, t] of K.kol) if (n - t > 45000) K.kol.delete(i); }, 5000);
 function obsluz(m) {
@@ -1739,8 +1739,9 @@ function sklep(tab) {
     '<div class="small" style="margin-top:8px">Kasa jest wspólna dla wszystkich graczy na farmie. 🌾 obok zwierzęcia = głodne (karma z kasy).</div>', 'sklep');
   $('panel').querySelectorAll('.tab').forEach(e => e.onclick = () => sklep(e.dataset.t));
   $('panel').querySelectorAll('.it').forEach(e => e.onclick = () => { const id = e.dataset.id, d = infoPrzedmiotu(id); if (d.L > lv) { toast('Odblokujesz na poziomie ' + d.L); return; }
+    if (K.kolCel && id === 'plot') { K.kolCel = null; K.item.buduj = 'plot'; K.tool = 'buduj'; zamknij(); pasek(); toast('🚧 Stuknij przy tej krawędzi pola, po której ma stać płot (możesz przeciągać)', true); return; }
     if (K.kolCel) { const [cx, cy] = K.kolCel; K.kolCel = null; if (UPRAWY[id]) K.item.siej = id; else K.item.buduj = id; akcja(UPRAWY[id] ? 'siej' : 'buduj', cx, cy); zamknij(); pasek(); toast(d.e + ' ' + d.n + ' – stawiam tutaj'); return; }
-    if (UPRAWY[id]) { K.item.siej = id; K.tool = 'siej'; } else { K.item.buduj = id; K.tool = 'buduj'; } zamknij(); pasek(); toast('Wybrano: ' + d.e + ' ' + d.n + ' – stuknij pole'); });
+    if (UPRAWY[id]) { K.item.siej = id; K.tool = 'siej'; } else { K.item.buduj = id; K.tool = 'buduj'; } zamknij(); pasek(); toast(id === 'plot' ? '🚧 Stuknij przy tej krawędzi pola, po której ma stać płot (możesz przeciągać)' : 'Wybrano: ' + d.e + ' ' + d.n + ' – stuknij pole', id === 'plot'); });
 }
 function panelZlecen() {
   const m = K.meta; if (!m) return; const t = nowT();
@@ -1780,7 +1781,7 @@ function menuSiewu(x, y) {
     zamknij(); pasek(); });
 }
 
-function obrocPlot() { K.rot = ((K.rot || 0) + 1) % 4; pasek(); toast('↻ Płot po stronie: ' + ['górnej', 'prawej', 'dolnej', 'lewej'][K.rot]); }
+function obrocPlot() { K.rot = ((K.rot || 0) + 1) % 4; K.hoverE = undefined; pasek(); toast('↻ Płot po stronie: ' + ['górnej', 'prawej', 'dolnej', 'lewej'][K.rot] + ' (gdy stukniesz w środek pola). Stuknięcie przy krawędzi stawia płot właśnie tam.'); }
 function cenaBaza(k) { const m = K.meta || {}, d = 1 + (m.bdom || 0); if (UPRAWY[k] || DRZEWA[k]) return Math.round(towar(k).c * (m.bw ? 1.08 : 1) * d); if (ZWIERZ[k]) return Math.round(towar(k).c * (m.bs ? 1.1 : 1) * d); return Math.round(towar(k).c * d); }
 function wPromoK(k) { const P = K.meta && K.meta.promo, t = nowT(); return P && P.k === k && t >= P.od && t < P.do; }
 const sugerowanaK = k => Math.round(cenaBaza(k) * (wPromoK(k) ? 1.3 : 1));
@@ -1880,6 +1881,11 @@ function podpowiedzKola() { let byla = 0; try { byla = +localStorage.getItem('fa
 // ---------- dotyk i mysz ----------
 const PT = new Map(); let DR = null, PINCH = null;
 function tileAt(sx, sy) { const [a, b] = s2t(sx, sy); return [Math.floor(a), Math.floor(b)]; }
+const trybPlotu = () => K.tool === 'buduj' && K.item.buduj === 'plot';
+// krawędź pola najbliższa miejscu stuknięcia (0 góra, 1 prawo, 2 dół, 3 lewo); środek pola = kierunek z przycisku ↻
+function krawedz(sx, sy) { const [fx, fy] = s2t(sx, sy), x = Math.floor(fx), y = Math.floor(fy), dx = fx - x, dy = fy - y;
+  if (Math.max(Math.abs(dx - 0.5), Math.abs(dy - 0.5)) < 0.14) return [x, y, K.rot || 0];
+  const d = [dy, 1 - dx, 1 - dy, dx]; let e = 0; for (let k = 1; k < 4; k++) if (d[k] < d[e]) e = k; return [x, y, e]; }
 cv.addEventListener('pointerdown', e => {
   if (!K.gotowe) return; cv.setPointerCapture(e.pointerId); PT.set(e.pointerId, [e.clientX, e.clientY]);
   if (DR && DR.lp) clearTimeout(DR.lp);
@@ -1891,7 +1897,7 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   if (!K.gotowe) return;
-  if (e.pointerType === 'mouse' && !K.wnetrze) { K.hover = tileAt(e.clientX, e.clientY); pokazInfo(K.hover); }
+  if (e.pointerType === 'mouse' && !K.wnetrze) { K.hover = tileAt(e.clientX, e.clientY); K.hoverE = trybPlotu() ? krawedz(e.clientX, e.clientY)[2] : undefined; pokazInfo(K.hover); }
   if (!PT.has(e.pointerId)) return; PT.set(e.pointerId, [e.clientX, e.clientY]);
   if (PINCH && PT.size >= 2) { const [a, b] = [...PT.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
     przesunPx(cx - PINCH.cx, cy - PINCH.cy); zoomWokol(cx, cy, d / PINCH.d); PINCH = { d, cx, cy }; K.follow = false; return; }
@@ -1904,7 +1910,8 @@ function konczP(e) { PT.delete(e.pointerId); if (PT.size < 2) PINCH = null; if (
 cv.addEventListener('pointerup', konczP); cv.addEventListener('pointercancel', konczP);
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomWokol(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
-function maluj(sx, sy) { const [x, y] = tileAt(sx, sy); const k = ix(x, y); if (!inMap(x, y) || DR.set.has(k)) return; DR.set.add(k); K.hover = [x, y]; const o0 = K.o[k]; if (K.tool === 'orka' && o0 && (o0.k === 'w' || o0.k === 'r')) akcja('usun', x, y); akcja(K.tool, x, y); }
+function maluj(sx, sy) { if (trybPlotu()) { const [x, y, e] = krawedz(sx, sy), k = ix(x, y) * 4 + e; if (!inMap(x, y) || DR.set.has(k)) return; DR.set.add(k); K.hover = [x, y]; K.hoverE = e; akcja('buduj', x, y, e); return; }
+  const [x, y] = tileAt(sx, sy); const k = ix(x, y); if (!inMap(x, y) || DR.set.has(k)) return; DR.set.add(k); K.hover = [x, y]; const o0 = K.o[k]; if (K.tool === 'orka' && o0 && (o0.k === 'w' || o0.k === 'r')) akcja('usun', x, y); akcja(K.tool, x, y); }
 function stuk(sx, sy) {
   if (K.wnetrze) { stukPokoj(sx, sy); return; }
   const [x, y] = tileAt(sx, sy); K.hover = [x, y]; pokazInfo([x, y], true); if (!inMap(x, y) || K.spect) return;
@@ -1915,6 +1922,7 @@ function stuk(sx, sy) {
   { let o0 = K.o[ix(x, y)]; if (o0 && o0.k === 'x' && K.o[o0.a] && K.o[o0.a].k === 'g') o0 = K.o[o0.a]; if (o0 && o0.k === 'g' && odblokK(x, y) && K.tool !== 'buduj') { akcja('usun', x, y); toast('⛏️ Kopię w górze'); return; }
     if (o0 && (o0.k === 'w' || o0.k === 'r') && odblokK(x, y) && K.tool !== 'buduj' && K.tool !== 'usun') { akcja('usun', x, y); if (K.tool === 'orka') akcja('orka', x, y); toast(o0.k === 'w' ? '🪚 Ścinam drzewo' : '⛏️ Rozbijam kamień'); return; } }
   if (K.tool === 'orka' && K.g[ix(x, y)] === 1 && !K.o[ix(x, y)] && odblokK(x, y)) { menuSiewu(x, y); return; }
+  if (trybPlotu()) { const [, , e] = krawedz(sx, sy); K.hoverE = e; akcja('buduj', x, y, e); return; }
   if (K.tool !== 'chodz') { akcja(K.tool, x, y); return; }
   // 👣 – sprytne stuknięcie
   const i = ix(x, y); let o = K.o[i]; if (o && o.k === 'x') o = K.o[o.a];
