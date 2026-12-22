@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v295</title>
+    <title>Gra Idle Drwal v296</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -445,7 +445,10 @@
         #fp-tab td.ts-b { width: 1%; }
         #fp-tab td.fp-h { font-weight: 900; font-size: 14px; color: #C5E1A5; padding-top: 12px; }
         /* v242: licznik monet w rogu rośnie z liczbą (20 000 i więcej się mieści) */
-        #stats { width: auto; min-width: 48px; padding: 0 8px; box-sizing: border-box; white-space: nowrap; }
+        #stats { width: auto; min-width: 48px; padding: 0 8px; box-sizing: border-box; white-space: nowrap; flex-direction: column; gap: 3px; }
+        #stats.st-pop { animation: stPop .3s ease; } @keyframes stPop { 40% { transform: scale(1.12); border-color: #FFD54F; } }
+        .cf296 { position: fixed; left: 14px; top: 60px; z-index: 125; font: 900 19px system-ui, 'Segoe UI', Roboto, sans-serif; color: #FFD54F; -webkit-text-stroke: 4px #3B2210; paint-order: stroke fill; pointer-events: none; animation: cfUp .95s ease-out forwards; }
+        @keyframes cfUp { from { transform: translateY(16px) scale(.8); opacity: 0; } 25% { transform: translateY(4px) scale(1.12); opacity: 1; } to { transform: translateY(-14px) scale(1); opacity: 0; } }
         #wl-menu .wl-emo { font-size: 30px; width: 44px; text-align: center; flex: none; }
         #exit-scr { position: fixed; inset: 0; z-index: 3000; display: none; align-items: center; justify-content: center; background: rgba(10,20,10,0.82); }
         #exit-scr > div { background: #1d2b1d; border: 3px solid #8BC34A; border-radius: 18px; padding: 26px 22px; width: min(320px, 86vw); text-align: center; color: #fff; display: flex; flex-direction: column; gap: 14px; font-family: inherit; }
@@ -473,6 +476,60 @@
         #online-panel .op-slots span { font-size: 13px; color: #cfd8c8; font-weight: 700; }
         #online-panel .op-slots button { flex: 1; padding: 10px 6px; border-radius: 10px; border: 2px solid #8BC34A; background: #2E5E2A; color: #fff; font-weight: 800; font-size: 14px; }
         .wc-seg.three button { font-weight: 900; }
+        /* v296: logo, wejście do świata, pierwsze kroki, poradnik */
+        .wl-logo { font-size: inherit; -webkit-text-stroke: 0; letter-spacing: 0; text-shadow: none; line-height: 0; }
+        .wl-logo svg { width: min(400px, 88vw); height: auto; overflow: visible; filter: drop-shadow(0 8px 14px rgba(0,0,0,.55)); }
+        .lg-axe > g { transform-origin: 0px 96px; animation: lgAxe 2.6s cubic-bezier(.5,0,.4,1) infinite; }
+        @keyframes lgAxe { 0%, 58%, 100% { transform: rotate(16deg); } 26% { transform: rotate(46deg); } 38% { transform: rotate(6deg); } 44% { transform: rotate(19deg); } }
+        .wl-sub { margin-top: 2px; }
+        #wl-snow, .jn-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+        #wl-snow i, .jn-snow i { position: absolute; top: -12px; border-radius: 50%; background: #fff; animation: wlSnow linear infinite; }
+        @keyframes wlSnow { from { transform: translate(0, -2vh); } 50% { transform: translate(22px, 52vh); } to { transform: translate(-14px, 106vh); } }
+        #wl-menu .wl-row2 button { font-size: 16px; } #wl-menu .wl-row2 button img { width: 34px; height: 34px; flex-basis: 34px; }
+        #wl-menu .wl-srv { border: 2px solid #C9A15A; border-radius: 14px; background: rgba(28,17,6,0.86); padding: 6px 9px 9px; box-shadow: 0 4px 0 rgba(0,0,0,.45); }
+        #wl-menu .wl-srv > b { display: block; font-size: 14px; font-weight: 900; color: #FFE6A8; margin: 0 2px 6px; }
+        #wl-menu .wl-srv > div { display: flex; gap: 7px; }
+        #wl-menu .wl-srv button { flex: 1; min-width: 0; justify-content: center; gap: 6px; padding: 9px 4px; font-size: 16px; font-weight: 900; border-radius: 11px; background: linear-gradient(#7CB342, #4E7D25); border: 2px solid #E6F3C8; color: #fff; white-space: nowrap; }
+        #wl-menu .wl-srv button img { width: 24px; height: 24px; flex: none; }
+        @media (max-height: 520px) and (orientation: landscape) { #wl-menu .wl-srv { padding: 4px 8px 7px; } #wl-menu .wl-srv > b { font-size: 12.5px; margin-bottom: 4px; } #wl-menu .wl-srv button { font-size: 14px; padding: 5px 2px; } #wl-menu .wl-srv button img { display: none; } .wl-logo svg { width: min(330px, 40vw); } }
+        #jn { display: none; position: fixed; inset: 0; z-index: 1050; color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: radial-gradient(ellipse at 50% 28%, #4c7a31 0%, #274019 52%, #0f1a0a 100%); overflow: auto; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+        #jn::before { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 34vh; pointer-events: none; opacity: .5; background-repeat: repeat-x; background-position: bottom; background-size: 190px 100%;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 260' preserveAspectRatio='none'%3E%3Cg fill='%230d1f0b'%3E%3Cpath d='M48 30 86 100H70l30 58H78l34 66H-16l34-66H-4l30-58H10z'/%3E%3Cpath d='M146 74l30 58h-13l25 48h-18l28 50H94l28-50h-18l25-48h-13z'/%3E%3Cpath d='M0 222h190v40H0z'/%3E%3C/g%3E%3C/svg%3E"); }
+        #jn.jn-out { opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+        .jn-in { position: relative; min-height: 100%; box-sizing: border-box; padding: 18px 14px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+        .jn-logo { line-height: 0; } .jn-logo svg { width: min(300px, 70vw); height: auto; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+        .jn-card { width: min(350px, 92vw); box-sizing: border-box; border-radius: 20px; border: 2px solid #C9A15A; background: rgba(28,17,6,0.9); padding: 14px 16px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+        .jn-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; } .jn-ic { width: 54px; height: 54px; border-radius: 14px; background: linear-gradient(#8BC34A, #558B2F); display: grid; place-items: center; flex: none; } .jn-ic img { width: 44px; height: 44px; }
+        .jn-top b { display: block; font-size: 25px; font-weight: 900; color: #FFD54F; line-height: 1.1; } .jn-top small { font-size: 13.5px; font-weight: 700; color: #E3D2AC; }
+        #jn button { font: inherit; font-weight: 900; color: #fff; cursor: pointer; }
+        #jn-ask label { display: block; font-size: 15px; font-weight: 800; color: #F3E7CF; margin-bottom: 6px; }
+        #jn-ask input { width: 100%; box-sizing: border-box; padding: 13px 14px; border-radius: 12px; border: 2px solid #8D6E63; background: #FFF8EC; color: #2B1B0C; font-size: 19px; font-weight: 800; user-select: text; -webkit-user-select: text; }
+        #jn-go, #jn-again { display: block; width: 100%; margin-top: 10px; padding: 13px; border-radius: 13px; border: 2px solid #E6F3C8; background: linear-gradient(#7CB342, #4E7D25); font-size: 18px !important; box-shadow: 0 4px 0 rgba(0,0,0,.45); }
+        #jn-go:active, #jn-again:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.45); }
+        .jn-shake { animation: jnShake .4s; } @keyframes jnShake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+        .jn-me { font-size: 14.5px; font-weight: 700; color: #E3D2AC; } .jn-me b { color: #fff; } #jn-ren { background: none; border: none; text-decoration: underline; color: #FFD54F !important; font-size: 13px !important; padding: 4px 6px; }
+        #jn-steps { list-style: none; margin: 8px 0 10px; padding: 0; display: flex; flex-direction: column; gap: 7px; } #jn-steps li { font-size: 16px; font-weight: 800; color: rgba(255,255,255,.45); padding-left: 32px; position: relative; line-height: 24px; }
+        #jn-steps li::before { content: ''; position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); }
+        #jn-steps li.now { color: #fff; } #jn-steps li.now::before { border-color: #FFD54F; border-right-color: transparent; animation: jnSpin .8s linear infinite; } @keyframes jnSpin { to { transform: rotate(360deg); } }
+        #jn-steps li.ok { color: #C5E1A5; } #jn-steps li.ok::before { content: '✓'; border-color: #7CB342; background: #7CB342; color: #fff; text-align: center; line-height: 20px; font-size: 14px; }
+        .jn-bar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; } .jn-bar i { display: block; height: 100%; width: 10%; border-radius: 6px; background: linear-gradient(90deg, #FFB300, #FFD54F); transition: width .5s ease; }
+        #jn-msg { min-height: 18px; margin-top: 8px; font-size: 13.5px; font-weight: 700; color: #FFCC80; line-height: 1.35; }
+        .jn-tip { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 9px 11px; border-radius: 12px; background: rgba(255,255,255,.07); } .jn-tip img { width: 34px; height: 34px; flex: none; animation: wlChop .7s ease-in-out infinite alternate; transform-origin: 30% 80%; }
+        #jn-tip { font-size: 14px; font-weight: 700; color: #F3E7CF; line-height: 1.35; transition: opacity .25s; min-height: 38px; display: flex; align-items: center; }
+        #jn-bad { text-align: center; } .jn-zz { font-size: 54px; line-height: 1.1; } #jn-why { font-size: 15px; font-weight: 700; color: #F3E7CF; line-height: 1.4; margin-top: 4px; } #jn-why b { color: #FFD54F; font-size: 19px; }
+        .jn-oth { display: flex; gap: 8px; margin-top: 10px; } .jn-oth button { flex: 1; padding: 10px 4px; border-radius: 11px; border: 2px solid #8D6E63; background: #3E2A16; font-size: 15px !important; }
+        #jn-det { margin-top: 10px; font-size: 12px; color: #BCA67A; } #jn-x { display: block; width: 100%; margin-top: 12px; padding: 9px; border-radius: 12px; border: 2px solid #6D4C41; background: transparent; font-size: 15px !important; }
+        @media (max-height: 520px) and (orientation: landscape) { .jn-in { flex-direction: row; gap: 26px; } .jn-logo svg { width: 34vw; } .jn-tip { display: none; } #jn-steps { margin: 4px 0 8px; gap: 4px; } }
+        #tut { display: none; position: fixed; left: 50%; top: max(70px, calc(env(safe-area-inset-top) + 66px)); transform: translateX(-50%); z-index: 130; align-items: center; gap: 10px; width: max-content; max-width: min(380px, 94vw); box-sizing: border-box; padding: 8px 8px 8px 10px; border-radius: 16px; border: 2px solid #FFD54F; background: rgba(28,17,6,0.9); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.4); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; pointer-events: auto; }
+        #tut img { width: 38px; height: 38px; flex: none; } #tut span { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; } #tut b { font-size: 15.5px; font-weight: 900; color: #FFE082; } #tut small { font-size: 13px; font-weight: 700; color: #F0E2C6; }
+        #tut em { font-style: normal; font-weight: 900; font-size: 13px; background: rgba(255,213,79,.18); border-radius: 9px; padding: 3px 7px; white-space: nowrap; } #tut button { width: 32px; height: 32px; flex: none; border: none; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 14px; font-weight: 900; }
+        #tut.tut-pop { animation: tutPop .45s cubic-bezier(.2,1.6,.4,1); } @keyframes tutPop { from { transform: translateX(-50%) scale(.86); } to { transform: translateX(-50%) scale(1); } }
+        body.tut-on #toast-msg { top: 164px !important; }
+        #tut-ptr { display: none; position: fixed; left: 0; top: 0; width: 40px; height: 40px; z-index: 129; pointer-events: none; filter: drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
+        .gd-tabs { display: flex; gap: 5px; margin: 6px 0 9px; position: sticky; top: 0; z-index: 2; } .gd-tabs button { flex: 1; min-width: 0; padding: 8px 2px; border-radius: 10px; border: 2px solid #6D4C41; background: #3E2A16; color: #E9D9B8; font-size: 13px; font-weight: 900; } .gd-tabs button.on { background: linear-gradient(#FFD54F, #F2A92A); color: #2B1B0C; border-color: #FFF0B8; }
+        .gd-e { width: 32px; flex: 0 0 32px; font-size: 24px; text-align: center; font-style: normal; line-height: 32px; }
+        .gd-pane .gd-row { padding: 8px 9px; } .gd-pane .gd-row small { white-space: normal; line-height: 1.32; margin-top: 2px; font-size: 13px; }
+
         #srv-panel .sp-st { margin: 6px 0; padding: 6px 9px; border-radius: 9px; font-weight: 800; font-size: 13px; }
         #srv-panel .sp-st.p { background: rgba(255,193,7,0.18); color: #FFE082; }
         #srv-panel .sp-st.g { background: rgba(124,179,66,0.22); color: #C5E1A5; }
@@ -519,6 +576,7 @@ window.onerror = function(msg, src, line, col, err) {
     <div id="vignette"></div>
     <div id="ui-layer">
         <div id="stats" onclick="showStatsTemp()">
+            <svg class="st-ic" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#F9A825" stroke="#7A4A05" stroke-width="2"/><circle cx="12" cy="12" r="7" fill="#FFD54F"/><path d="M12 7.2l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5z" fill="#C77800"/></svg>
             <span id="stat-coin" style="font-size:15px;font-weight:900;line-height:1;">0</span>
         </div>
 
@@ -564,6 +622,7 @@ window.onerror = function(msg, src, line, col, err) {
             <button onclick="cheatCoins()" class="tool-btn" style="width:48px;height:48px;font-size:22px;">🔒</button>
             <button onclick="Welcome.backToMenu()" class="tool-btn" title="Menu startowe" style="width:48px;height:48px;font-size:22px;">🏠</button>
             <button id="btn-sfx" onclick="Sfx.toggle()" class="tool-btn" title="Dźwięki" style="width:48px;height:48px;font-size:22px;">🔊</button>
+            <button id="btn-muz" onclick="Amb.toggle()" class="tool-btn" title="Muzyka" style="width:48px;height:48px;font-size:22px;">🎵</button>
             <button onclick="toggleOptions()" class="tool-btn" style="width:48px;height:48px;font-size:22px;">✖️</button>
             <div id="fps-info" style="font-size:10px;line-height:1.2;color:#fff;text-align:center;background:rgba(0,0,0,0.5);border-radius:6px;padding:3px 2px;max-width:48px;">…</div>
         </div>
@@ -824,6 +883,7 @@ window.onerror = function(msg, src, line, col, err) {
     }
 
     function showToast(msg) {
+        if (window.__quietToast) return;   // v296: pokazowy świat na ekranie startowym nic nie ogłasza
         try { if (window.Sfx) window.Sfx.toast(msg); } catch (e) {}   // v295: delikatny dźwięk komunikatu
         let t = document.getElementById('toast-msg');
         if (!t) {
@@ -868,7 +928,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v295';
+    const GAME_VERSION = 'v296';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -1029,39 +1089,19 @@ window.onerror = function(msg, src, line, col, err) {
             arms.push(p);
         });
 
-        // Narzędzia – identycznie jak w poprzedniej wersji
-        const saw = new THREE.Group();
-        const sawBlade = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.4), new THREE.MeshBasicMaterial({ color: 0xCCCCCC, side: THREE.DoubleSide }));
-        sawBlade.position.set(-0.7, 0, 0);
-        const sawHandle = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.6, 0.1), new THREE.MeshLambertMaterial({ color: 0x5C3A21 }));
-        saw.add(sawBlade); saw.add(sawHandle);
-        saw.position.set(0.6, 0.7, 0.6); saw.rotation.y = Math.PI / 2; saw.visible = false; saw.scale.setScalar(0.7);
-        group.add(saw);
-
-        const sickle = new THREE.Group();
-        const sickleHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.6), new THREE.MeshLambertMaterial({ color: 0x8B4513 }));
-        const sickleBlade = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.04, 4, 16, Math.PI), new THREE.MeshBasicMaterial({ color: 0xCCCCCC }));
-        sickleBlade.position.set(0.2, 0.2, 0);
-        sickle.add(sickleHandle); sickle.add(sickleBlade);
-        sickle.position.set(0.6, 0.7, 0.6); sickle.rotation.set(0, -Math.PI / 2, 0); sickle.visible = false; sickle.scale.setScalar(2.0);
-        group.add(sickle);
-
-        const pickaxe = new THREE.Group();
-        const pickaxeHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.8), new THREE.MeshLambertMaterial({ color: 0x8B4513 }));
-        const pickaxeHead = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.08), new THREE.MeshLambertMaterial({ color: 0xA9A9A9 }));
-        pickaxeHead.position.set(0, 0.3, 0);
-        pickaxe.add(pickaxeHandle); pickaxe.add(pickaxeHead);
-        pickaxe.position.set(0.6, 0.7, 0.6); pickaxe.rotation.set(0, 0, Math.PI / 4); pickaxe.visible = false; pickaxe.scale.setScalar(2.0);
-        group.add(pickaxe);
+        // v296: narzędzia w prawej dłoni; trzy puste grupy zostają dla logiki gry (włącza je i wyłącza)
+        const saw = new THREE.Group(), sickle = new THREE.Group(), pickaxe = new THREE.Group();
+        [saw, sickle, pickaxe].forEach(o => { o.position.set(0.6, 0.7, 0.6); o.visible = false; group.add(o); });
+        const hand = new THREE.Group(); hand.position.set(0, -0.7, 0.05); arms[0].add(hand);
+        const tools = playerTools(); Object.keys(tools).forEach(k => { tools[k].visible = k === 'axe'; hand.add(tools[k]); });
 
         const sp = SPAWN_POS[slot] || SPAWN_POS[0];
         group.position.set(sp[0], 0, sp[1]);
-        return { group, mesh: body, saw, sickle, pickaxe, legs, arms };
+        return { group, mesh: body, saw, sickle, pickaxe, legs, arms, hand, tools };
     }
 
     // --- Mieszkańcy (klienci i pomocnicy) – ładniejsze ludziki ---
     const VILLAGER_SHIRTS = [0xE67E22, 0x27AE60, 0xC0392B, 0x16A085, 0xD35400, 0x7F8C8D, 0xF1C40F, 0x2980B9, 0x9B59B6];
-    function createVillagerMesh(shirtColor, hatColor) { return bakeItem('v' + shirtColor + '_' + hatColor, () => createVillagerMesh0(shirtColor, hatColor)); }
     function createVillagerMesh0(shirtColor, hatColor) {
         const root = new THREE.Group();
         const mS = new THREE.MeshLambertMaterial({ color: shirtColor });
@@ -1073,10 +1113,19 @@ window.onerror = function(msg, src, line, col, err) {
         const e1 = new THREE.Mesh(eyeG, mDark); e1.position.set(-0.13, 0.93, 0.3); root.add(e1);
         const e2 = new THREE.Mesh(eyeG, mDark); e2.position.set(0.13, 0.93, 0.3); root.add(e2);
         const legG = new THREE.BoxGeometry(0.28, 0.4, 0.3);
-        const l1 = new THREE.Mesh(legG, mDark); l1.position.set(-0.18, -0.55, 0); root.add(l1);
-        const l2 = new THREE.Mesh(legG, mDark); l2.position.set(0.18, -0.55, 0); root.add(l2);
+        const l1 = new THREE.Mesh(legG, mDark); l1.position.set(-0.18, -0.55, 0); l1.userData.limb = 1; root.add(l1);
+        const l2 = new THREE.Mesh(legG, mDark); l2.position.set(0.18, -0.55, 0); l2.userData.limb = 2; root.add(l2);
+        const mA = new THREE.MeshLambertMaterial({ color: new THREE.Color(shirtColor).multiplyScalar(0.9) });   // v296: ręce
+        [[-0.5, 3], [0.5, 4]].forEach(([x, k]) => { const a = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.5, 0.22), mA), h = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.15, 0.19), mSkin); a.position.set(x, 0.17, 0); h.position.set(x, -0.13, 0); a.userData.limb = h.userData.limb = k; root.add(a); root.add(h); });
+        const bx = (w, h, d, c, x, y, z, limb) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: c })); o.position.set(x, y, z); if (limb) o.userData.limb = limb; root.add(o); };   // v296: więcej szczegółów
+        const HAIR = [0x5D3A1A, 0x2B1B10, 0xB5752F, 0xD9A441, 0x8E3B1C, 0x3E2A1C], hc = HAIR[(shirtColor >> 3) % HAIR.length];
+        bx(0.83, 0.1, 0.63, 0x4E342E, 0, -0.3, 0); bx(0.13, 0.12, 0.03, 0xFFD54F, 0, -0.3, 0.325);                       // pasek z klamrą
+        bx(0.3, 0.13, 0.38, 0x5D4037, -0.18, -0.7, 0.03, 1); bx(0.3, 0.13, 0.38, 0x5D4037, 0.18, -0.7, 0.03, 2);        // buty
+        bx(0.2, 0.045, 0.03, 0xA1483A, 0, 0.74, 0.305); bx(0.1, 0.1, 0.06, 0xF3C79E, 0, 0.84, 0.32);                      // uśmiech i nos
+        bx(0.64, 0.3, 0.14, hc, 0, 1.0, -0.27); bx(0.1, 0.26, 0.4, hc, -0.31, 1.02, -0.12); bx(0.1, 0.26, 0.4, hc, 0.31, 1.02, -0.12);   // włosy
+        if (hatColor === null || hatColor === undefined) { bx(0.68, 0.16, 0.68, hc, 0, 1.22, -0.02); bx(0.5, 0.1, 0.08, hc, -0.06, 1.12, 0.31); }
         if (hatColor !== null && hatColor !== undefined) {
-            const mH = new THREE.MeshLambertMaterial({ color: hatColor });
+            const mH = new THREE.MeshLambertMaterial({ color: hatColor }); bx(0.6, 0.08, 0.6, new THREE.Color(hatColor).multiplyScalar(0.62).getHex(), 0, 1.26, 0);   // wstążka
             const brim = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.06, 0.86), mH); brim.position.y = 1.2; root.add(brim);
             const top = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.24, 0.56), mH); top.position.y = 1.34; root.add(top);
         }
@@ -1118,7 +1167,7 @@ window.onerror = function(msg, src, line, col, err) {
         g.setAttribute('color', new THREE.BufferAttribute(col, 3));
         g.computeBoundingSphere();
         TREE_MATS.geo = g;
-        TREE_MATS.all = new THREE.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 0 });
+        TREE_MATS.all = lifeMat(new THREE.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 0 }), treeCompile);
         return g;
     }
     function createTree(x, z) {
@@ -1407,12 +1456,12 @@ window.onerror = function(msg, src, line, col, err) {
             cols[i * 3 + 2] = k * (1 - (n - 0.5) * 0.1);
         }
         geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-        const ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: makeGrassTexture(), vertexColors: true }));
+        const ground = new THREE.Mesh(geo, lifeMat(new THREE.MeshLambertMaterial({ map: makeGrassTexture(), vertexColors: true }), groundCompile));
         ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
         scene.add(ground);
         deco.ground = ground; deco.gnoise = noise;
 
-        const road = new THREE.Mesh(new THREE.PlaneGeometry(size, 6.4), new THREE.MeshLambertMaterial({ map: makeRoadTexture(), transparent: true, depthWrite: false }));
+        const road = new THREE.Mesh(new THREE.PlaneGeometry(size, 6.4), lifeMat(new THREE.MeshLambertMaterial({ map: makeRoadTexture(), transparent: true, depthWrite: false }), groundCompile, 1));
         road.rotation.x = -Math.PI / 2; road.position.set(0, 0.006, 25); road.receiveShadow = true;
         scene.add(road);
     }
@@ -1464,7 +1513,7 @@ window.onerror = function(msg, src, line, col, err) {
 
         // 1) Kępki trawy
         const NT = 1500;
-        const tufts = new THREE.InstancedMesh(tuftGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), NT);
+        const tufts = new THREE.InstancedMesh(tuftGeometry(), lifeMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), tuftCompile), NT);
         tufts.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(NT * 3), 3);
         tufts.frustumCulled = false;
         let n = 0;
@@ -2511,13 +2560,6 @@ window.onerror = function(msg, src, line, col, err) {
     // =====================================================================
     // RYSOWANIE KLATKI
     // =====================================================================
-    function animateRig(c) {
-        const r = c.rig; if (!r || !r.legs) return;
-        const target = c.moving ? Math.sin(simNow * 12) * 0.6 : 0;
-        c.swing += (target - c.swing) * 0.35;
-        r.legs[0].rotation.x = c.swing; r.legs[1].rotation.x = -c.swing;
-        r.arms[0].rotation.x = -c.swing * 0.8; r.arms[1].rotation.x = c.swing * 0.8;
-    }
     function updateLocalHUD() {
         const tool = state.activeTool;
         if (tool !== hudCache.tool) {
@@ -3546,7 +3588,7 @@ window.onerror = function(msg, src, line, col, err) {
             if (performance.now() - a.at > 20 * 60 * 1000) return;
             const ci = this.el('op-code'); if (ci) ci.value = a.code;
             showToast(a.srv || /^DRWAL\d?$/.test(a.code || '') ? '🔄 Wracam na serwer…' : '🔄 Wracam do gry kolegi…');
-            this.join();
+            this.quietJoin = 1; this.join();
         },
         leave() {
             this.autoRejoin = null;
@@ -3731,6 +3773,11 @@ window.onerror = function(msg, src, line, col, err) {
             if (R.geo[key]) return R.geo[key];
             const p = [box(0.8, 0.95, 0.6, 0, 0.08, 0, shirt), box(0.6, 0.6, 0.6, 0, 0.88, 0, SKIN),
                        box(0.08, 0.09, 0.04, -0.13, 0.93, 0.3, DARK), box(0.08, 0.09, 0.04, 0.13, 0.93, 0.3, DARK)];
+            if (kind !== 'waiter' && kind !== 'waitress') {   // v296: włosy, pasek, uśmiech
+                const hc = [0x5D3A1A, 0x2B1B10, 0xB5752F, 0xD9A441, 0x8E3B1C, 0x3E2A1C][(shirt >> 3) % 6];
+                p.push(box(0.64, 0.3, 0.14, 0, 1.0, -0.27, hc), box(0.1, 0.26, 0.4, -0.31, 1.02, -0.12, hc), box(0.1, 0.26, 0.4, 0.31, 1.02, -0.12, hc)); if (hat === null || hat === undefined) p.push(box(0.68, 0.16, 0.68, 0, 1.22, -0.02, hc), box(0.5, 0.1, 0.08, -0.06, 1.12, 0.31, hc));
+                p.push(box(0.83, 0.1, 0.63, 0, -0.3, 0, 0x4E342E), box(0.13, 0.12, 0.03, 0, -0.3, 0.325, 0xFFD54F)); }
+            p.push(box(0.2, 0.045, 0.03, 0, 0.74, 0.305, 0xA1483A), box(0.1, 0.1, 0.06, 0, 0.84, 0.32, 0xF3C79E));
             if (hat !== null && hat !== undefined && kind !== 'waiter' && kind !== 'waitress') { p.push(box(0.86, 0.06, 0.86, 0, 1.2, 0, hat), box(0.56, 0.24, 0.56, 0, 1.34, 0, hat)); }
             if (kind === 'waiter' || kind === 'waitress') {
                 p.push(box(0.84, 0.5, 0.05, 0, -0.12, 0.31, 0x263238));          // fartuch
@@ -3752,7 +3799,11 @@ window.onerror = function(msg, src, line, col, err) {
                 p.push(box(0.07, 0.07, 0.62, 0.3, 0.2, 0.76, 0x5D4037, 0, -0.5)); // gryf
                 p.push(box(0.5, 0.06, 0.5, 0, 1.42, 0, 0xC62828));               // pióro przy kapeluszu
             }
-            return (R.geo[key] = mergeC(p));
+            let n0 = 0; p.forEach(g => { n0 += g.attributes.position.count; });   // v296: ręce (ruch liczy karta graficzna)
+            const sl = kind === 'waiter' || kind === 'waitress' ? 0xE6E6E6 : new THREE.Color(shirt).multiplyScalar(0.9).getHex(), a1 = [box(0.2, 0.5, 0.22, -0.5, 0.17, 0, sl), box(0.17, 0.15, 0.19, -0.5, -0.13, 0, SKIN)], a2 = [box(0.2, 0.5, 0.22, 0.5, 0.17, 0, sl), box(0.17, 0.15, 0.19, 0.5, -0.13, 0, SKIN)];
+            const c1 = a1.reduce((q, g) => q + g.attributes.position.count, 0), c2 = a2.reduce((q, g) => q + g.attributes.position.count, 0), lim = new Float32Array(n0 + c1 + c2);
+            lim.fill(3, n0, n0 + c1); lim.fill(4, n0 + c1); const G = mergeC(p.concat(a1, a2)); G.setAttribute('limb', new THREE.BufferAttribute(lim, 1));
+            return (R.geo[key] = G);
         }
         function makePerson(kind, shirt, hat) {
             const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
@@ -3761,7 +3812,8 @@ window.onerror = function(msg, src, line, col, err) {
             const l1 = new THREE.Mesh(R.geo.leg, mats().leg); l1.position.set(-0.18, -0.35, 0);
             const l2 = new THREE.Mesh(R.geo.leg, mats().leg); l2.position.set(0.18, -0.35, 0);
             body.add(l1); body.add(l2);
-            return { root, body, legs: [l1, l2] };
+            const va = VillAnim.add(root, torso, kind === 'waiter' || kind === 'waitress' ? 1.18 : 0); if (kind === 'music') va.act = 3;
+            return { root, body, legs: [l1, l2], va };
         }
 
         // ---------- ruch po ścieżce (tylko + − × / i sqrt – identycznie na każdym telefonie) ----------
@@ -4133,6 +4185,7 @@ window.onerror = function(msg, src, line, col, err) {
                        box(0.38, 0.06, 0.38, 0.4, h - 0.2, 0, 0x263238), box(0.3, 0.06, 0.3, 0.4, h - 0.72, 0, 0x263238)];
             const m = vmesh(mergeC(p)); m.position.set(x, 0, z); parent.add(m);
             const l = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.4, 0.26), mats().glow); l.position.set(x + 0.4, h - 0.46, z); parent.add(l);
+            const lg = lampGlow(); lg.position.set(x + 0.4, 0.13, z); parent.add(lg);   // v296: krąg światła nocą
         }
         function buildGate() {
             const W = 0x6B4226, B = 0x5A3418;
@@ -4236,11 +4289,15 @@ window.onerror = function(msg, src, line, col, err) {
         }
 
         // ---------- podłoga z desek – jedna siatka zamiast 23 ----------
+        function deckRows(p, plane, cx, w, z0, depth, rows) {
+            const cols = [0x8A5E3B, 0x966842, 0x7E5433, 0x9E7048, 0x885D3E, 0x906139], h1 = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); }, dr = depth / rows, x1 = cx + w / 2;
+            for (let i = 0; i < rows; i++) { const zz = z0 + dr * (i + 0.5); let x = cx - w / 2, k = 0; while (x < x1 - 0.01) { let l = 3.4 + 3.6 * h1(i + cx, k); if (x1 - x - l < 1.6) l = x1 - x; p.push(plane(l - 0.07, dr - 0.07, x + l / 2, 0.02, zz, cols[Math.floor(h1(k + 7.3, i + cx) * cols.length)])); [x + 0.22, x + l - 0.22].forEach(q => p.push(plane(0.09, 0.09, q, 0.026, zz, 0x3E2A18))); x += l; k++; } }
+        }
         function deckFloor(cx, w) {
             const plane = (pw, ph, x, y, z, hex) => { const gg = new THREE.PlaneGeometry(pw, ph); gg.rotateX(-Math.PI / 2); gg.translate(x, y, z); return cgeo(gg, hex); };
             const z0 = TAV.Z0, depth = 6 - z0, rows = Math.round(depth / 1.1);
-            const cols = [0x8B4513, 0x9B5523, 0x7A3B0F, 0xA05228], p = [plane(w, depth, cx, 0.01, (z0 + 6) / 2, 0xA0522D)];
-            for (let i = 0; i < rows; i++) { const zz = z0 + 0.55 + i * (depth / rows); p.push(plane(w, 0.95, cx, 0.02, zz, cols[i % cols.length])); p.push(plane(w, 0.05, cx, 0.03, zz + 0.48, 0x4A2800)); }
+            const p = [plane(w, depth, cx, 0.01, (z0 + 6) / 2, 0x4A3019)];   // v296: deski
+            deckRows(p, plane, cx, w, z0, depth, rows);
             const m = new THREE.Mesh(mergeC(p), mats().vc); m.receiveShadow = true; m.userData.deck = true;
             return m;
         }
@@ -4278,8 +4335,8 @@ window.onerror = function(msg, src, line, col, err) {
             const g = new THREE.Group(); g.userData.tlvl = 4;
             const plane = (pw, ph, x, y, z, hex) => { const gg = new THREE.PlaneGeometry(pw, ph); gg.rotateX(-Math.PI / 2); gg.translate(x, y, z); return cgeo(gg, hex); };
             const z0 = TAV.DECK_Z3, z1 = TAV.DECK_Z4, depth = z1 - z0, rows = Math.round(depth / 1.1), w = TAV.TERR_X[1] - TAV.TERR_X[0], cx = (TAV.TERR_X[0] + TAV.TERR_X[1]) / 2;
-            const cols = [0x8B4513, 0x9B5523, 0x7A3B0F, 0xA05228], p = [plane(w, depth, cx, 0.01, (z0 + z1) / 2, 0xA0522D)];
-            for (let i = 0; i < rows; i++) { const zz = z0 + 0.55 + i * (depth / rows); p.push(plane(w, 0.95, cx, 0.02, zz, cols[i % cols.length])); p.push(plane(w, 0.05, cx, 0.03, zz + 0.48, 0x4A2800)); }
+            const p = [plane(w, depth, cx, 0.01, (z0 + z1) / 2, 0x4A3019)];   // v296: deski
+            deckRows(p, plane, cx, w, z0, depth, rows);
             const fl = new THREE.Mesh(mergeC(p), mats().vc); fl.receiveShadow = true; fl.userData.deck = true; g.add(fl);
             [TAV.TERR_X[0] + 0.5, TAV.TERR_X[1] - 0.5].forEach(x => lantern(g, x, z1 - 0.5));
             R.grp.add(g);
@@ -4296,8 +4353,8 @@ window.onerror = function(msg, src, line, col, err) {
             const g = new THREE.Group(); g.userData.tlvl = 3;
             const plane = (pw, ph, x, y, z, hex) => { const gg = new THREE.PlaneGeometry(pw, ph); gg.rotateX(-Math.PI / 2); gg.translate(x, y, z); return cgeo(gg, hex); };
             const z0 = 6, z1 = TAV.DECK_Z3, depth = z1 - z0, rows = Math.round(depth / 1.1), w = TAV.EX1 - TAV.WX0, cx = (TAV.WX0 + TAV.EX1) / 2;
-            const cols = [0x8B4513, 0x9B5523, 0x7A3B0F, 0xA05228], p = [plane(w, depth, cx, 0.01, (z0 + z1) / 2, 0xA0522D)];
-            for (let i = 0; i < rows; i++) { const zz = z0 + 0.55 + i * (depth / rows); p.push(plane(w, 0.95, cx, 0.02, zz, cols[i % cols.length])); p.push(plane(w, 0.05, cx, 0.03, zz + 0.48, 0x4A2800)); }
+            const p = [plane(w, depth, cx, 0.01, (z0 + z1) / 2, 0x4A3019)];   // v296: deski
+            deckRows(p, plane, cx, w, z0, depth, rows);
             const fl = new THREE.Mesh(mergeC(p), mats().vc); fl.receiveShadow = true; fl.userData.deck = true; g.add(fl);
             // kącik winny: stojak z beczkami
             const q = [];
@@ -5050,12 +5107,12 @@ window.onerror = function(msg, src, line, col, err) {
                 const r = g.pp.root;
                 if (seated) {
                     r.position.set(g.x, 0.72, g.z);
-                    g.pp.legs[0].rotation.x = -1.45; g.pp.legs[1].rotation.x = -1.45;
+                    g.pp.legs[0].rotation.x = -1.45; g.pp.legs[1].rotation.x = -1.45; if (g.pp.va) g.pp.va.act = g.state === 'EAT' ? 2 : 1;
                     g.pp.body.rotation.x = g.state === 'EAT' ? Math.sin(now * 9 + g.id) * 0.07 : 0;
                 } else {
                     r.position.set(g.x, 0.75 + Math.abs(Math.sin(now * 10 + g.id)) * 0.08, g.z);
                     const s = Math.sin(now * 12 + g.id) * 0.6; g.pp.legs[0].rotation.x = s; g.pp.legs[1].rotation.x = -s;
-                    g.pp.body.rotation.x = 0;
+                    g.pp.body.rotation.x = 0; if (g.pp.va) g.pp.va.act = 0;
                 }
                 g.pp.body.rotation.y = g.face;
                 if (g.state === 'WAIT') {
@@ -5547,7 +5604,7 @@ window.onerror = function(msg, src, line, col, err) {
     function bakeTemplate(root) {
         if (!bakeItem.mat) bakeItem.mat = new THREE.MeshLambertMaterial({ vertexColors: true });
         root.position.set(0, 0, 0); root.updateMatrixWorld(true);
-        const pos = [], nor = [], col = [];
+        const pos = [], nor = [], col = [], lim = []; let hasL = false;
         let shadow = false;
         const white = new THREE.Color(0xffffff), geos = new Set(), mats = new Set();
         root.traverse(o => {
@@ -5560,8 +5617,9 @@ window.onerror = function(msg, src, line, col, err) {
             for (let i = 0; i < p.length; i += 3) {
                 pos.push(p[i], p[i + 1], p[i + 2]);
                 if (n) nor.push(n[i], n[i + 1], n[i + 2]); else nor.push(0, 1, 0);
-                col.push(c.r, c.g, c.b);
+                col.push(c.r, c.g, c.b); lim.push(o.userData.limb | 0);
             }
+            if (o.userData.limb) hasL = true;
             if (o.castShadow) shadow = true;
             g.dispose();
         });
@@ -5570,6 +5628,7 @@ window.onerror = function(msg, src, line, col, err) {
         geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
         geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
         geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+        if (hasL) geo.setAttribute('limb', new THREE.Float32BufferAttribute(lim, 1));   // v296
         geo.computeBoundingSphere();
         return { geo, shadow };
     }
@@ -6778,6 +6837,7 @@ window.onerror = function(msg, src, line, col, err) {
                     if (p.d.src === 'tree') {
                         const t = p.tgt;
                         if (!t || t.state !== 'ALIVE' || t.health <= 0) { p.st = p.carry.length ? 'BACK' : 'HOME'; break; }
+                        Fx.hitTree(t, t.health <= 1, p.x, p.z);   // v296
                         t.health--; if (t.health <= 0) t.state = 'FALLING';
                         addCarry(p, itemMesh('wood'), t.container.position.clone().add(new THREE.Vector3(0, 2.4, 0)));
                         p.t = now + 0.85 / wm;
@@ -6825,7 +6885,7 @@ window.onerror = function(msg, src, line, col, err) {
                 const moving = p.st === 'GO' || p.st === 'BACK' || (p.st === 'HOME' && (Math.abs(p.mesh.position.x - p.x) > 0.001 || Math.abs(p.mesh.position.z - p.z) > 0.001));
                 p.mesh.position.set(p.x, 0.75 + (moving ? Math.abs(Math.sin(simNow * 10 + k.length)) * 0.1 : 0), p.z);
                 if (p.face !== undefined) p.mesh.rotation.y = p.face;
-                if (p.st === 'WORK' && p.d.src === 'tree') p.mesh.rotation.z = Math.sin(simNow * 18) * 0.06; else p.mesh.rotation.z = 0;
+                p.mesh.rotation.z = 0;   // v296: zamach siekierą robi WorkAnim
             }
         }
         function hash() { return Object.keys(P).map(k => { const p = P[k]; return k + ':' + p.x.toFixed(3) + ',' + p.z.toFixed(3) + ',' + p.st + ',' + p.carry.length; }).join(';'); }
@@ -7093,17 +7153,19 @@ window.onerror = function(msg, src, line, col, err) {
         return '<svg class="arw" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="vertical-align:-5px"><path d="' + (up ? 'M12 2.5 L21.5 12.5 H15.6 V21.5 H8.4 V12.5 H2.5 Z' : 'M12 21.5 L2.5 11.5 H8.4 V2.5 H15.6 V11.5 H21.5 Z')
             + '" fill="' + (up ? '#43A047' : '#E53935') + '" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/></svg>';
     }
-    const SHOWCASE = {"v":6,"seed":777,"mySlot":0,"dropZone":{"wood":9,"planks":9,"twine":6,"herbs":0,"coins":30,"stone":0,"fish":6,"roastedFish":0,"wheat":0,"wheatBags":0,"snopki":0,"gems":3},"skup":{"expansions":3,"expandPaid":0,"currentExpandCost":675,"slots":["wood","plank","fish","gems",null,null,null,null]},"tavern":{"landPaid":500,"landCost":500,"landUnlocked":true,"resPaid":{"stone":5,"wood":5,"planks":5,"twine":5},"resRequired":{"stone":5,"wood":5,"planks":5,"twine":5},"built":true,"kominekPaid":250,"kominekBuilt":true},"hireGate":{"paid":100,"cost":100,"unlocked":true},"fishing":{"unlocked":true,"cost":100,"paid":100,"maxOut":30,"helperUnlocked":true,"helperPaid":150,"helperCost":150,"expanded":false,"expandCost":80,"expandPaid":0},"pickaxe":{"unlocked":true},"stoneHelper":{"unlocked":true,"cost":150,"maxOut":45,"expandCost":200,"expandPaid":0,"expanded":false,"lvl":2,"gemCnt":10,"gemAt":28},"wheatField":{"seedPaid":0,"seedCost":50,"seeded":true,"grown":true,"hasBeenSeeded":true,"helperPaid":250,"helperUnlocked":true,"growTimer":200,"sowN":2},"tentReqs":{"stone":20,"wood":20,"twine":20,"plants":20,"built":true},"facilities":{"sawmill":{"paid":20,"unlocked":true,"helperPaid":150,"helperUnlocked":true,"input":8,"output":10},"sickle":{"paid":40,"unlocked":true,"helperPaid":200,"helperUnlocked":true,"input":6,"output":6},"herb":{"paid":120,"unlocked":true,"helperPaid":150,"helperUnlocked":true,"input":6,"output":6},"threshing":{"paid":80,"unlocked":true,"helperPaid":150,"helperUnlocked":true,"input":4,"output":4},"kominek":{"paid":0,"unlocked":true,"helperPaid":200,"helperUnlocked":true,"input":10,"output":6}},"piles":{"v5":1,"fishOut":12,"stoneOut":24,"wheatStack":9,"snopki":6,"gems":[0,1,0,1,1]},"players":[{"player":{"wood":5,"planks":0,"coins":0,"plants":0,"twine":0,"herbs":0,"stone":0,"fish":0,"roastedFish":0,"wheat":0,"wheatBags":0,"beer":0,"gems":0},"tool":"axe","water":0,"x":0,"z":30,"block":{}}],"tavern2":{"tables":[1,1,1,1,1,1,1,1,1,1],"tablePaid":[0,0,0,0,0,0,0,0,0,0],"level":2,"expPaid":0,"grillLvl":3,"grillPaid":0,"waiters":3,"waiterPaid":0,"porter":1,"porterPaid":0,"music":1,"musicPaid":0,"cash":60,"fame":120,"served":300,"seq":400,"spice":12,"spiceLeft":2,"brew":{"own":1,"paid":0,"in":8,"out":12,"water":10}},"porters":{"sawmill":1,"sickle":1,"herb":1,"threshing":1,"stone":1},"wage":3,"bank":1200,"player":{"wood":5,"planks":0,"coins":0,"plants":0,"twine":0,"herbs":0,"stone":0,"fish":0,"roastedFish":0,"wheat":0,"wheatBags":0,"beer":0,"gems":0}};
+    const SHOWCASE = {"v":7,"ver":"v292","seed":777123,"player":{"coins":0,"planks":0,"stone":0,"wood":5,"twine":0,"blocks":0},"dropZone":{"wood":0,"planks":2558,"twine":0,"herbs":0,"coins":1594,"stone":0,"fish":0,"roastedFish":0,"wheat":0,"wheatBags":0,"snopki":0,"gems":0,"blocks":0,"meat":0,"sand":9460,"beer":0,"stew":0,"carrot":0,"water":0,"pieczen":0,"bread":0,"glass":0,"grapes":0,"milk":0,"eggs":0,"wine":0},"skup":{"expansions":4,"expandPaid":67,"currentExpandCost":1013,"slots":[null,"plank","sand",null,null,null,null,null]},"tavern":{"landPaid":500,"landCost":500,"landUnlocked":true,"resPaid":{"stone":200,"wood":300,"planks":250,"twine":200},"resRequired":{"stone":200,"wood":300,"planks":250,"twine":200},"built":true,"kominekPaid":250,"kominekBuilt":true,"grillBuilt":false,"grillPaid":{"stone":0,"wood":0}},"hireGate":{"paid":200,"cost":200,"unlocked":true},"fishing":{"unlocked":true,"cost":300,"paid":300,"nextCatch":0,"maxOut":15,"helperUnlocked":true,"helperPaid":300,"helperCost":300,"helperName":"Marek","expanded":false,"expandCost":80,"expandPaid":0},"pickaxe":{"unlocked":true,"pendingHelper":false},"stoneHelper":{"unlocked":true,"cost":300,"nextMine":0,"maxOut":75,"expandCost":800,"expandPaid":0,"expanded":false,"cyc":0,"upPaid":0,"lvl":2,"gemCnt":1,"gemAt":29,"wait":1},"wheatField":{"seedPaid":0,"seedCost":200,"seeded":true,"grown":true,"hasBeenSeeded":true,"helperPaid":400,"helperUnlocked":true,"growTimer":200,"sowN":77,"plants":[2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},"tentReqs":{"stone":20,"wood":20,"twine":20,"plants":20,"built":true},"facilities":{"sawmill":{"paid":50,"unlocked":true,"helperPaid":300,"helperUnlocked":true,"input":24,"output":24},"sickle":{"paid":200,"unlocked":true,"helperPaid":300,"helperUnlocked":true,"input":24,"output":24},"herb":{"paid":300,"unlocked":true,"helperPaid":300,"helperUnlocked":true,"input":24,"output":24},"campfire":{"paid":0,"unlocked":false,"helperPaid":0,"helperUnlocked":false,"input":0,"output":0},"threshing":{"paid":1500,"unlocked":true,"helperPaid":400,"helperUnlocked":true,"input":24,"output":0},"kominek":{"paid":0,"unlocked":true,"helperPaid":400,"helperUnlocked":true,"input":24,"output":24}},"groupPositions":{"sawmillGroup":[-10.950356846904974,0,9.912853672643422],"sickleGroup":[0.8426964147782989,0,0.7909654891163989],"herbGroup":[17.13443350586588,0,-6.16863834711625],"campfireGroup":[-20,0,-44],"threshingGroup":[-36.41857722244757,0,16.697414659563954],"skupGroup":[14.135611561651242,0,12.889664961133809],"tentGroup":[-8.386974009719355,0,17.868222422588573],"wheatFieldGroup":[-38.067660694347936,0,0.33776436609400307],"fishingGroup":[-18.675568588226966,0,-31.573927575739397],"tavernGroup":[1.74543636827247,0,42.945841337651764],"hireGroup":[12.00651287480746,0,17.634351411025065],"stoneOutGroup":[31,0,-34.6],"waterGroup":[-38,0,-38]},"kominekZonePos":[-5,0],"trees":[[-5,-5,"ALIVE",30,0,0],[-18,-4,"ALIVE",24,0,0],[-12,-18,"ALIVE",6,0,0],[-10.92,-5.03,"ALIVE",24,0,0],[29.83,-4.21,"ALIVE",12,0,0],[-17.56,-18.11,"ALIVE",6,0,0],[15,-25,"ALIVE",6,0,0],[-23.67,-17.03,"ALIVE",6,0,0],[-22,-10,"ALIVE",6,0,0],[-15,-12,"ALIVE",30,0,0],[-8,-14,"ALIVE",30,0,0],[-2,-12,"ALIVE",30,0,0],[-5,-22,"ALIVE",30,0,0],[59.39,-23.09,"ALIVE",30,0,0],[58.88,-1.24,"ALIVE",19,0,0],[59.91,3.71,"ALIVE",27,0,0],[64.18,-31.82,"ALIVE",30,0,0],[63.23,-26.68,"ALIVE",16,0,0],[69.96,-33.35,"ALIVE",30,0,0],[67.91,4.65,"ALIVE",30,0,0],[74.47,-41.94,"ALIVE",30,0,0],[72.69,-35.75,"ALIVE",30,0,0],[73.96,-23.52,"ALIVE",17,0,0],[72.3,11.83,"ALIVE",30,0,0],[78.97,-44.41,"ALIVE",30,0,0],[83.68,-26.89,"ALIVE",30,0,0],[83.67,-21.64,"ALIVE",28,0,0],[81.13,-17.82,"ALIVE",26,0,0],[83.32,-5.78,"ALIVE",30,0,0],[81.44,-2.03,"ALIVE",30,0,0],[81.74,6.1,"ALIVE",30,0,0],[86.85,-40.34,"ALIVE",30,0,0],[85.85,-1.01,"ALIVE",30,0,0],[86.71,6.51,"ALIVE",30,0,0],[43.9,65.63,"ALIVE",29,0,0],[-5.77,66.19,"ALIVE",18,0,0],[-45.01,59.89,"ALIVE",12,0,0],[69.39,70.24,"ALIVE",30,0,0],[86.05,66.08,"ALIVE",30,0,0],[78.16,64.74,"ALIVE",30,0,0],[52.41,63.75,"ALIVE",30,0,0],[64.14,70.1,"ALIVE",30,0,0],[60.41,61.07,"ALIVE",30,0,0],[72.42,65.05,"ALIVE",30,0,0],[51.95,69.94,"ALIVE",30,0,0],[57.14,68.36,"ALIVE",30,0,0]],"treeZones":[[-2,-12,20,0],[-8,-14,20,0],[-15,-12,20,0],[-5,-22,20,0],[-22,-10,20,0],[26.5,-39.5,300,0]],"pickaxeZone":[0,0],"pickaxeHelperZone":[300,0],"piles":{"v5":1,"fishOut":16,"stoneOut":24,"wheatStack":20,"snopki":18,"gems":[1,0,1]},"wage":0,"porters":{"sawmill":1,"herb":1,"sickle":1,"water":1,"shed":1,"threshing":1},"req":{"expand":{"lv":4,"planks":32},"fac_herb":{"lv":0,"planks":25},"ws_mason":{"lv":0,"stone":40,"planks":40},"area_east":{"lv":0,"stone":30,"planks":60},"home_sickle":{"lv":2,"herbs":40},"home_sawmill":{"lv":1,"wood":150,"planks":100},"hutx":{"lv":2,"crystal":3,"blocks":32,"glass":3},"hunter":{"lv":0,"planks":40,"twine":20},"carrot":{"lv":0,"planks":30,"twine":10},"home_mine":{"lv":0,"planks":50,"wood":100},"home_fishing":{"lv":1,"wood":150,"planks":100},"area_south":{"lv":0,"planks":60,"stone":20},"home_herb":{"lv":0,"planks":50,"wood":100},"masonx":{"lv":45,"planks":10},"stoneExpand":{"lv":75,"planks":12},"mine2":{"lv":0,"planks":30},"ws_pal":{"lv":0,"stone":40,"planks":40,"blocks":40,"crystal":2},"well":{"lv":0,"planks":20,"stone":40},"wheatSeed":{"lv":76,"water":20},"tav_t2":{"lv":0,"planks":14},"kominek":{"lv":0,"stone":60},"tav_t1":{"lv":0,"planks":12},"tav_t3":{"lv":0,"planks":16},"tav_t0":{"lv":0,"planks":10},"tav_porter":{"lv":1,"twine":1},"tav_waiter":{"lv":3,"twine":8},"fac_threshing":{"lv":0,"stone":50,"planks":150,"wood":200},"fieldx":{"lv":1,"planks":60},"bala":{"lv":0,"planks":10},"ws2_kuchnia":{"lv":0,"planks":40,"stone":20,"crystal":2,"blocks":40},"port":{"lv":0,"planks":80,"blocks":40},"ws2_winery":{"lv":0,"planks":50,"blocks":30},"vine":{"lv":0,"planks":40,"twine":20},"home_wheat":{"lv":1,"wood":150,"planks":100},"ws2_huta":{"lv":0,"planks":30,"stone":30,"blocks":40},"sanddig":{"lv":0,"planks":30,"stone":20},"hunttw":{"lv":0,"planks":45,"blocks":4},"home_hunt":{"lv":1,"wood":76,"planks":100},"tav_brew":{"lv":0,"stone":40,"planks":40,"blocks":10},"tav_expd":{"lv":3,"planks":1},"tav_grill":{"lv":2,"blocks":40,"stone":150,"crystal":3},"carrotx":{"lv":0,"planks":20},"tav_exp0":{"lv":1,"stone":1},"tav_walls":{"lv":0,"blocks":50},"spicex":{"lv":0,"planks":10},"tu_dekor":{"lv":0,"herbs":15},"ws2_kurnik":{"lv":0,"planks":40,"wheat":20},"tav_exp3":{"lv":3,"blocks":80,"planks":150,"wine":10,"glass":30},"tav_t4":{"lv":1,"planks":1},"tav_t5":{"lv":1,"planks":1},"tav_t6":{"lv":0,"planks":28},"tav_t7":{"lv":0,"planks":32},"tav_t8":{"lv":0,"planks":36},"tav_t9":{"lv":0,"planks":40},"tu_krzesla":{"lv":0,"wood":20,"twine":20,"planks":40},"tav_barman":{"lv":1,"planks":15,"twine":5},"ws2_obora":{"lv":0,"snopki":20,"planks":50,"blocks":20},"ws_bakery":{"lv":0,"planks":30,"blocks":40},"vinex":{"lv":0,"planks":30},"tu_zyrandol":{"lv":0,"crystal":10},"tu_kielichy":{"lv":0,"crystal":4},"tu_witraz":{"lv":0,"crystal":5,"glass":10},"tav_music":{"lv":0,"twine":15},"tu_okna":{"lv":0,"glass":20},"seafish":{"lv":0,"wood":40,"planks":60},"seaboat":{"lv":0,"planks":40,"twine":20},"kan":{"lv":0,"planks":30,"blocks":10}},"bank":0,"tavern2":{"tables":[1,1,1,1,1,1,1,1,1,1],"tablePaid":[0,0,0,0,0,0,0,0,0,0],"level":3,"expPaid":6268,"grillLvl":3,"grillPaid":0,"waiters":3,"waiterPaid":136,"porter":1,"porterPaid":0,"music":0,"musicPaid":12,"cash":9076,"fame":3539,"served":2429,"nextGuest":0,"seq":3078,"brew":{"own":1,"paid":0,"in":11,"out":31,"busy":0,"next":0,"water":8},"spice":19,"spiceLeft":1,"barman":1,"barmanPaid":141,"walls":1,"wallsPaid":0,"wine":30,"rare":0,"nobles":0,"stew":2,"meatRaw":0,"roast":0,"expdPaid":0,"roastT":0,"carryOut":0,"carryIn":0},"w2":{"bala":{"own":1,"paid":0,"w":40,"next":0},"seen":{"blocks":1,"meat":1,"skoraD":1,"skoraJ":1,"sand":1,"carrot":1,"stew":1,"pieczen":1,"grapes":1,"bread":1,"glass":1,"wine":1,"eggs":1,"milk":1},"ws_mason":{"own":1,"paid":0,"in":45,"out":50,"busy":0,"next":0,"cap":45,"xpaid":0,"xcost":300,"hlp":1,"hpaid":0},"mill2":{"lvl":0,"paid":499},"areas":{"south":1,"east":1,"ps":0,"pe":0,"meadow":1,"pm":0},"ws2_huta":{"own":1,"paid":0,"out":30,"busy":0,"next":0,"inv":{"sand":30,"water":29},"hlp":1,"hpaid":0},"ws2_winery":{"own":1,"paid":0,"out":24,"busy":0,"next":0,"inv":{"grapes":19,"glass":30},"hlp":1,"hpaid":0},"vine":{"own":1,"paid":0,"ripe":2,"next":0},"tavup":{"okna":0,"p_okna":20,"krzesla":1,"p_krzesla":0,"dekor":0,"p_dekor":13,"zyrandol":0,"p_zyrandol":30,"kielichy":0,"p_kielichy":25,"witraz":0,"p_witraz":23},"port":{"own":1,"paid":0,"next":0,"kind":"","t0":0,"stay":240,"order":{"wine":6,"wheatBags":30},"got":{"wine":0,"wheatBags":0},"price":{"wine":610,"wheatBags":520},"pay":0,"gone":1,"reward":1130,"done":0,"stock":{"crystal":2,"rareFish":4},"bp":{"crystal":0,"rareFish":0},"nob":4,"nobT":0,"ships":20},"stalls":{"sawmill":{"own":1,"min":5,"cash":231,"next":0,"off":0,"ad":0,"kc":0,"q":[]},"sickle":{"own":1,"min":5,"cash":51,"next":0,"off":0,"ad":0,"kc":0,"q":[]},"herb":{"own":1,"min":5,"cash":225,"next":0,"off":0,"ad":0,"kc":0,"q":[]},"threshing":{"own":1,"min":5,"cash":0,"next":0,"off":0,"ad":0,"kc":0,"q":[]}},"shopx":{"pcap":0,"pspd":0},"hunt":{"helper":1,"paid":0,"out":2,"next":0,"cap":20,"xpaid":0,"xcost":300,"por":1,"ppaid":0,"tw":0,"twp":1199,"sh":3,"ka":0},"carrot":{"own":1,"paid":0,"ripe":60,"next":0,"herb":0,"hnext":0},"ws2_kuchnia":{"own":1,"paid":0,"out":18,"busy":0,"next":0,"inv":{"carrot":3,"meat":1},"hlp":1,"hpaid":0},"ws2_kurnik":{"own":1,"paid":0,"out":30,"busy":0,"next":0,"inv":{"wheat":36},"hlp":1,"hpaid":0},"ws2_obora":{"own":1,"paid":0,"out":22,"busy":0,"next":0,"inv":{"snopki":0,"water":30},"hlp":1,"hpaid":0},"boat":{"own":0,"paid":0,"out":0,"next":0},"hut":{"lvl":2},"bakery":{"own":1,"paid":0,"fl":0,"wa":20,"out":21,"busy":0,"next":0,"hlp":1,"hpaid":0},"pal":{"own":1,"paid":0,"in":11,"out":20,"busy":0,"next":0,"hlp":1,"hpaid":0},"skory":{"j":25,"d":18},"rpx":{"kam":{"c":1,"s":0,"k":0},"pieM":{"c":1,"s":0,"k":0},"pieW":{"c":1,"s":0,"k":0},"hutS":{"c":1,"s":0,"k":0},"hutW":{"c":1,"s":0,"k":0},"tloG":{"c":1,"s":0,"k":0},"tloS":{"c":1,"s":0,"k":0},"kucC":{"c":1,"s":0,"k":0},"kucM":{"c":1,"s":0,"k":0},"kurZ":{"c":1,"s":0,"k":0},"oboS":{"c":0,"s":0,"k":0},"oboW":{"c":1,"s":0,"k":0},"karW":{"c":1,"s":0,"k":0},"karG":{"c":0,"s":0,"k":0},"karP":{"c":1,"s":0,"k":0},"karF":{"c":0,"s":0,"k":0},"karZ":{"c":0,"s":0,"k":0},"karH":{"c":0,"s":0,"k":0},"karS":{"c":1,"s":0,"k":0},"palM":{"c":1,"s":0,"k":0},"sprC":{"c":0,"s":0,"k":0},"ognF":{"c":0,"s":0,"k":0},"sprK":{"c":0,"s":0,"k":0},"karO":{"c":0,"s":0,"k":0},"polW":{"c":0,"s":0,"k":0},"kanB":{"c":1,"s":0,"k":1},"kanJ":{"c":1,"s":0,"k":0},"kanZ":{"c":1,"s":0,"k":0}},"spicex":{"lvl":0,"paid":0,"cost":300},"fishx":{"lvl":0},"barx":{"lvl":0},"waterx":{"bake":0,"huta":0,"brew":0},"sanddig":{"own":1,"paid":0,"out":40,"next":0},"layout":{"bakery":[7,0.5],"ws2_winery":[-26,10.5],"ws2_kuchnia":[24,15],"ts_wine":[-35,23],"ts_stew":[11.5,0],"ts_meat":[-38,0],"tv_brewIn":[-4.5,-4.5],"tv_brewWater":[-7.5,-7.5],"tv_brewOut":[0,-1.5],"tv_kasa":[-9.5,-5.5],"well":[19,-14.5],"tv_brewvis":[-4,0.5],"tv_grill":[-1,-1],"tv_grillIn":[-1,-1],"tv_grillOut":[-1,-1.5],"tz_grill":[-13,0],"tz_waiter":[-20.5,18.5],"tz_exp3":[21,22],"tz_barman":[-28.5,18.5],"tz_music":[17,22],"tz_t9":[0.5,0],"tu_okna":[-62.5,4],"tu_zyrandol":[-12.5,12],"tu_kielichy":[-4,8],"tv_kan":[35,-11],"tv_kanIn":[43,-12],"tv_kanOut":[27.5,-12.5],"tv_kanHlp":[35.5,-13]},"grillbuf":{"n":0,"t":0},"well":{"own":1,"paid":0},"fieldx":{"lvl":1,"paid":2053},"vinex":{"lvl":0,"paid":8},"spd":{},"zzz":{},"hutx":{"paid":45},"brewx":{"lvl":0,"paid":0},"cart":{"lvl":1},"carrotx":{"lvl":1,"paid":1328},"stalls2":{"fishing":{"own":1,"min":5,"cash":300,"next":0,"off":0,"ad":0,"kc":0,"q":[]},"wheat":{"own":1,"min":5,"cash":40,"next":0,"off":0,"ad":0,"kc":0,"q":[]},"mason":{"own":1,"min":5,"cash":300,"next":0,"off":0,"ad":2,"kc":0,"q":[]}},"capx":{"sawmill":1,"ws2_kurnik":2},"capo":{"mine":2,"fishing":1,"gems":2,"ws_mason":2,"shed":2},"homes":{"mig":1,"mig2":1,"mig3":1,"mason":2,"sawmill":2,"sickle":2,"herb":2,"fishing":2,"wheat":2,"hunt":1,"mine":4},"etrees":{"done":1},"bdef":{"herb":1,"sawmill":1,"sickle":1},"atrees":{"s":1,"m":1},"shed":{"n":500},"portx":{"lt":0},"vvis":{"ts_wine":1,"ts_meat":1,"tv_brewIn":1,"tv_brewWater":1,"tv_brewOut":1,"tv_spice":1,"tv_kasa":1,"tv_brewvis":1,"tv_grill":1,"tv_grillIn":1,"tv_grillOut":1,"tz_waiter":1,"tz_exp3":1,"tz_barman":1,"tz_music":1,"tu_okna":1,"tu_dekor":1,"tu_zyrandol":1,"tu_kielichy":1,"tu_witraz":1,"tv_kan":1,"tv_kanIn":1,"tv_kanOut":1},"fix286":{"stew":1},"tavshut":{"c":0,"at":0},"seafish":{"own":1,"paid":0,"boat":1,"bpaid":0,"st":0,"t0":0,"load":7,"out":50,"cl":0,"sl":0,"chk":1,"ut":0},"kan":{"own":1,"paid":0,"hlp":1,"hpaid":0,"b":28,"e":28,"s":27,"out":29,"busy":0,"next":0,"q":[],"nc":0,"cid":332,"sold":477},"hskin":{"own":1,"j":0,"d":0,"cl":0,"sl":0,"st":0,"ai":-1,"t":0,"x":0,"z":0,"face":0,"c":0,"sig":""},"fix285":{"done":1,"brew":1},"carroth":{"hp":1,"out":100,"hc":0},"des":{"own":1,"hlp":1,"m":20,"e":20,"f":20,"out":12}}};
     // x,z – co ma być w środku kadru, zoom – przybliżenie (dla telefonu w pionie), px,pz – gdzie stoi drwal
-    const WL_SHOTS = [
-        { name: 'Karczma', icon: 'beer', x: 13, z: 40, zoom: 1.35, px: 9, pz: 33 },
-        { name: 'Kopalnia', icon: 'mine', x: 29, z: -40, zoom: 1.6, px: 27, pz: -36 },
-        { name: 'Jezioro i ryby', icon: 'fish', x: -25, z: -35, zoom: 1.35, px: -19, pz: -29 },
-        { name: 'Tartak', icon: 'saw', x: -12, z: 11, zoom: 1.75, px: -9, pz: 14 },
-        { name: 'Pole i młyn', icon: 'wheat', x: -35, z: -10, zoom: 1.4, px: -31, pz: -6 },
-        { name: 'Skup', icon: 'coin', x: 4, z: 1, zoom: 1.6, px: 6, pz: 5 },
-        { name: 'Namiot', icon: 'tent', x: -7, z: 19, zoom: 1.8, px: -4, pz: 22 },
-        { name: 'Zielarnia', icon: 'herb', x: 20, z: 9, zoom: 1.75, px: 17, pz: 13 }
+    const WL_SHOTS = [   // v296: ujęcia liczone od budynków (układ ze Świata 1)
+        { name: 'Karczma', icon: 'beer', g: 'tavernGroup', x: 11, z: -2, zoom: 1.12, px: 14, pz: -12 },
+        { name: 'Port i morze', icon: 'ship', x: 9, z: 83, zoom: 1.02, px: 6, pz: 78 },
+        { name: 'Farma', icon: 'milk', x: 67, z: 41, zoom: 1.12, px: 64, pz: 36 },
+        { name: 'Winnica', icon: 'wine', x: 22, z: 62, zoom: 1.35, px: 27, pz: 67.6 },
+        { name: 'Jezioro i ryby', icon: 'fish', x: -25, z: -34, zoom: 1.3, px: -19, pz: -29 },
+        { name: 'Kopalnia', icon: 'mine', x: 30, z: -39, zoom: 1.45, px: 27, pz: -34 },
+        { name: 'Pole i młyn', icon: 'wheat', x: -37, z: 9, zoom: 1.2, px: -33, pz: 8 },
+        { name: 'Tartak', icon: 'saw', g: 'sawmillGroup', x: 1, z: -1.5, zoom: 1.5, px: 1.5, pz: 3.4 },
+        { name: 'Skup', icon: 'coin', g: 'skupGroup', x: 2, z: 0, zoom: 1.35, px: -4, pz: 4 },
+        { name: 'Las łowiecki', icon: 'meat', x: 63, z: -12, zoom: 1.2, px: 66, pz: -8 }
     ];
     const Welcome = {
         open: false, fromGame: false, fresh: false, captured: false, shots: [], bands: [], N: 5 + Math.floor(Math.random() * 4), k: 0, step: 0,
@@ -7130,13 +7192,13 @@ window.onerror = function(msg, src, line, col, err) {
             }
             const btn = (a, icon, t, sub) => `<button data-a="${a}"><img src="${Icons.url(icon, 64)}" alt=""><span>${t}<small>${sub}</small></span></button>`;
             d.innerHTML = `<div id="wl-bands">${bands}</div><div id="wl-shade"></div>
-                <div id="wl-title"><div class="wl-logo">DRWAL</div><div class="wl-sub">rąb · buduj · handluj · graj z kolegami</div><div id="wl-zone"></div></div>
+                <div id="wl-snow">${snowHtml()}</div><div id="wl-title"><div class="wl-logo">${wlLogoSvg()}</div><div class="wl-sub">rąb · buduj · handluj · graj z kolegami</div><div id="wl-zone"></div></div>
                 <div id="wl-menu">
                   ${btn('back', 'play', 'Wróć do gry', 'grasz dalej tam, gdzie byłeś')}
+                  <div class="wl-srv"><b>Graj z innymi – światy na serwerze</b><div>${[1, 2, 3].map(i => `<button data-a="srv${i}"><img src="${Icons.url('tree', 48)}" alt="">Świat ${i}</button>`).join('')}</div></div>
                   ${btn('load', 'chest', 'Wczytaj', '')}
                   ${btn('new', 'axe', 'Nowa gra', 'nowy świat, grasz sam')}
-                  ${btn('world', 'globe', 'Nowy świat', 'online – załóż pokój dla kolegów')}
-                  ${btn('join', 'friends', 'Dołącz', 'wpisz kod pokoju od kolegi')}
+                  <div class="wl-row2"><button data-a="join"><img src="${Icons.url('friends', 64)}" alt=""><span>Mam kod<small>od kolegi</small></span></button><button data-a="world"><img src="${Icons.url('globe', 64)}" alt=""><span>Załóż pokój<small>dla kolegów</small></span></button></div>
                   ${btn('opts', 'gear', 'Opcje', 'imię, grafika, plik zapisu')}
                   <div class="wl-row2"><button data-a="guide"><b class="wl-emo">📖</b><span>Poradnik<small>co dalej, statek</small></span></button><button data-a="exit"><b class="wl-emo">🚪</b><span>Wyjdź<small>zapisz i zamknij</small></span></button></div>
                 </div>
@@ -7199,7 +7261,8 @@ window.onerror = function(msg, src, line, col, err) {
                 simTick = 0; simNow = 0; localSlot = 0;
                 resetWorld(SHOWCASE.seed, JSON.parse(JSON.stringify(SHOWCASE)), 1);
                 // za każdym razem inna tapeta: inny moment dnia w karczmie, inna kolejność i ujęcia stref
-                const ticks = 1200 + Math.floor(Math.random() * 900);
+                window.__quietToast = true;   // v296
+                const ticks = 480 + Math.floor(Math.random() * 420);
                 for (let i = 0; i < ticks; i++) simStep([{ x: 0, z: 0, c: null }]);
                 const list = WL_SHOTS.slice().sort(() => Math.random() - 0.5).slice(0, 6 + Math.floor(Math.random() * 3));
                 window.__noRender = true;
@@ -7212,10 +7275,11 @@ window.onerror = function(msg, src, line, col, err) {
                 const cx = side ? Math.max(0.3, m.left / 2 / W) : 0.5;
                 const bg = scene.background;
                 // pora dnia na tapecie też losowa (od rana do zachodu słońca)
-                Weather.wallOff = ((0.05 + Math.random() * 0.68) * DAY.LEN - simNow + DAY.LEN * 100) % DAY.LEN;
+                Weather.wallOff = ((0.03 + Math.random() * 0.45) * DAY.LEN - simNow + DAY.LEN * 100) % DAY.LEN;   // v296: jasne zdjęcia (dzień, złota godzina)
                 scene.background = new THREE.Color(0x24391a);   // poza mapą: ciemna zieleń zamiast nieba
-                list.forEach(s => {
-                    players[0].group.position.set(s.px, 0, s.pz);
+                list.forEach(s0 => {
+                    const gp = s0.g && worldObjects[s0.g] ? worldObjects[s0.g].position : { x: 0, z: 0 }, s = Object.assign({}, s0, { x: s0.x + gp.x, z: s0.z + gp.z, px: s0.px + gp.x, pz: s0.pz + gp.z });
+                    players[0].group.position.set(s.px, 0, s.pz); players[0].group.rotation.y = 0.8;
                     renderFrame(); renderFrame();
                     const zoom = s.zoom * Math.max(0.8, Math.min(1.25, aspect / 0.48)) * (0.92 + Math.random() * 0.2);
                     // kamera lekko obrócona (losowo) – przesunięcie celu: w pionie wzdłuż f, w poziomie wzdłuż r
@@ -7229,7 +7293,7 @@ window.onerror = function(msg, src, line, col, err) {
                 });
                 scene.background = bg;
             } catch (e) { console.warn('ekran powitalny:', e); }
-            Weather.wallOff = 0;
+            Weather.wallOff = 0; window.__quietToast = false;
             window.__noRender = noR;
             camera.zoom = z0; camera.updateProjectionMatrix();
             if (renderer.getPixelRatio() !== pr) { renderer.setPixelRatio(pr); renderer.setSize(window.innerWidth, window.innerHeight); }
@@ -7271,7 +7335,8 @@ window.onerror = function(msg, src, line, col, err) {
             this.bands.forEach((b, i) => this.later(() => this.setBand(i, 0, i % 2 ? 1 : -1), 110 * i));
             this.later(() => this.zoneName(0), 110 * this.N + 300);
             clearTimeout(this.introTimer);
-            this.introTimer = setTimeout(() => this.showMenu(), 2600);
+            let seen = false; try { seen = !!localStorage.getItem('drwal_seen'); localStorage.setItem('drwal_seen', '1'); } catch (e) {}
+            this.introTimer = setTimeout(() => this.showMenu(), seen || this.hasSave() ? 350 : 1900);   // v296
             this.timer = setInterval(() => this.tick(), 1200);
         },
         tick() {
@@ -7312,6 +7377,7 @@ window.onerror = function(msg, src, line, col, err) {
             const sm = b.querySelector('small'); if (sm && b.dataset.sub !== undefined) sm.textContent = b.dataset.sub;
         },
         action(a, btn) {
+            if (/^srv[123]$/.test(a)) { const fg = this.fromGame; this.close(); JoinUI.from = fg ? 'game' : 'menu'; JoinUI.start(slotCode(+a.slice(3))); return; }   // v296
             if (a === 'back') { this.close(); return; }
             if (a === 'exit') { this.close(); GameExit.run(); return; }
             if (a === 'opts' || a === 'world' || a === 'join' || a === 'guide') { this.card(a); return; }
@@ -7348,7 +7414,7 @@ window.onerror = function(msg, src, line, col, err) {
             } else if (kind === 'guide') {
                 h = Guide.html(this.fromGame);
             } else if (kind === 'join') {
-                h = head('friends', 'Dołącz do kolegi') + nameRow +
+                h = head('friends', 'Dołącz') + nameRow +
                     `<label class="wc-lab">Wybierz świat na serwerze</label><div class="wc-seg three"><button data-slot="1">🌲 Świat 1</button><button data-slot="2">🌲 Świat 2</button><button data-slot="3">🌲 Świat 3</button></div>` +
                     `<label class="wc-lab">Kod serwera (np. DRWAL) albo kod od kolegi</label><input id="wc-code" maxlength="6" placeholder="KOD" autocomplete="off" autocapitalize="characters" value="${Online.lastCode()}">` +
                     `<button class="wc-btn" data-w="join">🤝 Dołącz</button><div id="wc-msg" class="wc-hint"></div>`;
@@ -7386,8 +7452,7 @@ window.onerror = function(msg, src, line, col, err) {
                 const code = ((this.el('wc-code') || {}).value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
                 if (code.length < 4) { const msg = this.el('wc-msg'); if (msg) msg.textContent = 'Wpisz kod pokoju (5 znaków) od kolegi.'; return; }
                 this.close();
-                const oc = this.el('op-code'); if (oc) oc.value = code;
-                Online.openPanel(); Online.join();
+                JoinUI.from = 'menu'; JoinUI.start(code);   // v296
                 return;
             }
             const fromGame = this.fromGame;
@@ -8154,7 +8219,7 @@ window.onerror = function(msg, src, line, col, err) {
             const RR = makePRNG((worldSeed ^ 0x77AA11) | 0), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
             const rects = Object.keys(AREAS).map(k => AREAS[k].rect);   // v275: trawa od razu, także na terenie do kupienia
             if (!rects.length) return;
-            const N = 700, tufts = new THREE.InstancedMesh(tuftGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), N);
+            const N = 700, tufts = new THREE.InstancedMesh(tuftGeometry(), lifeMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), tuftCompile), N);
             tufts.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); tufts.frustumCulled = false;
             let n = 0;
             for (let t = 0; t < N * 4 && n < N; t++) {
@@ -9377,7 +9442,7 @@ window.onerror = function(msg, src, line, col, err) {
     const Weather = {
         // deszcz: okna po 6 minut; w co drugim mniej więcej pada 60–100 s
         rainAt(t) { const w = Math.floor(t / 360), r = hashU(w * 7 + 3); if (r > 0.55) return false; const st = 40 + hashU(w * 7 + 5) * 200, len = 60 + hashU(w * 7 + 9) * 40, x = t - w * 360; return x >= st && x < st + len; },
-        dayT(t) { return ((t + (Weather.wallOff || 0)) % DAY.LEN) / DAY.LEN; }     // 0 świt, 0.1–0.6 dzień, 0.7 zmierzch, 0.8–0.95 noc
+        dayT(t) { return ((t + 46 + (Weather.wallOff || 0)) % DAY.LEN) / DAY.LEN; }   // v296: nowy świat zaczyna się rano, nie po ciemku\n        //     // 0 świt, 0.1–0.6 dzień, 0.7 zmierzch, 0.8–0.95 noc
     };
     w2mod({
         key: 'weather',
@@ -10122,7 +10187,7 @@ window.onerror = function(msg, src, line, col, err) {
             if (jc) {
                 try { Quality.loadPref(); } catch (e) {}
                 try { history.replaceState(null, '', location.pathname); } catch (e) {}
-                setTimeout(() => { const oc = document.getElementById('op-code'); if (oc) oc.value = jc.toUpperCase(); Online.openPanel(); Online.join(); }, 300);
+                JoinUI.from = 'link'; JoinUI.start(jc.toUpperCase());   // v296: ładne wejście zamiast okienka
                 return;
             }
             boot0();
@@ -12761,7 +12826,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
           const ex0 = this.R.extra; _vis.call(this);
           if (this.R.extra === ex0 || !this.has('meadow')) return;   // ozdoby terenów zbudowane od nowa – dokładam łąkę
           const r = AREAS.meadow.rect, RR = makePRNG((worldSeed ^ 0x3C1EAD) | 0), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
-          const N = 900, tufts = new THREE.InstancedMesh(tuftGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), N);
+          const N = 900, tufts = new THREE.InstancedMesh(tuftGeometry(), lifeMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), tuftCompile), N);
           tufts.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); tufts.frustumCulled = false;
           for (let i = 0; i < N; i++) { e.set(0, RR() * 6.28, 0); q.setFromEuler(e); const sc = 0.5 + RR() * 0.6; s.set(sc, sc * (0.8 + RR() * 0.6), sc); p.set(r[0] + RR() * (r[1] - r[0]), 0, r[2] + RR() * (r[3] - r[2]));
               m4.compose(p, q, s); tufts.setMatrixAt(i, m4); c.setHSL(0.2 + RR() * 0.07, 0.42 + RR() * 0.15, 0.4 + RR() * 0.12); tufts.setColorAt(i, c); }
@@ -13822,7 +13887,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             }
         }
     };
-    w2mod({ key: 'workanim', reset() { WorkAnim.L = []; WorkAnim.fx.forEach(f => { if (f.m.parent) f.m.parent.remove(f.m); }); WorkAnim.fx = []; }, render() { WorkAnim.run(); } });
+    w2mod({ key: 'workanim', reset() { WorkAnim.L = []; WorkAnim.fx = []; WorkAnim.im = null; }, render() { WorkAnim.run(); } });
 
     // v271/v272: WIĘKSZE GOTOWE – wszędzie, gdzie nie było limitu: +100 (kryształy +20, łódka +6) za 300 monet, do 30 poziomów
     { const GN = {
@@ -15558,15 +15623,15 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             coin() { const k = semi(Math.min(st('coin', 450), 7)); tone('square', 988 * k, 0, 0.07, 0.05); tone('square', 1319 * k, 0, 0.07, 0.16, 0.05); },   // moneta
             pay() { tone('square', 700, 560, 0.035, 0.05); },                                                              // płacenie – ciche „tik”
             water() { tone('sine', 300, 760, 0.24, 0.13); },                                                               // woda – „blup”
-            chop() { hiss(900, 500, 2.2, 0.22, 0.07); tone('triangle', 190, 110, 0.24, 0.09); },                         // siekiera w drewno – „tok”
-            fall() { hiss(600, 140, 1.2, 0.16, 0.45, 0.05); tone('triangle', 220, 62, 0.22, 0.5, 0.04); },               // drzewo pada – miękkie „łuup”
+            chop() { const v = 0.94 + Math.random() * 0.14; hiss(950 * v, 480 * v, 2.4, 0.2, 0.06); hiss(420 * v, 300, 5, 0.22, 0.09); tone('triangle', 185 * v, 96, 0.26, 0.11); },   // siekiera w drewno – „tok” (v296: pełniej)
+            fall() { hiss(950, 480, 2.4, 0.2, 0.06); [0, 0.09, 0.2, 0.3].forEach((q, i) => tone('triangle', 260 - i * 28, 190 - i * 24, 0.07, 0.07, 0.06 + q)); hiss(2400, 700, 0.7, 0.1, 0.5, 0.16); tone('triangle', 120, 46, 0.3, 0.4, 0.55); hiss(300, 90, 0.9, 0.24, 0.3, 0.56); },   // trzask, szelest gałęzi i miękkie „łup” (v296)
             swish() { hiss(2400, 700, 1.4, 0.13, 0.14); },                                                                 // sierp – „ciach”
-            clink() { tone('square', 1568, 0, 0.05, 0.035); tone('triangle', 784, 740, 0.14, 0.11, 0.01); },             // kilof w kamień – „dzyń”
+            clink() { const v = 0.95 + Math.random() * 0.12; tone('square', 1568 * v, 0, 0.045, 0.03); tone('triangle', 784 * v, 730 * v, 0.14, 0.12, 0.01); hiss(1400, 700, 1.4, 0.09, 0.05); tone('triangle', 150, 90, 0.12, 0.07); },   // kilof w kamień – „dzyń” (v296)
             buy() { [523, 659, 784, 1047].forEach((f, i) => { tone('triangle', f, 0, 0.2, 0.17, i * 0.075); tone('square', f, 0, 0.035, 0.12, i * 0.075); }); },   // zakup – wesołe arpeggio
             chime() { tone('triangle', 784, 0, 0.13, 0.22); tone('triangle', 1047, 0, 0.13, 0.3, 0.09); },               // komunikat – „dzyń-dzyń”
             warn() { tone('triangle', 392, 0, 0.15, 0.16); tone('triangle', 294, 0, 0.15, 0.24, 0.13); }                   // ostrzeżenie – dwie niższe nuty
         };
-        const GAP = { pick: 55, drop: 55, coin: 60, pay: 85, water: 90, chop: 60, fall: 500, swish: 80, clink: 60, buy: 300, chime: 250, warn: 400 };
+        const GAP = { pick: 60, drop: 55, coin: 60, pay: 85, water: 90, chop: 60, fall: 500, swish: 80, clink: 60, buy: 300, chime: 250, warn: 400 };
         function play(k) {
             if (!on || srv || !S[k] || document.hidden) return;
             if (!init() || ac.state !== 'running') { unlock(); if (!ac || ac.state !== 'running') return; }
@@ -15588,7 +15653,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             btn(); showToast(on ? '🔊 Dźwięki włączone' : '🔇 Dźwięki wyłączone');
         }
         setTimeout(btn, 0);
-        return { play, toast, toggle, btn, isOn: () => on && !srv, ready: () => on && !srv && !!ac && ac.state === 'running' };
+        return { kit: () => ({ ac, out, noise, tone, hiss }), play, toast, toggle, btn, isOn: () => on && !srv, ready: () => on && !srv && !!ac && ac.state === 'running' };
     })();
     window.Sfx = Sfx;
     function sfxL(k) { if (curCtx === localCtx()) Sfx.play(k); }   // tylko akcje Twojej postaci
@@ -15608,6 +15673,606 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             if (dw > 0) Sfx.play('water'); else if (di > 0) Sfx.play('pick'); else if (di < 0 || dw < 0) Sfx.play('drop');
             if (dc > 0) Sfx.play('coin'); else if (dc < 0) Sfx.play('pay');
         } });
+
+    // =====================================================================
+    // v296: LUDZIKI – żywe ruchy. Tylko obraz (gra liczy się bez zmian).
+    //  • drwal: siekiera, sierp, kilof i piła w prawej dłoni; obraca się do drzewa/trawy/skały i bierze prawdziwy zamach w jej stronę,
+    //    w marszu niesie narzędzie na ramieniu
+    //  • mieszkańcy, goście, tragarze: ręce i nogi ruszają się w rytm kroków (jeden rysunek na ludzika – liczy karta graficzna)
+    //  • pomocnicy: narzędzie skierowane w robotę (skała, kłoda, garnek, zboże), twarzą do swojej pracy
+    // =====================================================================
+    function playerTools() {
+        const M = c => new THREE.MeshLambertMaterial({ color: c }), wood = M(0x8B5A2B), wood2 = M(0x6D4320), iron = M(0x8D979E), edge = M(0xE3E9ED), T = {};
+        const mk = k => (T[k] = new THREE.Group()), bx = (g, m, w, h, d, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+        // „do przodu” = +z, ostrze w stronę ruchu = -y
+        { const g = mk('axe'); bx(g, wood, 0.075, 0.09, 1.12, 0, 0, 0.42); bx(g, wood2, 0.085, 0.1, 0.16, 0, 0, -0.08); bx(g, iron, 0.13, 0.3, 0.24, 0, -0.04, 0.88);
+          const s = new THREE.Shape(); s.moveTo(-0.13, 0); s.lineTo(0.13, 0); s.lineTo(0.24, -0.26); s.quadraticCurveTo(0, -0.33, -0.24, -0.26); s.closePath();
+          const bl = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: false }), iron); bl.rotation.y = Math.PI / 2; bl.position.set(-0.025, -0.15, 0.88); g.add(bl);
+          bx(g, edge, 0.03, 0.05, 0.44, 0, -0.43, 0.88); }
+        { const g = mk('sickle'); bx(g, wood, 0.08, 0.09, 0.36, 0, 0, 0.1);
+          const t = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.045, 4, 16, Math.PI * 1.12), edge); t.geometry.rotateX(Math.PI / 2); t.scale.set(1, 0.5, 1); t.rotation.y = -1.75; t.position.set(0.3, 0, 0.42); g.add(t); }
+        { const g = mk('pickaxe'); bx(g, wood, 0.08, 0.09, 1.1, 0, 0, 0.42); const arc = 1.35, geo = new THREE.TorusGeometry(0.62, 0.06, 5, 12, arc); geo.rotateZ(-arc / 2); geo.rotateY(-Math.PI / 2);
+          const h = new THREE.Mesh(geo, iron); h.position.z = 0.3; h.castShadow = true; g.add(h); bx(g, wood2, 0.14, 0.16, 0.16, 0, 0, 0.9); }
+        { const g = mk('saw'); bx(g, wood2, 0.09, 0.2, 0.2, 0, 0, 0.02); bx(g, edge, 0.025, 0.2, 0.85, 0, -0.03, 0.52); bx(g, iron, 0.03, 0.04, 0.85, 0, 0.08, 0.52); }
+        return T;
+    }
+    const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a)), mixN = (a, b, k) => a + (b - a) * k;
+    // zamach: 1 = narzędzie w górze, 0 = uderzenie (u = 0..1 od uderzenia do uderzenia)
+    const windUp = u => u < 0.1 ? 0 : u < 0.58 ? (x => x * x * (3 - 2 * x))((u - 0.1) / 0.48) : u < 0.76 ? 1 : 1 - Math.pow((u - 0.76) / 0.24, 2);
+    // kto w co uderza (z kroku gry; poza stanem i sumą kontrolną)
+    function actHit(k, x, z) { const c = curCtx; if (!c) return; const a = c.act, n = simNow, on = a && a.k === k && n - a.t < 1.5; c.act = { k, x, z, t: n, p: on ? Math.max(0.04, n - a.t) : k === 'axe' ? 0.6 : 0.4, n: on ? a.n + 1 : 0 }; }
+    function animateRig(c) {
+        const r = c.rig; if (!r || !r.legs) return;
+        const g = c.group, B = r.body || r.mesh, now = simNow, mv = !!c.moving, V = c.va || (c.va = { sw: 0, tw: 0, ln: 0, st: 0 });
+        const target = mv ? Math.sin(now * 12) * 0.72 : 0; c.swing += (target - c.swing) * 0.4;
+        const a = c.act; let kind = null, u = 0;
+        if (a && now - a.t < Math.max(0.55, a.p * 1.4) && now >= a.t) { kind = a.k; const N = Math.max(1, Math.ceil(0.36 / a.p)), T = N * a.p; u = Math.min(1, ((a.n % N) * a.p + (now - a.t)) / T); }
+        const tool = kind || (c === localCtx() ? state.activeTool : c.tool) || 'axe';
+        if (r.tools) Object.keys(r.tools).forEach(k => { r.tools[k].visible = k === (tool === 'pickaxe' || tool === 'sickle' || tool === 'saw' ? tool : 'axe'); });
+        const R = r.arms[0].rotation, L = r.arms[1].rotation, H = r.hand ? r.hand.rotation : { x: 0 };
+        let rel = 0;
+        if (kind) {   // twarzą do celu: stojąc obraca się cały, w biegu – tylko tułów
+            const yaw = Math.atan2(a.x - g.position.x, a.z - g.position.z);
+            rel = wrapA(yaw - g.rotation.y);
+            if (!mv) { g.rotation.y += rel * 0.3; rel = wrapA(yaw - g.rotation.y); }
+            rel = Math.max(-1.2, Math.min(1.2, rel));
+        }
+        let tw = 0, ln = mv ? 0.09 : 0, Rx, Rz = 0, Lx, Lz = 0, phi;
+        if (kind === 'axe') { const s = windUp(u); Rx = mixN(-1.32, -2.3, s); Lx = mixN(-1.25, -2.0, s); Rz = 0.3; Lz = -0.55; phi = mixN(0.12, -2.15, s); tw = mixN(0.42, -0.95, s); ln = mixN(0.2, -0.1, s); if (r.tools) r.tools.axe.rotation.z = 1.15; }
+        else if (kind === 'pickaxe') { const s = windUp(u); Rx = mixN(-1.0, -2.75, s); Lx = mixN(-0.98, -2.7, s); Rz = 0.38; Lz = -0.42; phi = mixN(0.72, -2.7, s); ln = mixN(0.34, -0.14, s); }
+        else if (kind === 'sickle') { const s = Math.sin(now * 15); Rx = -0.8; Rz = 0.1 + 0.25 * s; Lx = -0.5; Lz = -0.2; phi = 0.42; tw = 0.62 * s; ln = 0.36; }
+        else if (kind === 'saw') { const s = Math.sin(now * 14); Rx = -1.02 + 0.3 * s; Rz = 0.22; Lx = -1.1; Lz = -0.3; phi = 0.14; ln = 0.16 + 0.05 * s; }
+        else {   // idzie albo stoi: narzędzie na ramieniu, lewa ręka w rytm kroku
+            Rx = -0.92 + c.swing * 0.12; Rz = 0.12; phi = -2.42; Lx = c.swing * 0.95; Lz = 0; if (!mv) { Lx = Math.sin(now * 1.7) * 0.05; } if (r.tools) r.tools.axe.rotation.z = Math.PI;
+        }
+        const e = kind ? 0.75 : 0.3;
+        R.x += (Rx - R.x) * e; R.z += (Rz - R.z) * e; L.x += (Lx - L.x) * e; L.z += (Lz - L.z) * e; V.ph = V.ph === undefined ? phi : V.ph + (phi - V.ph) * e; H.x = V.ph - R.x;
+        V.tw += (tw + rel - V.tw) * e; V.ln += (ln - V.ln) * e; B.rotation.order = 'YXZ'; B.rotation.y = V.tw; B.rotation.x = V.ln;
+        const stance = kind && !mv ? 0.3 : 0; V.st += (stance - V.st) * 0.3;
+        r.legs[0].rotation.set(c.swing + V.st - V.ln, -V.tw * 0.8, 0, 'YXZ'); r.legs[1].rotation.set(-c.swing - V.st - V.ln, -V.tw * 0.8, 0, 'YXZ');
+        // kurz spod butów
+        if (mv && c.group.visible) { const s = Math.sin(now * 12) > 0 ? 1 : -1; if (s !== V.sd) { V.sd = s; Fx.step(c); } }
+    }
+
+    // --- ręce i nogi mieszkańców: ruch liczy karta graficzna (jeden rysunek na ludzika) ---
+    function villCompile(sh) {
+        sh.uniforms.uW = this.userData.uW;
+        sh.vertexShader = 'attribute float limb;\nuniform vec4 uW;\n' + sh.vertexShader
+            .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n float lA = 0.0, lY = 0.0;\n if (limb > 0.5 && limb < 2.5) { lY = -0.35; lA = sin(uW.x) * uW.y * (limb < 1.5 ? 1.0 : -1.0); } else if (limb > 2.5) { lY = 0.42; lA = -sin(uW.x) * uW.y * 0.9 * (limb < 3.5 ? 1.0 : -1.0) - 1.3 * uW.z; }\n float lS = sin(lA), lC = cos(lA);\n if (limb > 0.5) objectNormal = vec3(objectNormal.x, objectNormal.y * lC - objectNormal.z * lS, objectNormal.y * lS + objectNormal.z * lC);')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\n if (limb > 0.5) { vec3 lq = transformed; lq.y -= lY; transformed = vec3(lq.x, lY + lq.y * lC - lq.z * lS, lq.y * lS + lq.z * lC); if (limb > 2.5) transformed = mix(transformed, vec3(0.0, 0.1, 0.0), uW.w); }');
+    }
+    const VillAnim = {
+        L: [], t0: 0,
+        mat() { const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.userData.uW = { value: new THREE.Vector4(0, 0, 0, 0) }; m.onBeforeCompile = villCompile; return m; },
+        // g – ludzik (grupa), m – jego siatka; pose: 0 – ręce w dół, 1 – przed siebie (taca, paczka)
+        add(g, m, pose) { m.material = this.mat(); const e = { g, m, u: m.material.userData.uW.value, x: 0, z: 0, a: 0, ph: Math.random() * 6, pose: pose || 0, act: 0, off: 0 }; g.userData.va = e; this.L.push(e); return e; },
+        run() {
+            const t = performance.now() / 1000, dt = Math.max(0.004, Math.min(0.1, t - this.t0 || 0.016)); this.t0 = t;
+            const L = this.L; let w = 0;
+            for (let i = 0; i < L.length; i++) {
+                const e = L[i]; if (!e.g.parent) { e.off += dt; if (e.off > 60) { e.g.userData.va = null; continue; } L[w++] = e; continue; }
+                e.off = 0; L[w++] = e;
+                const M = e.m.matrixWorld.elements, x = M[12], z = M[14]; let d = Math.hypot(x - e.x, z - e.z); e.x = x; e.z = z; if (d > 2.5) d = 0;
+                const v = d / dt, tg = v > 0.3 ? Math.min(1, v / 2.4) : 0; e.a += (tg - e.a) * Math.min(1, dt * 9); e.ph += d * 2.75;
+                let amp = e.a * 0.68, ps = e.g.userData.armsFwd !== undefined ? e.g.userData.armsFwd : e.pose;
+                if (e.act === 1) ps = 0.62; else if (e.act === 2) { ps = 0.8; amp = 0.34; e.ph += dt * 9; } else if (e.act === 3) { ps = 0.66; amp = 0.22; e.ph += dt * 13; }   // siedzi · je · gra na lutni
+                e.u.set(e.ph, amp, ps, e.g.userData.rig ? 1 : 0);
+            }
+            L.length = w;
+        }
+    };
+    function createVillagerMesh(shirtColor, hatColor) { const g = bakeItem('v' + shirtColor + '_' + hatColor, () => createVillagerMesh0(shirtColor, hatColor)); VillAnim.add(g, g.children[0], 0); return g; }
+    w2mod({ key: 'villanim', render() { VillAnim.run(); } });
+
+    // --- pomocnicy przy pracy: nowe narzędzia, chwyt prawą ręką, nadgarstek – narzędzie celuje w robotę ---
+    {
+        const W = WorkAnim, tool0 = W.tool;
+        W.tool = function (kind) {
+            const G = this.geo(), wood = this.mat(0x7B5230), iron = this.mat(0x8D979E), edge = this.mat(0xE3E9ED);
+            const g = new THREE.Group(), bx = (m, sx, sy, sz, x, y, z) => { const o = new THREE.Mesh(G.box, m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); g.add(o); return o; };
+            if (kind === 'axe') { bx(wood, 0.07, 0.08, 1.0, 0, 0, 0.38); bx(iron, 0.11, 0.3, 0.22, 0, -0.06, 0.8); bx(edge, 0.05, 0.12, 0.36, 0, -0.26, 0.8); g.rotation.z = 1.1; g.userData.tip = new THREE.Vector3(0, -0.3, 0.8); return g; }
+            if (kind === 'sickle') { const t = playerTools().sickle; t.scale.setScalar(0.9); t.userData.tip = new THREE.Vector3(0.3, 0, 0.7); return t; }
+            if (kind === 'knife') { bx(wood, 0.06, 0.07, 0.2, 0, 0, 0.06); bx(edge, 0.02, 0.1, 0.34, 0, 0, 0.32); g.userData.tip = new THREE.Vector3(0, 0, 0.45); return g; }
+            if (kind === 'whisk') { bx(wood, 0.05, 0.05, 0.26, 0, 0, 0.1); bx(edge, 0.13, 0.13, 0.26, 0, 0, 0.34); g.userData.tip = new THREE.Vector3(0, 0, 0.45); return g; }
+            if (kind === 'bow' || kind === 'net' || kind === 'pull') return null;
+            const t = tool0.call(this, kind);
+            if (t && kind === 'roll') t.position.x = 1.0; if (t && kind === 'scythe') t.scale.x = -1;   // chwyt prawą ręką
+            if (t && kind === 'rod') { const ln = new THREE.Group(), s = new THREE.Mesh(G.box, this.mat(0xECEFF1)); s.scale.set(0.012, 1.9, 0.012); s.position.y = -0.95; ln.add(s);
+                const b1 = new THREE.Mesh(G.cyl, this.mat(0xE53935)); b1.scale.set(0.07, 0.09, 0.07); b1.position.y = -1.9; ln.add(b1); const b2 = new THREE.Mesh(G.cyl, this.mat(0xFFFFFF)); b2.scale.set(0.07, 0.07, 0.07); b2.position.y = -1.98; ln.add(b2);
+                ln.position.copy(t.userData.tip); t.add(ln); t.userData.line = ln; }
+            return t;
+        };
+        W.rig = function (fig, kind) {
+            const G = this.geo(), sh = this.mat(this.shirt(fig)), sk = this.mat(0xFFE0BD), r = new THREE.Group();
+            const arm = side => { const p = new THREE.Group(); p.position.set(side * 0.5, 0.42, 0); const a = new THREE.Mesh(G.arm, sh); a.position.y = -0.25; a.castShadow = true; p.add(a); const h = new THREE.Mesh(G.hand, sk); h.position.y = -0.55; p.add(h); r.add(p); return p; };
+            r.userData = { L: arm(1), R: arm(-1), kind, last: 0, ph: Math.random(), tw: 0, ln: 0, phi: 0 };   // prawa ręka (narzędzie) = -x, gdy ludzik patrzy na +z
+            const h = new THREE.Group(); h.position.set(0, -0.58, 0.04); r.userData.R.add(h); r.userData.H = h;
+            const t = this.tool(kind); if (t) { h.add(t); r.userData.tool = t; }
+            fig.add(r); fig.userData.rig = r; if (fig.userData.yaw0 === undefined) fig.userData.yaw0 = fig.rotation.y;
+            return r;
+        };
+        // stolik pracy w ramce pomocnika: kozioł z kłodą (piła), żarna (młyn), szpula (dratwa)
+        const PROP = {
+            saw: () => bakeItem('prop_saw', () => { const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c }), add = (g, c, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(g, M(c)); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); o.castShadow = true; r.add(o); };
+                [-0.38, 0.38].forEach(x => { add(new THREE.BoxGeometry(0.08, 0.72, 0.08), 0x6D4320, x, 0.3, 0, 0.6); add(new THREE.BoxGeometry(0.08, 0.72, 0.08), 0x6D4320, x, 0.3, 0, -0.6); });
+                add(new THREE.CylinderGeometry(0.17, 0.17, 1.25, 9), 0x8B5A2B, 0, 0.6, 0, 0, 0, Math.PI / 2); [-0.63, 0.63].forEach(x => add(new THREE.CylinderGeometry(0.14, 0.14, 0.02, 9), 0xD9B382, x, 0.6, 0, 0, 0, Math.PI / 2)); return r; }),
+            crank: () => bakeItem('prop_quern', () => { const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c }), add = (g, c, x, y, z) => { const o = new THREE.Mesh(g, M(c)); o.position.set(x, y, z); o.castShadow = true; r.add(o); };
+                add(new THREE.BoxGeometry(0.9, 0.5, 0.75), 0x7A5230, 0, 0.25, 0); add(new THREE.CylinderGeometry(0.36, 0.38, 0.16, 14), 0x9E9E9E, 0, 0.58, 0); add(new THREE.CylinderGeometry(0.33, 0.33, 0.14, 14), 0xBDBDBD, 0, 0.73, 0); add(new THREE.CylinderGeometry(0.09, 0.05, 0.05, 8), 0xF5E6B8, 0, 0.82, 0); return r; }),
+            twine: () => bakeItem('prop_reel', () => { const r = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({ color: c }), add = (g, c, x, y, z, rz) => { const o = new THREE.Mesh(g, M(c)); o.position.set(x, y, z); o.rotation.z = rz || 0; o.castShadow = true; r.add(o); };
+                [-0.42, 0.42].forEach(x => add(new THREE.BoxGeometry(0.08, 0.75, 0.5), 0x6D4320, x, 0.37, 0)); add(new THREE.CylinderGeometry(0.19, 0.19, 0.6, 12), 0xC8A97E, 0, 0.62, 0, Math.PI / 2); [-0.3, 0.3].forEach(x => add(new THREE.CylinderGeometry(0.27, 0.27, 0.05, 12), 0x8B5A2B, x, 0.62, 0, Math.PI / 2)); return r; })
+        };
+        const W2K = { ws_mason: 'hammer', bakery: 'roll', pal: 'crank', sanddig: 'shovel', ws2_huta: 'pull', ws2_winery: 'crank', ws2_kuchnia: 'stir', ws2_kurnik: 'feed', ws2_obora: 'milk', kan: 'knife', des: 'whisk', brewer: 'stir', hunt: 'bow', seafish: 'net', hskin: 'knife', carroth: 'pull' };
+        const w2f = m => { const k = m.key, q = (o, dz) => [o.X, o.Z + (dz || 0)];   // na co patrzy
+            if (k === 'pal') return q(PAL); if (k === 'bakery') return [BAKERY.X + 1.8, BAKERY.Z - 0.2]; if (k === 'sanddig') return [SANDPIT.X + 6, SANDPIT.Z + 0.4];
+            const w = WS_HELP.find(x => x.key === k); return w && /^ws2_/.test(k) ? [w.X, w.Z - 0.3] : null; };
+        W.list = function () {
+            if (this.L.length && this.n % 60 !== 1) return this.L;
+            const L = [], F = worldObjects.helperFigs || {}, sh = state.stoneHelper, ORIG = { sawmill: 'saw', sickle: 'twine', herb: 'herb', threshing: 'crank', campfire: 'pan', kominek: 'pan' };
+            Object.keys(F).forEach(k => {
+                const fig = F[k]; if (!fig || !fig.parent) return;
+                if (ORIG[k]) { const cf = worldObjects.campfire3D;
+                    L.push({ fig, kind: ORIG[k], prop: k === 'sawmill' || k === 'threshing' || k === 'sickle' ? ORIG[k] : null, yaw: k === 'kominek' ? Math.PI : undefined, face: k === 'campfire' && cf ? cf : null, busy: () => !!(facilities[k] && facilities[k].isProcessing) && !facOutFull(k, facilities[k]) }); }
+                else if (k === 'stone') L.push({ fig, kind: 'pick', face: [MINE.ROCK[0], MINE.ROCK[1]], busy: () => !!(sh && sh.unlocked) && (worldObjects.visualStoneOutStack || []).length < outCap('mine', sh.maxOut) });
+                else if (k === 'fishing') L.push({ fig, kind: 'rod', face: [Wade.LX, Wade.LZ], busy: () => !!(state.fishing && state.fishing.helperUnlocked) && (worldObjects.visualFishStack || []).length < outCap('fishing', state.fishing.maxOut || 15) });
+                else if (k === 'wheat') L.push({ fig, kind: 'scythe', face: 'grp', busy: () => !!(state.wheatField && state.wheatField.helperUnlocked && state.wheatField.grown) && (worldObjects.visualWheatStack || []).length < gotCap('wheat') });
+            });
+            W2.mods.forEach(m => { const R = m.R; if (!R || typeof R !== 'object') return;
+                ['worker', 'hw', 'man', 'cook', 'm'].forEach(f => { const fig = R[f]; if (!fig || !fig.isObject3D || !fig.parent || !fig.userData.va) return;
+                    if (m.key === 'ws_mason' && f === 'worker' && !fig.userData.side) { fig.userData.side = 1; fig.position.x = WSHOPS.mason.X + 1.05; fig.position.z = WSHOPS.mason.Z - 0.1; fig.rotation.y = -Math.PI / 2; }
+                    const kind = W2K[m.key]; if (!kind) return; const k = m.key, S = () => state.w2[k];
+                    L.push({ fig, kind, face: w2f(m), own: /^(kan|des|brewer|hunt|seafish|hskin|carroth)$/.test(k),
+                        busy: k === 'sanddig' ? () => !!(S() && S().own) && (S().out | 0) < outCap('sanddig', SANDD.CAP) : k === 'brewer' ? () => !!(Tavern.T && Tavern.T.brew && Tavern.T.brew.busy) : k === 'hunt' ? () => true : k === 'seafish' ? () => S().st === 2 : k === 'hskin' ? () => S().st === 2
+                            : k === 'carroth' ? () => (state.w2.carrot && (state.w2.carrot.ripe | 0) > 0) : () => !!(S() && S().busy) }); }); });
+            // drwale i kosiarze (tragarze, którzy sami ścinają)
+            try { const P = Porters.list(); Object.keys(P).forEach(k => { const p = P[k]; if (!p.mesh || !p.mesh.userData.va || (p.d.src !== 'tree' && p.d.src !== 'grass')) return;
+                L.push({ fig: p.mesh, kind: p.d.src === 'tree' ? 'axe' : 'sickle', walk: 1, busy: () => p.st === 'WORK' && !!p.tgt, at: () => p.tgt && p.tgt.container ? p.tgt.container.position : null }); }); } catch (e) {}
+            return (this.L = L);
+        };
+        W.pose = function (ud, t, busy, rig, fig) {
+            const L = ud.L.rotation, R = ud.R.rotation; let hit = 0, tw = 0, ln = 0, phi = 0, Rx = 0, Rz = 0, Lx = 0, Lz = 0;
+            const cyc = sp => { const u = ((t + ud.ph) * sp) % 1, h = ud.lastU > u; ud.lastU = u; return [u, h]; }, q = t + ud.ph;
+            if (!busy) {
+                const va = fig && fig.userData.va, w = va ? va.a : 0, s = va ? Math.sin(va.ph) * w * 0.6 : 0, b = Math.sin(t * 1.4 + ud.ph * 6) * 0.05;
+                if (ud.kind === 'axe' || ud.kind === 'sickle') { Rx = -0.9 - s * 0.15; Rz = 0.1; phi = -2.4; Lx = s; }
+                else if (ud.kind === 'rod') { Rx = -0.9; phi = -0.2; Lx = -0.8; Lz = -0.4; } else { Rx = -s - b; Lx = s + b; phi = 0.9; }
+            } else switch (ud.kind) {
+                case 'hammer': { const [u, h] = cyc(1.1), s = windUp(u); Rx = -0.95 - 1.35 * s; Rz = 0.15; phi = 0.35 - 2.2 * s; Lx = -0.95; Lz = -0.3; ln = 0.14 - 0.1 * s; hit = h ? 1 : 0; break; }
+                case 'pick': { const [u, h] = cyc(0.85), s = windUp(u); Rx = -1.02 - 1.7 * s; Lx = Rx; Rz = 0.36; Lz = -0.36; phi = 0.72 - 3.35 * s; ln = 0.3 - 0.42 * s; hit = h ? 1 : 0; break; }
+                case 'axe': { const [u, h] = cyc(1.18), s = windUp(u); Rx = -1.25 - 1.0 * s; Lx = -1.2 - 0.8 * s; Rz = 0.3; Lz = -0.5; phi = 0.14 - 2.3 * s; tw = 0.4 - 1.3 * s; ln = 0.18 - 0.26 * s; hit = h ? 2 : 0; break; }
+                case 'sickle': { const s = Math.sin(q * 11); Rx = -0.8; Rz = 0.1 + 0.2 * s; Lx = -0.5; phi = 0.45; tw = 0.6 * s; ln = 0.34; if (s > 0.96 && Math.random() < 0.4) hit = 5; break; }
+                case 'shovel': { const [u] = cyc(0.55), e = (a, b) => { const x = Math.max(0, Math.min(1, (u - a) / (b - a))); return x * x * (3 - 2 * x); }, dig = e(0, 0.3) * (1 - e(0.34, 0.55)), up = e(0.34, 0.58) * (1 - e(0.82, 1)), tos = e(0.55, 0.7) * (1 - e(0.8, 1));
+                    Rx = -0.72 - 0.2 * dig - 0.75 * up; Lx = Rx - 0.1; Rz = 0.32; Lz = -0.32; phi = 0.6 + 0.5 * dig - 0.75 * up; ln = 0.14 + 0.24 * dig - 0.14 * up; tw = -1.0 * tos; const k = u > 0.3 && u < 0.4 ? 1 : u > 0.62 && u < 0.72 ? 2 : 0; if (k && ud.k !== k) hit = 7; ud.k = k; break; }
+                case 'saw': { const s = Math.sin(q * 9.5); Rx = -0.98 + 0.27 * s; Rz = 0.2; phi = 0.1; Lx = -1.0; Lz = -0.15; ln = 0.12 + 0.05 * s; if (s > 0.97 && Math.random() < 0.6) hit = 2; break; }
+                case 'twine': { const a = q * 8; Rx = -1.1 + 0.26 * Math.sin(a); Rz = 0.28 + 0.14 * Math.cos(a); Lx = -1.1 - 0.26 * Math.sin(a); Lz = -0.28 + 0.14 * Math.cos(a); phi = 0.1; break; }
+                case 'herb': { const u = 0.5 - 0.5 * Math.cos(q * 4.2); Rx = -0.8 - 1.5 * u; Lx = -0.7 - 0.6 * u; Lz = -0.2; Rz = 0.15; phi = 1.25; break; }
+                case 'crank': { const a = q * 6.5; Rx = -1.0 + 0.2 * Math.sin(a); Rz = 0.18 + 0.32 * Math.cos(a); Lx = -0.75; Lz = -0.1; phi = 0.55; ln = 0.12 + 0.04 * Math.sin(a); break; }
+                case 'pull': { const s = Math.sin(q * 4.5); Rx = -1.0 + 0.32 * s; Lx = -1.0 + 0.32 * s; Rz = 0.16; Lz = -0.16; ln = 0.1 - 0.1 * s; break; }
+                case 'net': { const s = Math.sin(q * 3); Rx = -1.0 + 0.4 * s; Lx = -1.0 - 0.4 * s; break; }
+                case 'bow': { Rx = -1.45; Rz = 0.5; Lx = -1.5; Lz = -0.35; break; }
+                case 'stir': case 'whisk': { const a = q * (ud.kind === 'whisk' ? 12 : 6); Rx = -1.15 + 0.13 * Math.sin(a); Rz = 0.16 + 0.24 * Math.cos(a); Lx = -0.7; Lz = -0.25; phi = 1.15; ln = 0.1; if (Math.random() < (ud.kind === 'stir' ? 0.025 : 0)) hit = 3; break; }
+                case 'knife': { const s = Math.abs(Math.sin(q * 9)); Rx = -0.98 - 0.28 * s; Rz = 0.18; phi = 0.45 - 0.35 * s; Lx = -0.95; Lz = -0.2; ln = 0.1; break; }
+                case 'pan': { const [u, h] = cyc(0.7), b = u < 0.24 ? Math.sin(Math.PI * u / 0.24) : 0; Rx = -1.02 - 0.4 * b; phi = 0.02 - 0.5 * b; Lx = -0.4; Rz = 0.1; hit = h ? 4 : 0; break; }
+                case 'rod': { const j = Math.sin(q * 0.9) > 0.93 ? Math.sin(q * 30) * 0.12 : 0; Rx = -1.05 + 0.04 * Math.sin(t * 2); phi = -0.12 + j; Lx = -1.0; Lz = -0.42; break; }
+                case 'scythe': { const s = Math.sin(q * 4.2), v = Math.cos(q * 4.2); Rx = -0.82; Lx = -0.78; Rz = 0.25; Lz = -0.42; phi = 0.62; tw = 0.85 * s; ln = 0.16; if (v > 0 && Math.abs(s) < 0.35 && Math.random() < 0.35) hit = 5; break; }
+                case 'roll': { const s = Math.sin(q * 7.5); Rx = -1.02 + 0.2 * s; Lx = -1.02 + 0.2 * s; phi = 0.2; ln = 0.14 + 0.05 * s; if (s > 0.97 && Math.random() < 0.3) hit = 6; break; }
+                case 'feed': { const [u, h] = cyc(0.8), b = u < 0.3 ? Math.sin(Math.PI * u / 0.3) : 0; Rx = -0.45 - 1.1 * b; phi = 0.1; Lx = -0.9; Lz = -0.3; hit = h ? 7 : 0; break; }
+                case 'milk': { const s = Math.sin(q * 9); Rx = -0.8 + 0.25 * s; Lx = -0.8 - 0.25 * s; ln = 0.26; break; }
+                default: { const s = Math.sin(q * 5); Rx = -0.9 + 0.2 * s; Lx = -0.9 - 0.2 * s; }
+            }
+            R.set(Rx, 0, Rz); L.set(Lx, 0, Lz); rig.rotation.y = 0; ud.H.rotation.x = phi - Rx; ud.tw = tw; ud.ln = ln; ud.phi = phi;
+            const T = ud.tool; if (T && T.userData.line) T.userData.line.rotation.x = -phi - ln;
+            return hit;
+        };
+        W.run = function () {
+            const tn = performance.now() / 1000, dt = Math.max(0, Math.min(0.1, this.t0 ? tn - this.t0 : 0.016)); this.t0 = tn; this.n++;
+            const v = this.v || (this.v = new THREE.Vector3()), wp = this.wp || (this.wp = new THREE.Vector3());
+            this.list().forEach(e => {
+                const fig = e.fig; if (!fig.parent) return;
+                let vis = fig.visible; for (let q = fig.parent; q && vis; q = q.parent) if (q.visible === false) vis = false;
+                const rig = fig.userData.rig || this.rig(fig, e.kind), ud = rig.userData;
+                if (e.prop && !fig.userData.prop) { const p = PROP[e.prop](); fig.parent.add(p); fig.userData.prop = p; }
+                const pr = fig.userData.prop; if (pr) { pr.visible = fig.visible; if (pr.parent !== fig.parent) fig.parent.add(pr); const y0 = fig.userData.yaw0 || 0; pr.position.set(fig.position.x + Math.sin(y0) * 0.92, 0, fig.position.z + Math.cos(y0) * 0.92); pr.rotation.y = y0; }
+                if (!vis) return;
+                const busy = !!e.busy(), hit = this.pose(ud, tn, busy, rig, fig);
+                if (!e.own) {
+                    let yaw = e.yaw !== undefined ? e.yaw : e.walk ? undefined : fig.userData.yaw0, T = e.at ? (busy ? e.at() : null) : null;
+                    if (e.face) { if (e.face === 'grp') T = fig.parent.position; else if (Array.isArray(e.face)) { wp.set(e.face[0], 0, e.face[1]); T = wp; } else if (e.face.isObject3D) { e.face.getWorldPosition(wp); T = wp; } }
+                    if (T) { const tx = T.x, tz = T.z, pg = fig.parent !== scene ? fig.parent : null, fx = fig.position.x + (pg ? pg.position.x : 0), fz = fig.position.z + (pg ? pg.position.z : 0); yaw = Math.atan2(tx - fx, tz - fz) - (pg ? pg.rotation.y : 0); }
+                    fig.rotation.order = 'YXZ';
+                    if (yaw !== undefined) fig.rotation.y = yaw + ud.tw;
+                    fig.rotation.x = ud.ln; if (!e.walk) fig.rotation.z = 0;
+                }
+                if (hit) { const T = ud.tool; if (T) { T.updateWorldMatrix(true, false); v.copy(T.userData.tip); T.localToWorld(v); } else { ud.R.updateWorldMatrix(true, false); v.set(0, -0.6, 0.1); ud.R.localToWorld(v); } this.puff(hit, v); if (window.Sfx && Sfx.work) Sfx.work(e.kind, v.x, v.z); }
+            });
+            this.fxStep(dt);
+        };
+        // drobinki – jeden rysunek na wszystkie (szybko na telefonie): 1 kamień, 2 wióry, 3 para, 4 iskry, 5 źdźbła, 6 mąka, 7 ziarno, 8 kurz, 9 liście, 10 krople wody
+        const PC = { 1: [0x8E8A80, 0xB4B2A9], 2: [0xD7B07A, 0xE9CB98], 3: [0xF5F5F5, 0xE0E0E0], 4: [0xFFB300, 0xFF7043], 5: [0x7CB342, 0x9CCC65], 6: [0xFAFAFA, 0xEEEEEE], 7: [0xF9A825, 0xFFD54F], 8: [0xD8C79A, 0xC7B384], 9: [0x43A047, 0x66BB6A, 0x2E7D32], 10: [0xB3E5FC, 0xE1F5FE] },
+            PN = { 1: 6, 2: 5, 3: 3, 4: 4, 5: 4, 6: 3, 7: 4, 8: 2, 9: 7, 10: 5 }, CAP = 180, R1 = Math.random, m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e3 = new THREE.Euler(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), c3 = new THREE.Color();
+        W.puff = function (type, p, n0) {
+            const C = PC[type] || PC[1], n = n0 || PN[type] || 4;
+            for (let i = 0; i < n; i++) {
+                let f = this.fx.find(q => !q.on); if (!f) { if (this.fx.length >= CAP) return; f = { on: false, x: 0, y: 0, z: 0, rx: 0, ry: 0 }; this.fx.push(f); }
+                const a = R1() * 6.283, up = type === 3 || type === 6 || type === 8, leaf = type === 9, r = leaf ? 0.5 + R1() * 1.3 : type === 8 || type === 10 ? 0.12 : 0, sp = up ? 0.4 : type === 7 ? 2.2 : 1.6 + R1() * 1.4;
+                f.on = true; f.c = C[i % C.length]; f.nc = 1; f.x = p.x + Math.cos(a) * r; f.y = p.y + (leaf ? R1() * 1.6 : 0); f.z = p.z + Math.sin(a) * r; f.rise = up; f.leaf = leaf;
+                f.life = f.max = leaf ? 1.5 + R1() * 0.6 : type === 8 || type === 10 ? 0.5 : up ? 1.1 : 0.55 + R1() * 0.3;
+                f.v = type === 8 ? [Math.cos(a) * 0.5, 0.5, Math.sin(a) * 0.5] : leaf ? [Math.cos(a) * 0.5, 0.3, Math.sin(a) * 0.5] : type === 10 ? [Math.cos(a) * 1.2, 2.2, Math.sin(a) * 1.2] : [Math.cos(a) * sp * (up ? 0.4 : 0.7), up ? 0.8 + R1() * 0.5 : 1.8 + R1() * 1.8, Math.sin(a) * sp * (up ? 0.4 : 0.7)];
+                f.s = leaf ? 1.1 + R1() * 0.7 : type === 8 ? 1.0 + R1() * 0.6 : up ? 1.6 : 0.7 + R1() * 0.6;
+            }
+        };
+        W.fxStep = function (dt) {
+            if (!this.im || this.im.parent !== scene) { this.im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }), CAP); this.im.frustumCulled = false; for (let i = 0; i < CAP; i++) this.im.setColorAt(i, c3.setHex(0xFFFFFF)); this.im.count = 0; scene.add(this.im); }
+            const im = this.im; let n = 0;
+            for (const f of this.fx) {
+                if (!f.on) continue;
+                f.life -= dt; if (f.life <= 0) { f.on = false; continue; }
+                if (f.leaf) { f.v[1] = Math.max(-1.5, f.v[1] - 3 * dt); f.x += Math.sin(f.life * 6) * dt * 0.8; }
+                f.x += f.v[0] * dt; f.y += f.v[1] * dt; f.z += f.v[2] * dt; if (!f.rise && !f.leaf) f.v[1] -= 9 * dt;
+                if (!f.rise && f.y < 0.05) { f.y = 0.05; f.v[0] *= 0.5; f.v[2] *= 0.5; f.v[1] = 0; }
+                const k = Math.max(0.15, f.life / f.max); if (f.leaf) s3.set(f.s, f.s * 0.25, f.s * 0.8).multiplyScalar(Math.min(1, k * 2)); else s3.setScalar(f.s * k);
+                f.rx += dt * 6; f.ry += dt * 4; e3.set(f.rx, f.ry, 0); q4.setFromEuler(e3); v3.set(f.x, f.y, f.z); m4.compose(v3, q4, s3); im.setMatrixAt(n, m4); im.setColorAt(n, c3.setHex(f.c)); n++;
+            }
+            im.count = n; im.visible = n > 0; if (n) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
+        };
+    }
+    // --- drzewo dostaje siekierą: chwieje się od uderzenia, lecą wióry i liście; padając wznieca kurz ---
+    const Fx = {
+        T: [], v: new THREE.Vector3(),
+        hitTree(tree, last, gx, gz) {
+            const c = curCtx, p = tree.container.position, g = c && c.group ? c.group.position : p; let dx = p.x - (gx === undefined ? g.x : gx), dz = p.z - (gz === undefined ? g.z : gz); const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d;
+            const e = this.T.find(q => q.t === tree) || (this.T.push({ t: tree }), this.T[this.T.length - 1]); e.at = performance.now(); e.dx = dx; e.dz = dz;
+            if (window.__noRender || !WorkAnim.puff) return;
+            this.v.set(p.x - dx * 0.65, 0.95, p.z - dz * 0.65); WorkAnim.puff(2, this.v); this.v.set(p.x, 2.4, p.z); WorkAnim.puff(9, this.v, last ? 14 : 4);
+        },
+        step(c) {   // krok: kurz na ziemi, krople w wodzie
+            const p = c.group.position, wet = Wade.depth(p.x, p.z) > 0.05, deck = typeof Tavern !== 'undefined' && Tavern.underDeck && Tavern.underDeck(p.x, p.z);
+            if (window.__noRender) return;
+            if (!deck) { this.v.set(p.x, wet ? 0.1 : 0.08, p.z); WorkAnim.puff(wet ? 10 : 8, this.v, wet ? 4 : 2); }
+            if (c === localCtx() && window.Sfx && Sfx.foot) Sfx.foot(wet ? 2 : deck ? 1 : 0);
+        },
+        run() {
+            const n = performance.now();
+            for (let i = this.T.length - 1; i >= 0; i--) { const e = this.T[i], u = (n - e.at) / 1000, C = e.t.container; if (u > 0.9 || e.t.state === 'GROWING') { C.rotation.set(0, 0, 0); this.T.splice(i, 1); continue; }
+                const k = Math.exp(-5.5 * u) * Math.sin(24 * u) * 0.075; C.rotation.set(e.dz * k, 0, -e.dx * k); }
+        }
+    };
+    w2mod({ key: 'fx296', reset() { Fx.T = []; }, render() { Fx.run(); } });
+
+    // =====================================================================
+    // v296: WEJŚCIE DO ŚWIATA – zamiast technicznego okienka: nazwa świata, imię, trzy kroki z ptaszkami i podpowiedzi.
+    // Gdy serwer śpi – jasny komunikat, „Spróbuj jeszcze raz” i wybór innego świata.
+    // =====================================================================
+    const JoinUI = {
+        on: false, code: '', st: 0, err: false, tm: null, tipT: null,
+        TIPS: ['Stań na ramce, a towar sam wskoczy na plecy albo z nich zejdzie.', 'Zielony przycisk „Rozbudowa” przy zakładzie: szybkość, większe magazyny, pomocnicy i tragarze.', 'Tragarze sami noszą towar między zakładami – zatrudnisz ich w Rozbudowie.',
+            'Wilki boją się ognia. Kup „Ognisko przed wilkami” tam, gdzie pracuje pomocnik.', 'W ⚙️ otworzysz kłódkę 🔒 i przestawisz ramki tam, gdzie chcesz.', 'Monety w SCHOWKU w namiocie są wspólne dla wszystkich graczy.', 'Pełna KASA w karczmie czeka na Ciebie – stań przy niej i zbierz monety.', 'Dźwięki i muzykę włączysz lub wyłączysz w ⚙️.'],
+        el(id) { return document.getElementById(id); },
+        label(c) { const m = /^DRWAL(\d?)$/.exec(c || ''); return m ? 'Świat ' + (m[1] || 1) : 'Pokój ' + (c || ''); },
+        isSrv(c) { return /^DRWAL\d?$/.test(c || ''); },
+        name() { let v = ''; try { v = localStorage.getItem('drwal_name') || ''; } catch (e) {} return v ? cleanName(v) : ''; },
+        build() {
+            if (this.el('jn')) return;
+            const d = document.createElement('div'); d.id = 'jn';
+            d.innerHTML = `<div class="jn-snow"></div><div class="jn-in"><div class="jn-logo">${wlLogoSvg()}</div>
+                <div class="jn-card"><div class="jn-top"><span class="jn-ic"><img src="${Icons.url('tree', 96)}" alt=""></span><span><b id="jn-w"></b><small id="jn-s"></small></span></div>
+                <div id="jn-ask"><label for="jn-name">Jak masz na imię?</label><input id="jn-name" maxlength="12" placeholder="np. Maciek" autocomplete="off"><button id="jn-go">▶ Wchodzę</button></div>
+                <div id="jn-run"><div class="jn-me">Grasz jako <b id="jn-me"></b> <button id="jn-ren">zmień</button></div>
+                  <ol id="jn-steps"><li>Szukam świata</li><li>Łączę się</li><li>Wczytuję świat</li></ol><div class="jn-bar"><i></i></div><div id="jn-msg"></div>
+                  <div class="jn-tip"><img src="${Icons.url('axe', 64)}" alt=""><span id="jn-tip"></span></div></div>
+                <div id="jn-bad"><div class="jn-zz">😴</div><div id="jn-why"></div><button id="jn-again">🔄 Spróbuj jeszcze raz</button><div class="jn-oth" id="jn-oth"></div><details id="jn-det"><summary>szczegóły połączenia</summary><span id="jn-diag"></span></details></div>
+                <button id="jn-x">← Menu</button></div></div>`;
+            document.body.appendChild(d);
+            ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'click'].forEach(ev => d.addEventListener(ev, e => e.stopPropagation()));
+            const go = () => { const v = this.el('jn-name').value.trim(); if (!v) { this.el('jn-name').focus(); this.el('jn-name').classList.add('jn-shake'); setTimeout(() => this.el('jn-name').classList.remove('jn-shake'), 500); return; }
+                try { localStorage.setItem('drwal_name', cleanName(v)); } catch (e) {} const on = this.el('op-name'); if (on) on.value = cleanName(v); this.run(); };
+            this.el('jn-go').addEventListener('click', go); this.el('jn-name').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+            this.el('jn-ren').addEventListener('click', () => { Online.cancel(); this.view('ask'); });
+            this.el('jn-again').addEventListener('click', () => this.run());
+            this.el('jn-x').addEventListener('click', () => { Online.cancel(); this.close(); Online.closePanel(); const f = this.from; this.from = ''; if (!Welcome.open && !Online.active && (f === 'menu' || f === 'link')) Welcome.start(false); });
+        },
+        view(v) { ['ask', 'run', 'bad'].forEach(k => { this.el('jn-' + k).style.display = k === v ? 'block' : 'none'; }); this.vw = v; if (v === 'ask') { const i = this.el('jn-name'); i.value = this.name(); setTimeout(() => { try { i.focus(); } catch (e) {} }, 60); } },
+        // wejście: najpierw imię (tylko za pierwszym razem), potem łączenie
+        start(code) { this.show(code); if (this.name()) this.run(); else this.view('ask'); },
+        show(code) {
+            this.build(); this.on = true; this.code = (code || '').toUpperCase(); const d = this.el('jn'); d.style.display = 'block'; d.classList.remove('jn-out');
+            this.el('jn-w').textContent = this.label(this.code); this.el('jn-s').textContent = this.isSrv(this.code) ? 'wspólny świat na serwerze' : 'gra u kolegi';
+            this.el('jn-oth').innerHTML = this.isSrv(this.code) ? [1, 2, 3].filter(i => this.label(this.code) !== 'Świat ' + i).map(i => `<button data-i="${i}">🌲 Świat ${i}</button>`).join('') : '';
+            this.el('jn-oth').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { Online.cancel(); this.start(slotCode(+b.dataset.i)); }));
+            clearInterval(this.tipT); let k = Math.floor(Math.random() * this.TIPS.length); const tip = () => { const t = this.el('jn-tip'); t.style.opacity = 0; setTimeout(() => { t.textContent = this.TIPS[k++ % this.TIPS.length]; t.style.opacity = 1; }, 250); }; tip(); this.tipT = setInterval(tip, 5200);
+        },
+        run() { this.view('run'); this.step(0); this.el('jn-me').textContent = this.name() || 'Gracz'; this.el('jn-msg').textContent = ''; const oc = this.el('op-code'); if (oc) oc.value = this.code; Online.join(); },
+        step(n) { this.st = n; this.el('jn-steps').querySelectorAll('li').forEach((l, i) => { l.className = i < n ? 'ok' : i === n ? 'now' : ''; }); this.el('jn').querySelector('.jn-bar i').style.width = [22, 58, 86, 100][n] + '%'; },
+        status(msg, err) {
+            if (!this.on) return; msg = String(msg || ''); if (!msg) return;
+            const wait = /Dołączę sam|odświeżam/.test(msg), m2 = msg.replace(/\s*\[[^\]]*\]\s*/g, ' ').trim(), diag = (msg.match(/\[([^\]]*)\]/) || [])[1];
+            if (diag) this.el('jn-diag').textContent = diag;
+            if (err && !wait) {
+                if (/^Anulowano/.test(msg)) return;
+                this.view('bad'); const srv = this.isSrv(this.code), sleep = /nie odpowiada|Brak połączenia|nie znaleziono|Brak pokoju/i.test(msg);
+                this.el('jn').querySelector('.jn-zz').textContent = sleep ? '😴' : '⚠️';
+                this.el('jn-why').innerHTML = sleep && srv ? '<b>Serwer śpi.</b><br>Komputer z serwerem musi być włączony (nie uśpiony), z otwartym oknem serwera i internetem.' : sleep ? '<b>Nikt nie odpowiada.</b><br>Kolega musi mieć grę otwartą na ekranie, nie w tle.' : '';
+                if (!(sleep)) this.el('jn-why').textContent = m2;
+                return;
+            }
+            if (this.vw !== 'run') this.view('run');
+            if (/znaleziony|zajęty/.test(msg)) this.step(1); else if (/Szukam/.test(msg)) this.step(0);
+            const s = (msg.match(/(\d+) s/) || [])[1] | 0;
+            this.el('jn-msg').textContent = wait ? m2 : /Szukam/.test(msg) ? (s >= 12 ? 'To trwa ' + s + ' s. Sprawdź, czy ' + (this.isSrv(this.code) ? 'komputer z serwerem jest włączony.' : 'kolega ma grę na ekranie.') : '') : /zajęty/.test(msg) ? 'Ktoś właśnie wchodzi – zaraz Twoja kolej…' : '';
+        },
+        done() { if (!this.on) return; this.step(3); this.on = false; clearInterval(this.tipT); const d = this.el('jn'); setTimeout(() => { d.classList.add('jn-out'); setTimeout(() => { if (!this.on) d.style.display = 'none'; }, 420); }, 260); },
+        close() { this.on = false; clearInterval(this.tipT); const d = this.el('jn'); if (d) d.style.display = 'none'; }
+    };
+    {   // wpięcie w grę online
+        const j0 = Online.join, s0 = Online.status, c0 = Online.closePanel;
+        Online.join = function () {
+            const q = this.quietJoin; this.quietJoin = 0; const code = ((this.el('op-code') || {}).value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (!q && !JoinUI.on && code.length >= 4 && !this.active && (!this.role || this.role === 'guest')) { this.closePanel(); JoinUI.from = 'game'; JoinUI.show(code); if (!JoinUI.name()) { JoinUI.view('ask'); return; } JoinUI.view('run'); JoinUI.step(0); JoinUI.el('jn-me').textContent = JoinUI.name(); }
+            return j0.apply(this, arguments); };
+        Online.status = function (m, e) { try { JoinUI.status(m, e); } catch (x) {} return s0.apply(this, arguments); };
+        Online.closePanel = function () { const r = c0.apply(this, arguments); if (this.active && JoinUI.on) JoinUI.done(); return r; };
+        const os = Online.onStart; if (os) Online.onStart = function () { if (JoinUI.on) JoinUI.step(2); return os.apply(this, arguments); };
+    }
+    // logo: drewniane litery, siekiera, choinki; zimą czapy śniegu
+    let lgN = 0;
+    function wlLogoSvg() {
+        const id = ++lgN, snow = Date.now() < XMAS.END;
+        const L = [['D', 62], ['R', 160], ['W', 268], ['A', 380], ['L', 474]];
+        const t = (x, y, ex) => L.map(([c, cx], i) => `<text x="${cx}" y="${y + (i % 2 ? 3 : 0)}" ${ex}>${c}</text>`).join('');
+        const caps = snow ? [[36, 58, 26], [92, 66, 12], [134, 61, 24], [190, 68, 12], [226, 58, 14], [268, 78, 10], [310, 58, 14], [380, 60, 16], [452, 58, 13]].map(([x, y, r]) => `<path d="M${x - r} ${y} q${r * 0.1} -${r * 0.8} ${r} -${r * 0.8} q${r * 0.9} 0 ${r} ${r * 0.8} q-${r * 0.25} ${r * 0.5} -${r * 0.5} 0 q-${r * 0.3} ${r * 0.62} -${r * 0.62} ${r * 0.05} q-${r * 0.3} ${r * 0.5} -${r * 0.88} -${r * 0.05}z" fill="#fff"/>`).join('') : '';
+        const fir = (x, s) => `<g transform="translate(${x} 150) scale(${s})"><rect x="-5" y="-14" width="10" height="16" fill="#5D3A1A"/><path d="M0 -100 L26 -62 H14 L34 -36 H18 L40 -10 H-40 L-18 -36 H-34 L-14 -62 H-26Z" fill="#2E7D32" stroke="#16361A" stroke-width="5" stroke-linejoin="round"/>${snow ? '<path d="M0 -100 L12 -82 q-6 6 -12 0 q-6 6 -12 0Z M-22 -44 q8 8 14 0 q8 8 16 0 q6 8 12 0 L30 -40 L18 -36 H-18Z" fill="#fff"/>' : ''}</g>`;
+        return `<svg viewBox="-34 0 608 165" role="img" aria-label="DRWAL"><defs><linearGradient id="lgA${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0B8"/><stop offset=".42" stop-color="#FFCB45"/><stop offset=".55" stop-color="#F2A92A"/><stop offset="1" stop-color="#C96F12"/></linearGradient>
+            <pattern id="lgP${id}" width="60" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-4)"><path d="M0 4 q15 -4 30 0 t30 0 M0 11 q12 3 28 0 t32 1" stroke="#8A4B0E" stroke-opacity=".32" stroke-width="1.6" fill="none"/></pattern></defs>
+            ${fir(-8, 0.72)}${fir(546, 0.8)}<g font-family="inherit" font-weight="900" font-size="128" text-anchor="middle" stroke-linejoin="round">
+            <g fill="#2A1708" stroke="#2A1708" stroke-width="20">${t(0, 146, '')}</g><g fill="#5A3413" stroke="#5A3413" stroke-width="15">${t(0, 139, '')}</g><g fill="url(#lgA${id})" stroke="#3B2210" stroke-width="7" paint-order="stroke">${t(0, 134, '')}</g><g fill="url(#lgP${id})">${t(0, 134, '')}</g></g>${caps}
+            <g class="lg-axe" transform="translate(430 40)"><g><rect x="-6" y="-6" width="12" height="104" rx="5" fill="#8B5A2B" stroke="#3B2210" stroke-width="4"/><path d="M-6 0 H-20 Q-46 -10 -50 -26 Q-54 14 -48 42 Q-40 28 -20 26 H-6Z" fill="#CFD8DC" stroke="#37474F" stroke-width="4" stroke-linejoin="round"/><path d="M-50 -22 Q-53 12 -48 38" stroke="#fff" stroke-width="4" fill="none"/></g></g></svg>`;
+    }
+    const snowHtml = () => Date.now() < XMAS.END ? Array.from({ length: 26 }, (_, i) => { const s = 3 + (i * 7) % 6; return `<i style="left:${(i * 37) % 100}%;width:${s}px;height:${s}px;animation-duration:${7 + (i * 5) % 9}s;animation-delay:-${(i * 13) % 14}s;opacity:${0.45 + (i % 5) * 0.1}"></i>`; }).join('') : '';
+
+    // =====================================================================
+    // v296: PIERWSZE KROKI – zadania na ekranie ze strzałką nad celem (nowa gra albo przycisk w Poradniku). Tylko obraz.
+    // =====================================================================
+    const Tut = {
+        on: false, goal: false, i: 0, arrow: null, ring: null, n: 0, seen: 0, m0: null,
+        off() { try { return localStorage.getItem('drwal_tut') === 'done'; } catch (e) { return false; } },
+        g(k, dx, dz) { const q = worldObjects[k]; return q && q.visible !== false ? { x: q.position.x + (dx || 0), z: q.position.z + (dz || 0) } : null; },
+        z(k) { const q = worldObjects[k]; if (!q) return null; const v = new THREE.Vector3(); q.getWorldPosition(v); return { x: v.x, z: v.z }; },
+        steps() {
+            const P = localCtx().player, D = state.dropZone, S = facilities.sawmill, K = facilities.sickle, me = localCtx().group.position;
+            const near = () => { let b = null, bd = 1e9; worldObjects.trees.forEach(t => { if (t.state !== 'ALIVE') return; const p = t.container.position, d = (p.x - me.x) ** 2 + (p.z - me.z) ** 2; if (d < bd) { bd = d; b = p; } }); return b ? { x: b.x, z: b.z, h: 6.4 } : null; };
+            const skup = () => this.g('skupGroup', 2, 1), sold = (D.wood | 0) + (D.planks | 0) > 0 || (S && S.unlocked);
+            return [
+                { ic: 'boot', t: 'Przesuń kółko na dole, żeby chodzić', d: 'Na komputerze: strzałki albo WSAD', ok: () => this.m0 && Math.hypot(me.x - this.m0[0], me.z - this.m0[1]) > 3 },
+                { ic: 'axe', t: 'Podejdź do drzewa', d: 'Drwal sam rąbie, gdy stoisz blisko', to: near, ok: () => (P.wood | 0) >= 5 || sold, pr: () => Math.min(5, P.wood | 0) + '/5' },
+                { ic: 'coin', t: 'Zanieś drewno na ramkę SKUP', d: 'Stań na niej – bale same schodzą z pleców', to: skup, ok: () => sold },
+                { ic: 'coin', t: 'Klienci kupują. Zbierz monety', d: 'Monety leżą na złotej ramce obok skupu', to: () => this.z('coinZone'), ok: () => (P.coins | 0) >= 15 || (S && ((S.paid | 0) > 0 || S.unlocked)), pr: () => Math.min(15, P.coins | 0) + '/15' },
+                { ic: 'plank', t: 'Kup PIŁĘ – stań na jej ramce', d: 'Płacisz po trochu, aż licznik spadnie do zera', to: () => this.g('sawmillGroup', -3.5, 0), ok: () => !!(S && S.unlocked) },
+                { ic: 'wood', t: 'Wrzuć drewno do piły i stój obok', d: 'Piła tnie bale na deski', to: () => this.g('sawmillGroup', -3.5, 0), ok: () => (S && ((S.output | 0) > 0 || S.helperUnlocked)) || (P.planks | 0) > 0 },
+                { ic: 'coin', t: 'Zabierz deski i sprzedaj w SKUPIE', d: 'Deski są droższe niż drewno', to: () => (P.planks | 0) > 0 ? skup() : this.g('sawmillGroup', 3.5, 0), ok: () => (D.planks | 0) > 0 || (S && S.helperUnlocked) },
+                { ic: 'helper', t: 'ZATRUDNIJ pomocnika przy pile', d: 'Od teraz piła pracuje sama', to: () => this.g('sawmillGroup', 0, 0), ok: () => !!(S && S.helperUnlocked) },
+                { ic: 'twine', t: 'Kup SIERP – trawa daje dratwę', d: 'Potem kolejne ramki. Listę masz w menu 🏠 → Poradnik', to: () => this.g('sickleGroup', -3.5, 0), ok: () => !!(K && K.unlocked) }
+            ];
+        },
+        // „co dalej” – gdzie stoi następny zakład z drogi rozwoju
+        road() {
+            const w = o => ({ x: o.X, z: o.Z }), A = k => Areas.has(k);
+            return { plank: () => this.g('sawmillGroup', -3.5), twine: () => this.g('sickleGroup', -3.5), herb: () => this.g('herbGroup', -3.5), fish: () => this.g('fishingGroup'), rfish: () => this.g('campfireGroup', -3.5), wheat: () => this.g('wheatFieldGroup'), wbag: () => this.g('threshingGroup', -3.5),
+                chair: () => this.g('tavernGroup'), stone: () => this.z('pickaxeZone'), block: () => w(WSHOPS.mason), bread: () => w(BAKERY), glass: () => A('south') ? w(WS2.huta || WS_HELP.find(q => q.key === 'ws2_huta')) : null, meat: () => null };
+        },
+        begin(force) { if (force) { try { localStorage.removeItem('drwal_tut'); } catch (e) {} } this.on = true; this.goal = false; this.i = 0; this.m0 = null; this.last = ''; if (force) { const st = this.steps(); while (this.i < st.length && this.i > 0 && st[this.i].ok()) this.i++; } },
+        goalOn() { this.on = true; this.goal = true; this.last = ''; this.gs = null; if (!Guide.steps().some(q => !q.ok)) { this.stop(false); showToast('🏆 Wszystkie zakłady już masz! Teraz ulepszaj je – stań przy zakładzie i kliknij ramkę.'); return; } showToast('🎯 Strzałka pokazuje następny zakład do kupienia'); },
+        stop(done) { this.on = false; this.goal = false; try { localStorage.setItem('drwal_tut', 'done'); } catch (e) {} const c = document.getElementById('tut'); if (c) c.style.display = 'none'; document.body.classList.remove('tut-on'); this.hide(); if (done) { showToast('🏆 Umiesz już wszystko, co potrzebne. Powodzenia!'); if (window.Sfx) Sfx.play('buy'); } },
+        hide() {  if (this.arrow) this.arrow.visible = false; if (this.ring) this.ring.visible = false; const p = document.getElementById('tut-ptr'); if (p) p.style.display = 'none'; },
+        dom() {
+            let c = document.getElementById('tut'); if (c) return c;
+            c = document.createElement('div'); c.id = 'tut'; c.innerHTML = '<img id="tut-i" alt=""><span><b id="tut-t"></b><small id="tut-d"></small></span><em id="tut-p"></em><button id="tut-x" title="Zamknij">✕</button>'; document.body.appendChild(c);
+            c.querySelector('#tut-x').addEventListener('click', e => { e.stopPropagation(); this.stop(false); });
+            const p = document.createElement('div'); p.id = 'tut-ptr'; p.innerHTML = '<svg viewBox="0 0 40 40"><path d="M20 3 L36 24 H26 V37 H14 V24 H4 Z" fill="#FFD54F" stroke="#3B2210" stroke-width="3" stroke-linejoin="round"/></svg>'; document.body.appendChild(p); return c;
+        },
+        run(now) {
+            this.n++;
+            const busy = Welcome.open || JoinUI.on || (typeof Server !== 'undefined' && Server.on) || !localCtx();
+            if (!this.on) { if (!busy && this.n % 60 === 0 && !this.off() && facilities.sawmill && !facilities.sawmill.unlocked && !(state.skup && state.skup.expansions) && !state.fishing.unlocked && (state.bank | 0) === 0) this.begin(false); return; }
+            const c = this.dom(); if (busy || state.isOptionsActive) { c.style.display = 'none'; document.body.classList.remove('tut-on'); this.hide(); return; }
+            const me = localCtx().group.position; let s = null, idx = 0, tot = 0;
+            if (!this.goal) {
+                if (!this.m0) this.m0 = [me.x, me.z];
+                const st = this.steps(); tot = st.length;
+                if (this.n % 6 === 0 && this.i < st.length && st[this.i].ok()) { this.i++; if (window.Sfx) Sfx.play('chime'); c.classList.remove('tut-pop'); void c.offsetWidth; c.classList.add('tut-pop'); }
+                if (this.i >= st.length) { this.stop(true); return; }
+                s = st[this.i]; idx = this.i + 1;
+            } else {
+                if (this.n % 20 === 1 || !this.gs) { const L = Guide.steps(), k = L.findIndex(q => !q.ok); this.gs = k < 0 ? null : { q: L[k], k: k + 1, n: L.length }; }
+                if (!this.gs) { this.stop(false); showToast('🏆 Wszystkie zakłady już masz! Teraz ulepszaj je – stań przy zakładzie i kliknij ramkę.'); return; }
+                const q = this.gs.q; s = { ic: q.i, t: 'Następny cel: ' + q.t, d: q.d, to: this.road()[q.i] }; idx = this.gs.k; tot = this.gs.n;
+            }
+            c.style.display = 'flex'; if (!document.body.classList.contains('tut-on')) document.body.classList.add('tut-on'); const key = s.ic + s.t; if (key !== this.last) { this.last = key; c.querySelector('#tut-i').src = Icons.url(Icons.has && !Icons.has(s.ic) ? 'play' : s.ic, 64); c.querySelector('#tut-t').textContent = s.t; c.querySelector('#tut-d').textContent = s.d; }
+            const pr = s.pr ? s.pr() : idx + ' z ' + tot; const pe = c.querySelector('#tut-p'); if (pe.textContent !== pr) pe.textContent = pr;
+            let T = null; try { T = s.to ? s.to() : null; } catch (e) {} if (!T) { this.hide(); return; }
+            if (!this.arrow || this.arrow.parent !== scene) { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xFFC107 }), d = new THREE.MeshBasicMaterial({ color: 0x3B2210 });
+                const a = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.95, 4), m); a.rotation.x = Math.PI; g.add(a); const b = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.75, 0.4), m); b.position.y = 0.8; g.add(b);
+                const a2 = new THREE.Mesh(new THREE.ConeGeometry(0.8, 1.2, 4), d); a2.material.side = THREE.BackSide; a2.rotation.x = Math.PI; g.add(a2); const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.95, 0.58), d); b2.position.y = 0.8; g.add(b2);
+                scene.add(g); this.arrow = g; const r = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.6, 28), new THREE.MeshBasicMaterial({ color: 0xFFD54F, transparent: true, opacity: 0.8, depthWrite: false })); r.rotation.x = -Math.PI / 2; scene.add(r); this.ring = r; }
+            const t = performance.now() / 1000; this.arrow.visible = this.ring.visible = true; this.arrow.position.set(T.x, (T.h || 3.1) + Math.abs(Math.sin(t * 3)) * 0.6, T.z); this.arrow.rotation.y = t * 1.6; this.ring.position.set(T.x, 0.09, T.z); const k = 1 + (t % 1.2) * 0.35; this.ring.scale.setScalar(k); this.ring.material.opacity = 0.85 * (1 - (t % 1.2) / 1.2);
+            // cel poza ekranem – strzałka przy brzegu
+            const v = (this.v || (this.v = new THREE.Vector3())).set(T.x, 1, T.z).project(camera), W = innerWidth, H = innerHeight, px = (v.x + 1) / 2 * W, py = (1 - v.y) / 2 * H, p = document.getElementById('tut-ptr');
+            if (px > 30 && px < W - 30 && py > 90 && py < H - 60) p.style.display = 'none';
+            else { const cx = W / 2, cy = H / 2, a = Math.atan2(py - cy, px - cx), rx = W / 2 - 34, ry = H / 2 - 120, k2 = Math.min(rx / Math.max(1e-3, Math.abs(Math.cos(a))), ry / Math.max(1e-3, Math.abs(Math.sin(a)))); p.style.display = 'block'; p.style.transform = `translate(${cx + Math.cos(a) * k2 - 20}px, ${cy + Math.sin(a) * k2 - 20}px) rotate(${a + Math.PI / 2}rad)`; }
+        }
+    };
+    window.Tut = Tut;
+    w2mod({ key: 'tut296', reset() { Tut.arrow = null; Tut.ring = null; }, render(now) { Tut.run(now); } });
+
+    // --- PORADNIK: zakładki i krótkie punkty z obrazkami zamiast ściany tekstu ---
+    Guide.tab = 0;
+    {   const st0 = Guide.steps; Guide.steps = function () { return st0.apply(this, arguments).filter(s => !(s.i === 'rfish' && !s.ok && (!worldObjects.campfireGroup || !worldObjects.campfireGroup.visible || (state.tavern && state.tavern.kominekBuilt)))); }; }   // dawne ognisko: gdy jest grill w karczmie, nie jest już celem
+    Guide.html = function (fromGame) {
+        const ic = k => `<img src="${Icons.url(k, 48)}" alt="">`, row = (i, t, d, b) => `<div class="gd-row">${/^[a-zA-Z0-9]+$/.test(i) ? ic(i) : `<i class="gd-e">${i}</i>`}<span><b>${t}</b><small>${d}</small></span>${b || ''}</div>`;
+        const st = this.steps(), done = st.filter(s => s.ok).length; let nx = false;
+        const rows = st.map(s => { let b = ''; if (fromGame) { if (s.ok) b = '<em class="gd-ok">✓</em>'; else if (!nx) { nx = true; b = '<em class="gd-next">teraz</em>'; } else b = '<em class="gd-lock">🔒</em>'; } return `<div class="gd-row${fromGame && s.ok ? ' done' : ''}">${ic(s.i)}<span><b>${s.t}</b><small>${s.d}</small></span>${b}</div>`; }).join('');
+        const xm = Date.now() < XMAS.END ? row('🎁', 'Święta do 10 stycznia', 'Co 5–10 minut na mapie leży prezent (3 minuty): 30 monet, każdy następny o 5 więcej. Choinka za 1000 monet daje prezent co 10–15 minut.') : '';
+        const pane = [
+            ['Start', `<div class="gd-list">${row('🕹️', 'Chodzenie', 'Kółko na dole ekranu. Na komputerze strzałki albo WSAD.')}${row('axe', 'Praca', 'Podejdź do drzewa, trawy lub skały – ludzik pracuje sam. Narzędzie wybierasz z lewej.')}${row('⬜', 'Ramki', 'Stań na ramce: oddajesz towar, zabierasz gotowy albo płacisz.')}${row('coin', 'Monety', 'Dają je SKUP, stragany, karczma i statki.')}${row('helper', 'Pomocnicy', 'ZATRUDNIJ – zakład pracuje sam. Tragarze noszą towar.')}${row('🏗️', 'Rozbudowa', 'Zielony przycisk przy zakładzie: szybkość, magazyny, ognisko przed wilkami.')}${xm}</div><button class="wc-btn" data-tut="1">▶ Prowadź mnie krok po kroku</button>`],
+            ['Droga', `<div class="wc-lab">Kolejne zakłady${fromGame ? ' · masz ' + done + ' z ' + st.length : ''}</div>${fromGame && done < st.length ? '<button class="wc-btn" data-tut="2">🎯 Pokaż strzałką następny cel</button>' : ''}<div class="gd-list">${rows}</div>`],
+            ['Karczma', `<div class="gd-list">${row('chair', 'Goście', 'Siadają i pokazują w dymku, co chcą. Czekają coraz mniej cierpliwie.')}${row('helper', 'Kelnerzy i barmani', 'Najwyżej 3 kelnerów i 2 barmanów. Sami noszą dania i napoje.')}${row('rfish', 'Dania', 'Ryby z grilla, gulasz, pieczeń, desery. Im droższe danie, tym więcej monet.')}${row('beer', 'Napoje', 'Browar: pszenica i woda → piwo. Winnica → wino.')}${row('coin', 'KASA', 'Tu lecą monety od gości i z lady na wynos. Stań i zabierz.')}${row('sandwich', 'Lada na wynos', 'Mieszkańcy biorą kanapki w torbach z ramki ODBIÓR.')}</div>`],
+            ['Statki', `<div class="gd-list">${row('expand', 'Kup teren nad morzem', 'Ramka na dole mapy, potem PORT: ' + PORT.COST + ' monet, ' + (PORT.REQ.planks || 0) + ' desek, ' + (PORT.REQ.blocks || 0) + ' bloków.')}${row('ship', 'Kupcy', 'Przypływają co 2–5 minut i stoją 4 minuty. Stań na ramce oferty i zrzuć towar.')}${row('coin', 'WYPŁATA', 'Pełna oferta płaci od razu. Monety czekają też po odpłynięciu statku.')}${row('beer', 'Statek ze szlachtą', 'Goście idą do karczmy i płacą 3 razy więcej.')}</div>`],
+            ['Razem', `<div class="gd-list">${row('🌲', 'Świat 1, 2, 3', 'Wspólne światy na serwerze. Wejdziesz z menu jednym kliknięciem.')}${row('friends', 'Pokój kolegi', 'Menu → Mam kod i wpisz kod od kolegi. Razem do 6 graczy.')}${row('tent', 'SCHOWEK w namiocie', 'Wspólne monety – każdy może wpłacić i wypłacić.')}${row('🖥️', 'Serwer', 'Komputer z serwerem musi być włączony i nieuśpiony.')}</div>`]
+        ];
+        return `<div class="wc-head">📖 Poradnik</div><div class="gd-tabs">${pane.map((p, i) => `<button data-gt="${i}" class="${i === this.tab ? 'on' : ''}">${p[0]}</button>`).join('')}</div>${pane.map((p, i) => `<div class="gd-pane" data-gp="${i}" style="display:${i === this.tab ? 'block' : 'none'}">${p[1]}</div>`).join('')}`;
+    };
+    {   const c0 = Welcome.card;
+        Welcome.card = function (kind) {
+            const r = c0.apply(this, arguments), c = this.el('wl-card'); if (!c || !kind) return r;
+            c.querySelectorAll('[data-gt]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); Guide.tab = +b.dataset.gt; c.querySelectorAll('[data-gt]').forEach(q => q.classList.toggle('on', q === b)); c.querySelectorAll('[data-gp]').forEach(q => { q.style.display = +q.dataset.gp === Guide.tab ? 'block' : 'none'; }); c.scrollTop = 0; }));
+            c.querySelectorAll('[data-tut]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const game = this.fromGame; if (b.dataset.tut === '2') { this.close(); Tut.goalOn(); return; }
+                if (game) this.close(); else { this.close(); this.newWorld(); this.fresh = false; } Tut.begin(true); }));
+            return r; };
+    }
+
+    // =====================================================================
+    // v296: ŻYWY ŚWIAT – wiatr w drzewach i trawie, cienie chmur, cieplejsze kolory, motyle i ptaki w dzień, świetliki nocą,
+    // „+12” przy monetach. Wszystko tylko obraz; na słabym telefonie (oszczędna grafika) dodatki się wyłączają.
+    // =====================================================================
+    const uWind = { value: 0 }, uCloud = { value: 0.15 };
+    function treeCompile(sh) {
+        sh.uniforms.uT = uWind; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\n vec2 tp = vec2(modelMatrix[3][0], modelMatrix[3][2]); float th = max(0.0, transformed.y - 1.2); float ts = sin(uT * 1.25 + tp.x * 0.35 + tp.y * 0.22) + 0.45 * sin(uT * 2.3 + tp.x * 0.9 + transformed.y);\n transformed.x += ts * th * th * 0.0085; transformed.z += cos(uT * 1.05 + tp.y * 0.4) * th * th * 0.006;')
+            .replace('#include <color_vertex>', '#include <color_vertex>\n { vec2 tq = vec2(modelMatrix[3][0], modelMatrix[3][2]); float hh = fract(sin(dot(tq, vec2(12.9898, 78.233))) * 43758.5453); vColor.rgb *= mix(vec3(0.84, 0.95, 0.86), vec3(1.16, 1.06, 0.88), hh) * (0.86 + 0.05 * position.y); }');
+    }
+    function tuftCompile(sh) {
+        sh.uniforms.uT = uWind; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n { float gx = instanceMatrix[3][0], gz = instanceMatrix[3][2]; float gs = sin(uT * 1.9 + gx * 0.5 + gz * 0.35) + 0.4 * sin(uT * 3.7 + gx); transformed.x += gs * position.y * 0.22; transformed.z += gs * position.y * 0.1; }');
+    }
+    // łąka: plamy ciemniejszej i suchszej trawy + powolne cienie chmur (łąka i droga)
+    function groundCompile(sh) {
+        sh.uniforms.uT = uWind; sh.uniforms.uCl = uCloud; const road = this.userData.road ? 1 : 0;
+        sh.vertexShader = 'varying vec2 vWq;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWq = (modelMatrix * vec4(position, 1.0)).xz;');
+        sh.fragmentShader = 'varying vec2 vWq;\nuniform float uT;\nuniform float uCl;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { vec2 w = vWq;\n'
+            + (road ? '' : ' float n1 = sin(w.x * 0.23 + 1.7 * sin(w.y * 0.17)) * sin(w.y * 0.21 + 1.9 * sin(w.x * 0.13)); float n2 = sin(w.x * 0.071 + 2.1 * sin(w.y * 0.053)) * sin(w.y * 0.083 + 1.3 * sin(w.x * 0.047));\n diffuseColor.rgb *= 1.0 + 0.05 * n1; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.16, 1.02, 0.74), smoothstep(0.15, 0.8, n2) * 0.6); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.96, 0.92), smoothstep(0.15, 0.8, -n2) * 0.6);\n')
+            + ' vec2 q = w * 0.052 + vec2(uT * 0.03, uT * 0.017); float c = 0.5 + 0.25 * sin(q.x * 1.7 + 1.6 * sin(q.y * 1.1)) + 0.25 * sin(q.y * 2.0 - q.x * 0.6 + 1.3 * sin(q.x * 0.9)); diffuseColor.rgb *= 1.0 - uCl * smoothstep(0.56, 0.86, c); }');
+    }
+    const lifeMat = (m, f, road) => { m.onBeforeCompile = f; if (road) { m.userData.road = 1; m.customProgramCacheKey = () => 'road296'; } return m; };
+    // delikatna korekta koloru: miękki kontrast, mniej „neonowa” zieleń, ciepłe światła i chłodne cienie
+    THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
+        'vec3 CustomToneMapping( vec3 color ) { vec3 c = clamp(color * toneMappingExposure, 0.0, 1.0); float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.26); float g = max(0.0, c.g - max(c.r, c.b)); c += g * vec3(0.13, -0.07, 0.02); c += mix(vec3(-0.010, 0.0, 0.026), vec3(0.020, 0.010, -0.014), smoothstep(0.1, 0.8, l)); return clamp(c, 0.0, 1.0); }');
+
+    // krąg światła pod latarnią (wspólny materiał – jasność ustawia Life)
+    function lampGlow() {
+        if (!Life.glow) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'), g = c.createRadialGradient(64, 64, 2, 64, 64, 63); g.addColorStop(0, 'rgba(255,196,96,1)'); g.addColorStop(0.35, 'rgba(255,160,60,.5)'); g.addColorStop(1, 'rgba(255,130,30,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+            Life.glow = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, visible: false }); }
+        const m = new THREE.Mesh(lampGlow.geo || (lampGlow.geo = new THREE.PlaneGeometry(6.4, 6.4)), Life.glow); m.rotation.x = -Math.PI / 2; m.renderOrder = 3; return m;
+    }
+    const Life = {
+        b: null, f: null, bird: null, M: new THREE.Matrix4(), Q: new THREE.Quaternion(), E: new THREE.Euler(0, 0, 0, 'YXZ'), V: new THREE.Vector3(), S: new THREE.Vector3(), t0: 0, nb: 0, sc: null,
+        low() { return Quality.level < 1; },
+        ensure() {
+            if (this.sc === scene) return; this.sc = scene;
+            const wing = new THREE.BufferGeometry(); wing.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.5, 1, 0, -0.75, 0.75, 0, 0.35, 0, 0, -0.1, 0.75, 0, 0.35, 0, 0, 0.5], 3)); wing.computeVertexNormals();
+            const N = 9; this.b = new THREE.InstancedMesh(wing, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), N * 2); this.b.frustumCulled = false; const cols = [0xFFF176, 0xFFFFFF, 0xFFB74D, 0x90CAF9, 0xF48FB1];
+            this.bs = Array.from({ length: N }, (_, i) => { const c = new THREE.Color(cols[i % cols.length]); this.b.setColorAt(i * 2, c); this.b.setColorAt(i * 2 + 1, c); return { x: 0, z: 0, y: 1, a: Math.random() * 6.28, ph: Math.random() * 6, on: false }; }); scene.add(this.b);
+            const B = 6; this.bird = new THREE.InstancedMesh(wing, new THREE.MeshBasicMaterial({ color: 0x37474F, side: THREE.DoubleSide }), B * 2); this.bird.frustumCulled = false; scene.add(this.bird);
+            this.bsh = new THREE.InstancedMesh(new THREE.CircleGeometry(0.55, 8), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.16, depthWrite: false }), B); this.bsh.frustumCulled = false; scene.add(this.bsh);
+            const n = 46, pos = new Float32Array(n * 3), col = new Float32Array(n * 3); this.fs = Array.from({ length: n }, () => ({ x: Math.random() * 44 - 22, z: Math.random() * 44 - 22, y: 0.6 + Math.random() * 2.2, p: Math.random() * 6.28, s: 0.5 + Math.random() }));
+            const cv = document.createElement('canvas'); cv.width = cv.height = 32; const c2 = cv.getContext('2d'), gr = c2.createRadialGradient(16, 16, 1, 16, 16, 15); gr.addColorStop(0, 'rgba(255,255,220,1)'); gr.addColorStop(0.35, 'rgba(230,255,120,.75)'); gr.addColorStop(1, 'rgba(200,255,80,0)'); c2.fillStyle = gr; c2.fillRect(0, 0, 32, 32);
+            const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+            this.f = new THREE.Points(g, new THREE.PointsMaterial({ size: 13, sizeAttenuation: false, map: new THREE.CanvasTexture(cv), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); this.f.frustumCulled = false; scene.add(this.f); this.fly = null; this.next = 8;
+        },
+        put(mesh, i, x, y, z, yaw, flap, s) {   // para skrzydeł
+            for (let k = 0; k < 2; k++) { const sg = k ? -1 : 1; this.E.set(0, yaw, sg * flap); this.Q.setFromEuler(this.E); this.S.set(sg * s, s, s); this.V.set(x, y, z); this.M.compose(this.V, this.Q, this.S); mesh.setMatrixAt(i * 2 + k, this.M); }
+        },
+        run(now) {
+            uWind.value = performance.now() / 1000; if (window.__noRender || !localCtx() || (typeof Server !== 'undefined' && Server.on)) return;
+            this.ensure(); const t = uWind.value, dt = Math.max(0.001, Math.min(0.1, t - this.t0)); this.t0 = t;
+            const d = Weather.dayT(now), rain = Weather.rainAt(now), day = d > 0.05 && d < 0.66 && !rain, night = d > 0.7 && d < 0.985 && !rain, low = this.low(), p = localCtx().group.position;
+            uCloud.value += ((day ? 0.17 : 0) - uCloud.value) * 0.02;
+            // noc: trochę jaśniej i ciepłe kręgi światła pod latarniami
+            const nk = d > 0.62 ? Math.min(1, (d - 0.62) / 0.12) * Math.min(1, (1.04 - d) / 0.08) : d < 0.07 ? 1 - d / 0.07 : 0; renderer.toneMappingExposure = 1.02 + 0.3 * nk; if (Life.glow) { Life.glow.opacity = 0.62 * nk; Life.glow.visible = nk > 0.02; }
+            this.b.visible = day && !low; if (this.b.visible) {
+                this.bs.forEach((q, i) => { let dx = q.x - p.x, dz = q.z - p.z; if (!q.on || dx * dx + dz * dz > 700) { const a = Math.random() * 6.28, r = 8 + Math.random() * 13; q.x = p.x + Math.cos(a) * r; q.z = p.z + Math.sin(a) * r; q.on = true; }
+                    q.a += (Math.sin(t * 0.9 + q.ph * 3) * 1.7 + Math.sin(t * 2.3 + q.ph)) * dt; q.x += Math.sin(q.a) * 1.25 * dt; q.z += Math.cos(q.a) * 1.25 * dt; const y = 1.1 + Math.sin(t * 1.3 + q.ph) * 0.45 + Math.sin(t * 9 + q.ph) * 0.06;
+                    this.put(this.b, i, q.x, y, q.z, q.a, 0.25 + Math.abs(Math.sin(t * 13 + q.ph)) * 1.1, 0.24); }); this.b.instanceMatrix.needsUpdate = true; }
+            this.f.visible = night && !low; if (this.f.visible) {
+                const P = this.f.geometry.attributes.position, C = this.f.geometry.attributes.color, k = Math.min(1, Math.min((d - 0.7) / 0.05, (0.985 - d) / 0.04));
+                this.fs.forEach((q, i) => { const x = p.x + ((q.x - p.x * 0.999 + 22) % 44 + 44) % 44 - 22, z = p.z + ((q.z - p.z * 0.999 + 22) % 44 + 44) % 44 - 22; P.setXYZ(i, x + Math.sin(t * 0.5 * q.s + q.p) * 1.3, q.y + Math.sin(t * 0.8 + q.p * 2) * 0.4, z + Math.cos(t * 0.43 * q.s + q.p) * 1.3); const b = Math.max(0, Math.sin(t * 1.5 * q.s + q.p * 3)) * k; C.setXYZ(i, b, b, b * 0.6); }); P.needsUpdate = C.needsUpdate = true; }
+            // klucz ptaków z cieniami na trawie
+            if (!this.fly && day && !low && (this.next -= dt) <= 0) { const a = Math.random() * 6.28; this.fly = { a, x: p.x - Math.sin(a) * 34 + (Math.random() * 16 - 8), z: p.z - Math.cos(a) * 34 + (Math.random() * 16 - 8), t: 0 }; }
+            const F = this.fly; this.bird.visible = this.bsh.visible = !!F; if (F) { F.t += dt; const v = 6.4, cx = F.x + Math.sin(F.a) * v * F.t, cz = F.z + Math.cos(F.a) * v * F.t;
+                for (let i = 0; i < 6; i++) { const sd = i % 2 ? 1 : -1, r = Math.ceil(i / 2), bx = cx - Math.sin(F.a) * r * 1.3 + Math.cos(F.a) * sd * r * 1.15, bz = cz - Math.cos(F.a) * r * 1.3 - Math.sin(F.a) * sd * r * 1.15, y = 7.6 + Math.sin(t * 1.1 + i) * 0.25;
+                    this.put(this.bird, i, bx, y, bz, F.a, 0.12 + Math.sin(t * 6.5 + i * 0.8) * 0.55, 0.62); this.E.set(-Math.PI / 2, 0, 0); this.Q.setFromEuler(this.E); this.S.set(1, 0.6, 1); this.V.set(bx - 3.2, 0.08, bz - 2.4); this.M.compose(this.V, this.Q, this.S); this.bsh.setMatrixAt(i, this.M); }
+                this.bird.instanceMatrix.needsUpdate = this.bsh.instanceMatrix.needsUpdate = true; if (F.t > 11.5) { this.fly = null; this.next = 28 + Math.random() * 40; } }
+            this.coins();
+        },
+        // „+12” wylatuje z licznika monet, licznik lekko podskakuje
+        coins() {
+            const c = localCtx(), n = c.player ? c.player.coins | 0 : 0, C = this.C || (this.C = { p: null, n, add: 0, t: 0 }); if (C.p !== c.player) { C.p = c.player; C.n = n; C.add = 0; return; }
+            const df = n - C.n; C.n = n; if (df > 0 && df < 5000) { C.add += df; if (!C.t) C.t = performance.now(); }
+            if (C.add > 0 && performance.now() - C.t > 420) { const e = document.createElement('div'); e.className = 'cf296'; e.textContent = '+' + C.add; const s = document.getElementById('stats'); if (s && s.offsetParent !== null) { document.body.appendChild(e); setTimeout(() => e.remove(), 950); s.classList.remove('st-pop'); void s.offsetWidth; s.classList.add('st-pop'); } C.add = 0; C.t = 0; }
+        }
+    };
+    w2mod({ key: 'life296', reset() { Life.sc = null; }, render(now) { Life.run(now); } });
+
+    // =====================================================================
+    // v296: DŹWIĘKI II – kroki (trawa, deski, woda), praca pomocników w pobliżu, ptaki, świerszcze, wiatr, jezioro i morze,
+    // gwar i lutnia w karczmie, kury i krowy. Do tego cicha muzyczka retro (🎵 w ⚙️, na początku wyłączona).
+    // =====================================================================
+    const Amb = {
+        k: null, bed: null, t: 0, bird: 3, cr: 1, hen: 4, cow: 9, lute: 0, li: 0, mus: false, mt: 0, mi: 0,
+        init() {
+            const K = Sfx.kit(); if (!K || !K.ac) return null; if (this.k === K.ac) return K; this.k = K.ac; const ac = K.ac;
+            try { this.mus = localStorage.getItem('drwal_muz') === '1'; } catch (e) {}
+            const loop = (type, f, q) => { const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = K.noise; s.loop = true; bp.type = type; bp.frequency.value = f; bp.Q.value = q; g.gain.value = 0.0001; s.connect(bp); bp.connect(g); g.connect(K.out); s.start(0, Math.random() * 0.4); return { g: g.gain, f: bp.frequency }; };
+            this.bed = { wind: loop('lowpass', 320, 0.3), lake: loop('bandpass', 520, 0.7), sea: loop('lowpass', 620, 0.4), inn: loop('bandpass', 360, 1.1) };
+            // miękkie echo: dodaje „przestrzeni” melodiom
+            const d = ac.createDelay(0.6), fb = ac.createGain(), wet = ac.createGain(), lp = ac.createBiquadFilter(); d.delayTime.value = 0.23; fb.gain.value = 0.3; wet.gain.value = 0.26; lp.type = 'lowpass'; lp.frequency.value = 1500; this.echo = ac.createGain(); this.echo.connect(K.out); this.echo.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(K.out);
+            return K;
+        },
+        note(K, type, f, vol, dur, at, to, pan) {
+            const ac = K.ac, t = ac.currentTime + (at || 0), o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur * 0.9);
+            g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + Math.min(0.02, dur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g);
+            let out = g; if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; } out.connect(this.echo); o.start(t); o.stop(t + dur + 0.03);
+        },
+        run(now) {
+            if (!Sfx.ready() || (typeof Server !== 'undefined' && Server.on)) return; const K = this.init(); if (!K) return;
+            const T = performance.now() / 1000, dt = Math.min(0.2, T - this.t || 0.02); this.t = T; const c = localCtx(); if (!c) return; const p = c.group.position;
+            const open = Welcome.open || JoinUI.on || state.isOptionsActive, d = Weather.dayT(now), rain = Weather.rainAt(now), day = d > 0.03 && d < 0.68, night = d > 0.7 && d < 0.985, S = (e, v) => e.g.setTargetAtTime(Math.max(0.0001, open ? 0.0001 : v), K.ac.currentTime, 0.5);
+            const lake = Math.max(0, 1 - Math.max(0, Math.hypot(p.x - Wade.LX, p.z - Wade.LZ) - Wade.R) / 13), sea = Areas.has('south') ? Math.max(0, Math.min(1, (p.z - 66) / 16)) : 0, tg = worldObjects.tavernGroup, inn = tg && state.tavern && state.tavern.built ? Math.max(0, 1 - Math.max(0, Math.hypot((p.x - tg.position.x) * 0.55, p.z - tg.position.z) - 5) / 11) : 0;
+            const gs = Tavern.R && Tavern.R.guests ? Tavern.R.guests.length : 0;
+            if (!(this.bt > T)) { this.bt = T + 0.25; const w = 0.5 + 0.5 * Math.sin(T * 0.23) * Math.sin(T * 0.11 + 1); S(this.bed.wind, (0.05 + 0.06 * w) * (1 - inn * 0.7) + (rain ? 0.16 : 0)); this.bed.wind.f.setTargetAtTime(rain ? 1500 : 240 + 170 * w, K.ac.currentTime, 0.6);
+                S(this.bed.lake, lake * (0.09 + 0.05 * Math.sin(T * 1.1))); S(this.bed.sea, sea * (0.2 + 0.16 * Math.sin(T * 0.7))); S(this.bed.inn, inn * Math.min(1, gs / 8) * (0.2 + 0.09 * Math.sin(T * 1.7) * Math.sin(T * 0.6))); }
+            if (open) return;
+            if (day && !rain && (this.bird -= dt) <= 0) { this.bird = 1.8 + Math.random() * 5; const f = 2000 + Math.random() * 900, n = 2 + Math.floor(Math.random() * 4), pan = Math.random() * 1.6 - 0.8, v = (0.05 + Math.random() * 0.045) * (1 - inn * 0.75) * (1 - sea * 0.6), up = Math.random() < 0.5; for (let i = 0; i < n; i++) this.note(K, 'sine', f * (1 + i * 0.05 * (up ? 1 : -1)), v, 0.09, i * (0.11 + Math.random() * 0.03), f * (up ? 1.28 : 0.8), pan); }
+            if (night && !rain && (this.cr -= dt) <= 0) { this.cr = 1.1 + Math.random() * 1.2; const f = 2550 + Math.random() * 250, pan = Math.random() * 1.4 - 0.7; for (let i = 0; i < 4; i++) this.note(K, 'sine', f, 0.032 * (1 - inn * 0.7), 0.045, i * 0.065, 0, pan); }
+            const farm = Areas.has('meadow') ? Math.max(0, 1 - Math.hypot(p.x - 66, p.z - 42) / 24) : 0;
+            if (farm > 0.05) {
+                if (own2('ws2_kurnik') && (this.hen -= dt) <= 0) { this.hen = 2.5 + Math.random() * 5; const b = 480 + Math.random() * 120; [0, 0.13, 0.27].forEach((q, i) => this.note(K, 'square', b * (i === 2 ? 1.35 : 1), 0.05 * farm, i === 2 ? 0.2 : 0.07, q, b * (i === 2 ? 0.95 : 0.8), -0.3)); }
+                if (own2('ws2_obora') && (this.cow -= dt) <= 0) { this.cow = 11 + Math.random() * 14; this.note(K, 'sawtooth', 148, 0.075 * farm, 1.1, 0, 108, 0.3); this.note(K, 'triangle', 74, 0.12 * farm, 1.1, 0, 55, 0.3); }
+            }
+            // muzyka: lutnia w karczmie (gdy gra grajek) albo spokojna muzyczka retro (włączana w ⚙️)
+            const play = inn > 0.08 && Tavern.R && Tavern.R.musician;
+            if (play || this.mus) {
+                if (this.mt < K.ac.currentTime - 1) this.mt = K.ac.currentTime + 0.1;
+                while (this.mt < K.ac.currentTime + 0.35) this.bar(K, play, inn);
+            }
+        },
+        // jeden krok (ósemka) melodii w pentatonice nad czterema akordami
+        bar(K, lute, inn) {
+            const st = this.mi++, beat = lute ? 0.27 : 0.34, at = Math.max(0, this.mt - K.ac.currentTime), ch = [[0, 7, 12], [-4, 3, 8], [-7, 0, 5], [-2, 5, 10]][(st >> 3) & 3], sc = [0, 3, 5, 7, 10, 12, 15, 17], root = lute ? 220 : 196, hz = n => root * Math.pow(2, n / 12), v = lute ? 0.06 * inn : 0.036; this.mt += beat;
+            if (st % 8 === 0) this.note(K, 'triangle', hz(ch[0] - 12), v * 1.5, beat * 5, at); if (st % 4 === 2) this.note(K, 'triangle', hz(ch[1]), v * 0.7, beat * 2.2, at); if (st % 4 === 3) this.note(K, 'triangle', hz(ch[2]), v * 0.6, beat * 2, at);
+            const h = Math.abs(Math.sin((st + 1) * 12.9898 + ((st >> 5) % 4) * 3.1) * 43758.5453) % 1; if (st % 2 === 0 ? h < 0.82 : h < 0.3) { this.li = Math.max(0, Math.min(sc.length - 1, this.li + (h < 0.27 ? -1 : h < 0.55 ? 1 : h < 0.66 ? -2 : h < 0.75 ? 2 : 0))); const f = hz(sc[this.li] + 12); this.note(K, lute ? 'triangle' : 'square', f, lute ? v : v * 0.32, beat * (lute ? 1.7 : 1.5), at); if (!lute) this.note(K, 'triangle', f, v * 0.8, beat * 1.7, at); }
+        },
+        toggle() { this.mus = !this.mus; try { localStorage.setItem('drwal_muz', this.mus ? '1' : '0'); } catch (e) {} if (this.mus && !Sfx.isOn()) Sfx.toggle(); this.btn(); showToast(this.mus ? '🎵 Muzyczka retro włączona' : '🎵 Muzyczka wyłączona'); },
+        btn() { let on = this.mus; try { on = localStorage.getItem('drwal_muz') === '1'; } catch (e) {} const b = document.getElementById('btn-muz'); if (b) { b.style.opacity = on ? 1 : 0.45; b.title = on ? 'Muzyka: włączona' : 'Muzyka: wyłączona'; } }
+    };
+    window.Amb = Amb; setTimeout(() => Amb.btn(), 0);
+    w2mod({ key: 'amb296', render(now) { Amb.run(now); } });
+    {   // kroki i praca pomocników – ciszej im dalej
+        const K = () => Sfx.kit(), r = (a, b) => a + Math.random() * (b - a), last = {};
+        Sfx.foot = kind => { if (!Sfx.ready()) return; const k = K(); if (kind === 1) { k.tone('triangle', r(118, 138), 82, 0.1, 0.07); k.hiss(700, 420, 1.2, 0.03, 0.05); } else if (kind === 2) k.tone('sine', r(230, 290), r(430, 540), 0.07, 0.11); else k.hiss(r(900, 1250), 520, 0.8, 0.045, 0.07); };
+        Sfx.work = (kind, x, z) => {
+            if (!Sfx.ready() || Welcome.open) return; const c = localCtx(); if (!c) return; const p = c.group.position, d = Math.hypot(x - p.x, z - p.z); if (d > 15) return; const n = performance.now(); if (n - (last[kind] || 0) < 130) return; last[kind] = n;
+            const v = Math.pow(1 - d / 15, 1.6), k = K();
+            if (kind === 'hammer') { k.tone('triangle', r(940, 1040), 820, 0.09 * v, 0.09); k.hiss(1900, 1200, 2, 0.05 * v, 0.04); } else if (kind === 'pick') { k.tone('square', r(1380, 1560), 0, 0.03 * v, 0.03); k.tone('triangle', 760, 700, 0.09 * v, 0.1); }
+            else if (kind === 'axe') { k.hiss(860, 480, 2.2, 0.14 * v, 0.07); k.tone('triangle', 180, 105, 0.14 * v, 0.09); } else if (kind === 'saw') k.hiss(r(1000, 1300), 1700, 1.6, 0.06 * v, 0.13); else if (kind === 'scythe' || kind === 'sickle') k.hiss(2300, 800, 1.3, 0.06 * v, 0.16);
+            else if (kind === 'shovel') k.hiss(700, 380, 0.9, 0.09 * v, 0.14); else if (kind === 'pan') k.hiss(2600, 2100, 0.8, 0.05 * v, 0.28); else if (kind === 'feed') k.hiss(3000, 2200, 1, 0.04 * v, 0.1); };
+    }
 
     // v286: widoczność ramek wina i ulepszeń liczona w symulacji (nie tylko przy rysowaniu) – auto-miejsce i sprawdzanie tak samo u wszystkich
     ['tavup', 'tavstock'].forEach(key => { const m = W2.mods.find(q => q.key === key); if (!m) return; const u0 = m.update;
@@ -15726,6 +16391,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 1.02;   // v296: korekta koloru
         document.body.appendChild(renderer.domElement);
 
         STATE0 = JSON.parse(JSON.stringify(state));
@@ -17033,7 +17699,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
 
             if (fac.input > 0 && !facOutFull(key, fac) && ((fac.helperUnlocked && !Bandits.blocked(key)) || playerNear) && !(key === 'kominek' && (fac.output >= Tavern.grillOutCap() || !Tavern.spiceOk()))) {
                 if (!fac.helperUnlocked && playerNear) {
-                    if (key === 'sawmill') nearCtxs.forEach(c => withCtx(c, () => { state.player.isSawing = true; sawToolMesh.visible = true; state.timers.nextSaw = now + 0.2; }));
+                    if (key === 'sawmill') nearCtxs.forEach(c => withCtx(c, () => { state.player.isSawing = true; sawToolMesh.visible = true; state.timers.nextSaw = now + 0.2; const q = worldObjects.sawmillGroup; if (q) actHit('saw', q.position.x, q.position.z + 0.9); }));
                     // sierp tylko przy zbieraniu roślin sierpem, nie przy przetwarzaniu
                 }
 
@@ -17557,8 +18223,8 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
 
     function chopTree(tree) {
         sfxL(tree.health <= 1 ? 'fall' : 'chop');   // v295
-        tree.container.rotation.z = (rand() - 0.5) * 0.15; tree.container.rotation.x = (rand() - 0.5) * 0.15;
-        setTimeout(() => { if (tree.state === 'ALIVE') tree.container.rotation.set(0,0,0); }, 100);
+        rand(); rand();   // v296: chwianie od uderzenia robi Fx (losowanie zostaje – ta sama kolejność u wszystkich)
+        actHit('axe', tree.container.position.x, tree.container.position.z); Fx.hitTree(tree, tree.health <= 1);
         tree.health--;
         if (tree.health <= 0) tree.state = 'FALLING';
 
@@ -17573,6 +18239,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
 
     function chopPlant(plant) {
         sfxL('swish');   // v295
+        actHit('sickle', plant.container.position.x, plant.container.position.z);
         plant.state = 'GROWING'; plant.mesh.visible = false; plant.growTimer = 0;
         state.player.plants++;
         const pMesh = createBackpackPlantMesh();
@@ -17599,7 +18266,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
     }
 
     function harvestWheat(plantObj, forHelper) {
-        if (!forHelper) sfxL('swish');   // v295
+        if (!forHelper) { sfxL('swish'); const q = plantObj.mesh || plantObj.container; if (q) { const v = new THREE.Vector3(); q.getWorldPosition(v); actHit('sickle', v.x, v.z); } }   // v295/v296
         plantObj.grown = false; plantObj.mesh.visible = false;
         const m = createWheatMesh(true);
         const sp = new THREE.Vector3(); plantObj.mesh.getWorldPosition(sp); sp.y += 0.5;
@@ -17630,6 +18297,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
 
     function mineRock() {
         sfxL('clink');   // v295
+        actHit('pickaxe', MINE.ROCK[0], MINE.ROCK[1]);
         state.player.stone++;
         const sMesh = new THREE.Mesh(geoStone, matStone);
         const startPos = worldObjects.rockZone.position.clone().add(new THREE.Vector3(0, 1, 0));
