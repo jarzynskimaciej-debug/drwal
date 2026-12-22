@@ -185,7 +185,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F6.0';
+const WERSJA = 'F6.1';
 const N = 56, CH = 8, NCH = N / CH;            // mapa 56×56, działki 8×8 (7×7 działek; od 21.12.2026 dodatkowy pierścień)
 const STARE_N = 40, PRZES = 8;                  // stare zapisy 40×40 przesuwamy o 8 pól
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
@@ -584,7 +584,7 @@ class Serwer {
   }
   migruj() { // droga przez całą mapę i stragan przy domu (także w starych zapisach)
     const W = this.W;
-    for (let x = 0; x < N; x++) { const i = ix(x, DROGA_Y), o = W.o[i]; if (o && (o.k === 'w' || o.k === 'r')) W.o[i] = null; if (!W.o[i]) W.g[i] = 2; }
+    for (let x = 0; x < N; x++) { const i = ix(x, DROGA_Y), o = W.o[i]; if (o && (o.k === 'w' || o.k === 'r')) W.o[i] = null; if (o && o.k === 'c') { W.money += o.p >= 1 ? UPRAWY[o.id].c : UPRAWY[o.id].k; W.o[i] = null; } if (!W.o[i]) W.g[i] = 2; }
     if ((W.mig | 0) < 2) { W.mig = 2; // staw przy drodze przesunięty niżej (wcześniej droga go ucinała)
       for (let y = 25; y <= 34; y++) for (let x = 31; x <= 40; x++) { const i = ix(x, y); if (y !== DROGA_Y && !W.o[i] && (W.g[i] === 3 || W.g[i] === 4)) W.g[i] = 0; }
       const cx = 35, cy = 31, r = 2.2; for (let y = cy - 4; y <= cy + 4; y++) for (let x = cx - 4; x <= cx + 4; x++) { if (!inMap(x, y) || y <= DROGA_Y + 1) continue; const i = ix(x, y); if (W.o[i]) continue;
@@ -1160,7 +1160,7 @@ function budujZiemie() {
   GRD = new THREE.Mesh(g, materialZiemi()); GRD.receiveShadow = true; scene.add(GRD);
   const podst = new THREE.Mesh(new THREE.BoxGeometry(N * T3, 4, N * T3), ml(0x6b4a2a)); podst.position.set(N * T3 / 2, -2.32, N * T3 / 2); scene.add(podst);
   DROGI = [teksturaDrogi(false), teksturaDrogi(true)]; DROGI.forEach(d => d.repeat.set(N * T3 / 26, 1)); const dt = DROGI[0];
-  DROGA = new THREE.Mesh(new THREE.PlaneGeometry(N * T3, T3 * 1.9), new THREE.MeshLambertMaterial({ map: dt, transparent: true, depthWrite: false })); DROGA.rotation.x = -Math.PI / 2; DROGA.position.set(N * T3 / 2, 0.015, (DROGA_Y + 0.5) * T3); DROGA.receiveShadow = true; scene.add(DROGA);
+  DROGA = new THREE.Mesh(new THREE.PlaneGeometry(N * T3, T3 * 1.7), new THREE.MeshLambertMaterial({ map: dt, transparent: true, depthWrite: false })); DROGA.rotation.x = -Math.PI / 2; DROGA.position.set(N * T3 / 2, 0.015, (DROGA_Y + 0.5) * T3); DROGA.receiveShadow = true; scene.add(DROGA);
 }
 const CC = new THREE.Color();
 // Maska terenu: 4 punkty na pole, kanały R woda, G piasek, B ścieżka, A rola – rozmyte, więc brzegi wychodzą miękkie i zaokrąglone
@@ -1192,7 +1192,7 @@ function materialZiemi() {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position.xz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec2 vP; uniform sampler2D uMaska, uMokra, uSzum; uniform float uCzas, uZima, uDzien;
-const float MAPA = ${(N * T3).toFixed(1)};`).replace('#include <color_fragment>', `#include <color_fragment>
+const float MAPA = ${(N * T3).toFixed(1)}; const float DROGA = ${((DROGA_Y + 0.5) * T3).toFixed(1)};`).replace('#include <color_fragment>', `#include <color_fragment>
 {
   vec2 uvm = vP / MAPA; float cien = clamp(vColor.g * 1.05, 0.0, 1.2);
   vec3 sz = texture2D(uSzum, vP * 0.07).rgb, s2 = texture2D(uSzum, vP * 0.31).rgb; float n = (sz.r - 0.5) * 0.16 + (s2.r - 0.5) * 0.10;
@@ -1206,8 +1206,9 @@ const float MAPA = ${(N * T3).toFixed(1)};`).replace('#include <color_fragment>'
   // ścieżki graczy
   float sc = smoothstep(0.38, 0.48, m.b + n); vec3 sci = mix(vec3(0.66, 0.52, 0.34), vec3(0.80, 0.77, 0.72), uZima * 0.7) * (0.84 + 0.22 * s2.g + 0.1 * step(0.78, s2.r)); kol = mix(kol, sci * cien, sc);
   // rola: ciemniejsza ziemia, mokra po podlaniu
-  float ro = smoothstep(0.36, 0.47, m.a + n); float mok = texture2D(uMokra, uvm).r; vec3 rol = mix(vec3(0.47, 0.31, 0.19), vec3(0.62, 0.53, 0.46), uZima * 0.75) * (0.86 + 0.24 * s2.g); rol = mix(rol, rol * vec3(0.60, 0.58, 0.60), smoothstep(0.25, 0.75, mok));
-  float obw = smoothstep(0.30, 0.40, m.a + n) - ro; kol = mix(kol, kol * 0.72, obw); kol = mix(kol, rol * cien, ro);
+  float maR = m.a * smoothstep(1.22, 1.62, abs(vP.y - DROGA) + n * 0.8);   // ziemia kończy się przed drogą
+  float ro = smoothstep(0.36, 0.47, maR + n); float mok = texture2D(uMokra, uvm).r; vec3 rol = mix(vec3(0.47, 0.31, 0.19), vec3(0.62, 0.53, 0.46), uZima * 0.75) * (0.86 + 0.24 * s2.g); rol = mix(rol, rol * vec3(0.60, 0.58, 0.60), smoothstep(0.25, 0.75, mok));
+  float obw = smoothstep(0.30, 0.40, maR + n) - ro; kol = mix(kol, kol * 0.72, obw); kol = mix(kol, rol * cien, ro);
   // woda: brzeg widać tylko od strony kamery (przesunięcie = głębokość skarpy)
   float w0 = m.r + n * 0.7, dol = smoothstep(0.47, 0.52, w0);
   if (dol > 0.0) {
@@ -1279,9 +1280,9 @@ function czesciUprawy(id, st, gotowe) {
   }
   return P;
 }
-const grzadka = (k1, k2) => () => [-0.45, 0.45].map((z, j) => SP(1, 0, -0.02, z, (x, y) => y > 0.055 ? k1 : k2, 1, 1.06, 0.16, 0.42));
-const ZIEMIA_ROLA = se => se === 3 ? grzadka(0xd9d6d2, 0xa58f7e) : grzadka(0x8d5f3b, 0x7a5133);
-const ROLA_MOKRA = grzadka(0x57391f, 0x4c321d);
+const grzadka = (k1, k2) => () => [-0.45, 0.45].map((z, j) => SP(1, 0, -0.02, z, (x, y) => y > 0.075 ? k1 : k2, 2, 0.99, 0.115, 0.40));
+const ZIEMIA_ROLA = se => se === 3 ? grzadka(0xc9c2bb, 0xa8968a) : grzadka(0x80553a, 0x775031);
+const ROLA_MOKRA = grzadka(0x50351f, 0x4a311c);
 // drobiazgi na trawie (nie rzucają cienia): kępki, kwiatki, kamyczki, jesienne liście i grzyby, śnieg
 const OZD = {
   kepka: se => () => { const P = [], k = se === 3 ? [0xdfe9f0, 0xc3d2dd] : se === 2 ? [0xc09a45, 0xa9853a, 0x8f9a3c] : [0x5aa63a, 0x74c04e, 0x4a9330]; for (let l = 0; l < 5; l++) P.push(LI(0.34 + (l % 3) * 0.09, 0.08, (l % 2) * 0.08, 0, (l % 3) * 0.06, l * 0.9, 1.05, k[l % k.length], 0.3)); return P; },
@@ -1338,10 +1339,10 @@ function pulaKoniec() {
     P.m.count = P.L.length; P.m.instanceMatrix.needsUpdate = true; if (P.m.instanceColor) P.m.instanceColor.needsUpdate = true; P.L = []; }
 }
 function przebudujPule(se) {
-  for (let i = 0; i < N * N; i++) { const o = K.o[i], x = i % N, y = (i / N) | 0, cx = (x + 0.5) * T3, cz = (y + 0.5) * T3, h = (i * 2654435761) >>> 0;
-    if (K.g[i] === 1) { const mok = o && o.k === 'c' && o.w > 0 && o.p < 1; mok ? pulaDodaj('rolaM', ROLA_MOKRA, 0, cx, cz) : pulaDodaj('rola' + (se === 3 ? 'Z' : ''), ZIEMIA_ROLA(se), 0, cx, cz); }
+  for (let i = 0; i < N * N; i++) { const o = K.o[i], x = i % N, y = (i / N) | 0, cx = (x + 0.5) * T3, cz = (y + 0.5) * T3, h = (i * 2654435761) >>> 0, zr = cz + (y === DROGA_Y + 1 ? 0.28 : y === DROGA_Y - 1 ? -0.28 : 0);   // zr: zagon przy drodze odsunięty od niej
+    if (K.g[i] === 1) { const mok = o && o.k === 'c' && o.w > 0 && o.p < 1; mok ? pulaDodaj('rolaM', ROLA_MOKRA, 0, cx, zr) : pulaDodaj('rola' + (se === 3 ? 'Z' : ''), ZIEMIA_ROLA(se), 0, cx, zr); }
     if (!o) { if (y !== DROGA_Y && (odblokK(x, y) || i % 4 === 0)) ozdobyDoPuli(i, x, y, se, ((i * 2654435761) ^ (i * 40503 << 7)) >>> 0); continue; }
-    if (o.k === 'c' && UPRAWY[o.id]) { const st = Math.min(3, Math.floor(o.p * 4)), got = o.p >= 1; pulaDodaj('c|' + o.id + '|' + st + '|' + (got ? 1 : 0), () => czesciUprawy(o.id, st, got), 0, cx, cz, o.id === 'slonecznik' || o.id === 'dynia' || o.id === 'arbuz' ? 0 : (h % 4) * Math.PI / 2, skalaRosnij(i, o), i); }
+    if (o.k === 'c' && UPRAWY[o.id]) { const st = Math.min(3, Math.floor(o.p * 4)), got = o.p >= 1; pulaDodaj('c|' + o.id + '|' + st + '|' + (got ? 1 : 0), () => czesciUprawy(o.id, st, got), 0, cx, zr, o.id === 'slonecznik' || o.id === 'dynia' || o.id === 'arbuz' ? 0 : (h % 4) * Math.PI / 2, skalaRosnij(i, o), i); }
     else if (o.k === 'w') { const t = o.v | 0; pulaDodaj('w|' + t + '|' + se, () => czesciDrzewa(t, se), 1, cx, cz, (h % 628) / 100, 0.9 + (h % 30) / 100, i); }
     else if (o.k === 'r') pulaDodaj('r', KAMIEN, 1, cx, cz, (h % 628) / 100, 0.8 + (h % 40) / 100);
     else if (o.k === 't' && DRZEWA[o.id]) { const ml2 = o.p < 1, ow = !ml2 && o.f >= 1 && se !== 3, sk = skalaRosnij(i, o); pulaDodaj('t|' + o.id + '|' + se + '|' + (ow ? 1 : 0) + '|' + (ml2 ? 1 : 0), () => czesciOwocowego(o.id, se, ow, ml2), 1, cx, cz, (h % 628) / 100, sk, i); }
