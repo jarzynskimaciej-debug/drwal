@@ -14,15 +14,13 @@ Silnik 3D: three.js (MIT), połączenia: PeerJS (MIT), style: Tailwind CSS (MIT)
 
 # Farma Razem
 
-Wspólna farma w rzucie izometrycznym do 6 osób: wspólna kasa, pory roku, zwierzęta, drzewa, zlecenia, łowienie ryb.
+Farma ma teraz **własny adres i własną aplikację** (osobno od Drwala): https://github.com/jarzynskimaciej-debug/farma
 
-**Zagraj:** https://jarzynskimaciej-debug.github.io/drwal/farma/
+**Zagraj:** https://jarzynskimaciej-debug.github.io/farma/
 
-- **Android – aplikacja (APK):** https://jarzynskimaciej-debug.github.io/drwal/farma/FarmaRazem.apk
-- Na telefonie można też otworzyć link w przeglądarce (działa też na iPhonie).
-- Gra online – 3 światy na serwerze (jak w Drwalu):
-  - Świat 1: https://jarzynskimaciej-debug.github.io/drwal/farma/?dolacz=FARMA
-  - Świat 2: https://jarzynskimaciej-debug.github.io/drwal/farma/?dolacz=FARMA2
-  - Świat 3: https://jarzynskimaciej-debug.github.io/drwal/farma/?dolacz=FARMA3
-- Serwer na komputerze: plik „Farma SERWER” otwiera grę z dopiskiem `?serwer` – świat działa cały czas i sam się zapisuje.
+- Świat 1: https://jarzynskimaciej-debug.github.io/farma/?dolacz=FARMA
+- Świat 2: https://jarzynskimaciej-debug.github.io/farma/?dolacz=FARMA2
+- Świat 3: https://jarzynskimaciej-debug.github.io/farma/?dolacz=FARMA3
+- Android (APK): https://jarzynskimaciej-debug.github.io/farma/FarmaRazem.apk
+- Stare linki (`…/drwal/farma/…`) same przenoszą pod nowy adres.
 
