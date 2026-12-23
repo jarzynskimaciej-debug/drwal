@@ -185,7 +185,7 @@ label{font-size:13px;font-weight:bold;color:#5b4220}
 </script>
 <script>
 // ===================== §DANE =====================
-const WERSJA = 'F6.1';
+const WERSJA = 'F6.2';
 const N = 56, CH = 8, NCH = N / CH;            // mapa 56×56, działki 8×8 (7×7 działek; od 21.12.2026 dodatkowy pierścień)
 const STARE_N = 40, PRZES = 8;                  // stare zapisy 40×40 przesuwamy o 8 pól
 const SEZ = ['Wiosna', 'Lato', 'Jesień', 'Zima'], SEZ_IC = ['🌱', '☀️', '🍂', '❄️'];
@@ -1440,7 +1440,7 @@ function budujMieszkanca(k) {
 const RIGI = new Map();
 function animateRig(c, now) { const r = c.rig; const target = c.moving ? Math.sin(now * 12) * 0.6 : 0; c.swing += (target - c.swing) * 0.35; r.legs[0].rotation.x = c.swing; r.legs[1].rotation.x = -c.swing; r.arms[0].rotation.x = -c.swing * 0.8; r.arms[1].rotation.x = c.swing * 0.8; }
 function syncGracze(now, dt) {
-  for (const [id, c] of RIGI) if (!K.pl.has(id) || c.c !== K.pl.get(id).c || c.n !== K.pl.get(id).n) { scene.remove(c.rig.group); RIGI.delete(id); }
+  for (const [id, c] of RIGI) if (!K.pl.has(id) || c.c !== K.pl.get(id).c || c.n !== K.pl.get(id).n) { if (c.rig.group.parent) c.rig.group.parent.remove(c.rig.group); PROMF.delete(c.rig.group); RIGI.delete(id); }
   for (const p of K.pl.values()) {
     if (p.x === undefined) continue; let c = RIGI.get(p.id);
     if (!c) { const rig = createPlayerRig(p.c); rig.mesh.rotation.order = 'YXZ'; rig.group.scale.setScalar(0.8); [rig.saw, rig.sickle, rig.pickaxe, rig.can, rig.rod].forEach(q => { rig.group.remove(q); q.position.y -= 0.75; rig.mesh.add(q); }); const lab = makeLabelSprite(p.n || '?', p.id === K.id ? '#ffe066' : (PLAYER_LOOKS[p.c] || PLAYER_LOOKS[0]).label); lab.position.y = 3.3; if (!p.demo) rig.group.add(lab); scene.add(rig.group); c = { rig, swing: 0, c: p.c, n: p.n, face: 0, px: p.x, py: p.y }; RIGI.set(p.id, c); }
@@ -1568,7 +1568,7 @@ function klatka() {
     const n = ciem / 0.55, sl = Math.sin((((wt / 600) + 0.05) % 1) * Math.PI * 2), zm = clamp(1 - Math.abs(sl) / 0.4, 0, 1);
     sun.intensity = 0.80 - 0.36 * n; sun.color.setHex(0xFFF3E0).lerp(SW_ZM, zm * 0.75).lerp(SW_KS, n); hemi.intensity = 0.60 - 0.04 * n; hemi.color.setHex(0xEAF6FF).lerp(SW_ZM2, zm * 0.35 * (1 - n)).lerp(SW_NB, n); hemi.groundColor.setHex(0x4D6B2A).lerp(SW_NZ, n); }
   UZ.uCzas.value = t % 3600; UZ.uDzien.value = 1 - ciem / 0.55;
-  syncGracze(t, dt); syncMieszkancy(t, dt); animujObiekty(t, dt, noc); drzewaDrza(t); slady(now, dt, se === 3); chmurkaStraganu(); upadkiKlatka(dt); rosnijKlatka(now); znaczniki(); zycie(dt, t, se, noc, K.meta.poz); dzwiekTla(t, se, noc, K.meta.poz); ustawKamere();
+  syncGracze(t, dt); syncMieszkancy(t, dt); animujObiekty(t, dt, noc); drzewaDrza(t); slady(now, dt, se === 3); promoFloater(now); upadkiKlatka(dt); rosnijKlatka(now); znaczniki(); zycie(dt, t, se, noc, K.meta.poz); dzwiekTla(t, se, noc, K.meta.poz); ustawKamere();
   if (K.wnetrze) { ustawKamere(); if (ROOM.userData.plomien) { const f = 1 + Math.sin(t * 13) * 0.12 + Math.sin(t * 7.3) * 0.08; ROOM.userData.plomien.scale.set(f, 1.2 * f, f); ROOM.userData.ogien.intensity = 0.8 * f; }
     renderer.render(ROOM, camera); } else renderer.render(scene, camera);
   if (K.pokaz && !K._tlo) { K._tlo = 1; $('start').classList.remove('brak3d'); }
@@ -1671,25 +1671,23 @@ function slady(now, dt, zima) {
   SLADY.count = j; SLADY.instanceMatrix.needsUpdate = true;
 }
 // chmurka nad straganem: pokazuje się na 5 s, gdy zmienia się stan promocji (zapowiedź, godzina przed, start); szczegóły zostają w menu straganu
-let CHMURKA = null, chmTxt = '', chmStan = '', chmDo = 0;
+// promocja: krótki napis unosi się nad głową każdego gracza (5 s), szczegóły są w menu straganu
+let promStan = '', promT0 = 0; const PROMF = new Map();
 function promoOpis(P, t) {
-  if (!P) return null; const T = towar(P.k), dz = Math.floor(t / DZIEN), dp = Math.floor(P.od / DZIEN), naz = T.e + ' ' + T.n;
-  if (t >= P.od && t < P.do) return { s: 'trwa', txt: '🔥 Promocja na ' + naz + ' do 20:00!' };
-  if (t >= P.od - GODZ && t < P.od) return { s: 'godz', txt: '📢 O 8:00 promocja na ' + naz + '!' };
-  if (t < P.od) return { s: 'zap' + dp, txt: '📢 ' + (dp > dz ? 'Jutro' : 'Dziś') + ' 8:00–20:00 promocja na ' + naz };
+  if (!P) return null; const T = towar(P.k), dz = Math.floor(t / DZIEN), dp = Math.floor(P.od / DZIEN);
+  if (t >= P.od && t < P.do) return { s: 'trwa', txt: '🔥 Promka ' + T.e + ' trwa!' };
+  if (t >= P.od - GODZ && t < P.od) return { s: 'godz', txt: '📢 Promka ' + T.e + ' o 8:00' };
+  if (t < P.od) return { s: 'zap' + dp, txt: '📢 ' + (dp > dz ? 'Jutro' : 'Dziś') + ' promka ' + T.e };
   return null;
 }
-function chmurkaStraganu() {
-  const st = [...INDIV.values()].find(e => e.o && e.o.k === 'b' && e.o.id === 'stragan'), op = promoOpis(K.meta && K.meta.promo, nowT()), now = performance.now();
-  const stan = op ? op.s + '|' + K.meta.promo.k + K.meta.promo.od : '';
-  if (stan !== chmStan) { chmStan = stan; chmDo = op ? now + 5000 : 0; }
-  const txt = op && now < chmDo ? op.txt : '';
-  if (txt === chmTxt && (!CHMURKA || (st && CHMURKA.parent === st.obj.g))) return; chmTxt = txt;
-  if (CHMURKA && CHMURKA.parent) CHMURKA.parent.remove(CHMURKA); CHMURKA = null; if (!txt || !st) return;
-  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); let fs = 34; g.font = 'bold ' + fs + 'px Segoe UI, Tahoma, sans-serif'; while (g.measureText(txt).width > 460 && fs > 16) { fs -= 2; g.font = 'bold ' + fs + 'px Segoe UI, Tahoma, sans-serif'; } const w = Math.min(500, g.measureText(txt).width + 44);
-  g.fillStyle = '#ffffff'; g.strokeStyle = '#7a5a2e'; g.lineWidth = 5; const x0 = (512 - w) / 2; g.beginPath(); g.roundRect ? g.roundRect(x0, 8, w, 78, 30) : g.rect(x0, 8, w, 78); g.fill(); g.stroke();
-  g.beginPath(); g.moveTo(236, 84); g.lineTo(256, 118); g.lineTo(276, 84); g.fill(); g.fillStyle = '#2b2416'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 48);
-  CHMURKA = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); CHMURKA.scale.set(7, 1.75, 1); CHMURKA.position.y = 4.2; CHMURKA.renderOrder = 997; st.obj.g.add(CHMURKA);
+function promoFloater(now) {
+  const op = K.pokaz ? null : promoOpis(K.meta && K.meta.promo, nowT()), stan = op ? op.s + '|' + K.meta.promo.k + K.meta.promo.od : '';
+  if (stan !== promStan) { promStan = stan; PROMF.forEach(sp => sp.parent && sp.parent.remove(sp)); PROMF.clear(); promT0 = op ? now : 0;
+    if (op) { const c = document.createElement('canvas'); c.width = 320; c.height = 48; const g = c.getContext('2d'); g.font = 'bold 30px Segoe UI, Tahoma, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(43,28,10,.9)'; g.strokeText(op.txt, 160, 25); g.fillStyle = '#ffe37a'; g.fillText(op.txt, 160, 25); promoFloater.tex = new THREE.CanvasTexture(c); } }
+  if (!promT0) return; const a = (now - promT0) / 5000;
+  if (a >= 1) { promT0 = 0; PROMF.forEach(sp => sp.parent && sp.parent.remove(sp)); PROMF.clear(); return; }
+  for (const c of RIGI.values()) { const gr = c.rig.group; let sp = PROMF.get(gr); if (!sp) { sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: promoFloater.tex, depthTest: false, transparent: true })); sp.scale.set(4.2, 0.63, 1); sp.renderOrder = 1000; gr.add(sp); PROMF.set(gr, sp); }
+    sp.position.y = 3.75 + a * 0.9; sp.material.opacity = Math.min(1, a * 12, (1 - a) * 4); }
 }
 
 // ===== efekty z Drwala: upadek ściętego drzewa (obrót do ziemi, pień) i płynne rośnięcie =====
