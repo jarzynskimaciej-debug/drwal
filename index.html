@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v296</title>
+    <title>Gra Idle Drwal v297</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -488,7 +488,7 @@
         #wl-menu .wl-row2 button { font-size: 16px; } #wl-menu .wl-row2 button img { width: 34px; height: 34px; flex-basis: 34px; }
         #wl-menu .wl-srv { border: 2px solid #C9A15A; border-radius: 14px; background: rgba(28,17,6,0.86); padding: 6px 9px 9px; box-shadow: 0 4px 0 rgba(0,0,0,.45); }
         #wl-menu .wl-srv > b { display: block; font-size: 14px; font-weight: 900; color: #FFE6A8; margin: 0 2px 6px; }
-        #wl-menu .wl-srv > div { display: flex; gap: 7px; }
+        #wl-menu .wl-srv > div:not(.pc-line) { display: flex; gap: 7px; }
         #wl-menu .wl-srv button { flex: 1; min-width: 0; justify-content: center; gap: 6px; padding: 9px 4px; font-size: 16px; font-weight: 900; border-radius: 11px; background: linear-gradient(#7CB342, #4E7D25); border: 2px solid #E6F3C8; color: #fff; white-space: nowrap; }
         #wl-menu .wl-srv button img { width: 24px; height: 24px; flex: none; }
         @media (max-height: 520px) and (orientation: landscape) { #wl-menu .wl-srv { padding: 4px 8px 7px; } #wl-menu .wl-srv > b { font-size: 12.5px; margin-bottom: 4px; } #wl-menu .wl-srv button { font-size: 14px; padding: 5px 2px; } #wl-menu .wl-srv button img { display: none; } .wl-logo svg { width: min(330px, 40vw); } }
@@ -517,6 +517,15 @@
         .jn-tip { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 9px 11px; border-radius: 12px; background: rgba(255,255,255,.07); } .jn-tip img { width: 34px; height: 34px; flex: none; animation: wlChop .7s ease-in-out infinite alternate; transform-origin: 30% 80%; }
         #jn-tip { font-size: 14px; font-weight: 700; color: #F3E7CF; line-height: 1.35; transition: opacity .25s; min-height: 38px; display: flex; align-items: center; }
         #jn-bad { text-align: center; } .jn-zz { font-size: 54px; line-height: 1.1; } #jn-why { font-size: 15px; font-weight: 700; color: #F3E7CF; line-height: 1.4; margin-top: 4px; } #jn-why b { color: #FFD54F; font-size: 19px; }
+        #jn-off { display: none; text-align: center; } .jn-pc svg, .jn-zz svg { width: 128px; height: auto; display: block; margin: 2px auto 6px; } #jn-off > b { display: block; font-size: 21px; font-weight: 900; color: #FFD54F; } #jn-off p { margin: 4px 0 0; font-size: 15px; font-weight: 700; color: #F3E7CF; line-height: 1.4; }
+        #jn-boot { display: block; width: 100%; margin-top: 12px; padding: 14px; border-radius: 13px; border: 2px solid #E6F3C8; background: linear-gradient(#7CB342, #4E7D25); font-size: 18px !important; box-shadow: 0 4px 0 rgba(0,0,0,.45); } #jn-boot:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.45); }
+        #jn-re { display: none; width: 100%; margin-top: 8px; padding: 10px; border-radius: 11px; border: 2px solid #8D6E63; background: #3E2A16; font-size: 15px !important; }
+        .pc-line { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 8px; font-size: 13px; font-weight: 700; color: #D9C8A3; } .pc-line i { width: 10px; height: 10px; border-radius: 50%; background: #9E9E9E; flex: none; box-shadow: 0 0 0 2px rgba(0,0,0,.35); } .pc-line.on i { background: #8BE04E; box-shadow: 0 0 7px #8BE04E; } .pc-line.off i { background: #E57373; }
+        .pcs-t { display: block; font-size: 11.5px; font-weight: 800; line-height: 1.15; opacity: .95; } .pcs-t:empty { display: none; } .pcs-on .pcs-t { color: #D9FF9E; } .pcs-off .pcs-t { color: #FFE0B2; }
+        #wl-menu .wl-srv button.pcs-off, #online-panel .op-slots button.pcs-off { background: linear-gradient(#6b7a55, #46523a); border-color: #cfd8c0; } #wl-menu .wl-srv button span { line-height: 1.1; overflow: visible; } #wl-menu .wl-srv button .pcs-t { font-size: 11px; overflow: visible; text-overflow: clip; letter-spacing: 0; margin-top: 1px; } #wl-menu .wl-srv button { gap: 5px; }
+        #sback { display: none; position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 60; align-items: center; gap: 10px; width: max-content; max-width: 94vw; box-sizing: border-box; padding: 9px 10px; border-radius: 15px; border: 2px solid #C9A15A; background: rgba(28,17,6,.93); color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 15px; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+        #sback .sb-i svg { width: 38px; display: block; } #sback b { color: #FFE6A8; line-height: 1.2; } #sback button { font: inherit; font-weight: 900; color: #fff; cursor: pointer; } #sback .sb-go { padding: 10px 12px; border-radius: 11px; border: 2px solid #E6F3C8; background: linear-gradient(#7CB342, #4E7D25); white-space: nowrap; } #sback .sb-x { width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(255,255,255,.14); flex: none; } body.sback-on #toast-msg { top: 150px !important; } body.sback-on #tut { top: 146px; }
+        #wl-menu .wl-srv { position: relative; } @media (max-height: 520px) and (orientation: landscape) { #wl-menu .wl-srv .pc-line { position: absolute; right: 11px; top: 8px; margin: 0; font-size: 0; } .jn-pc svg, .jn-zz svg { width: 84px; } }
         .jn-oth { display: flex; gap: 8px; margin-top: 10px; } .jn-oth button { flex: 1; padding: 10px 4px; border-radius: 11px; border: 2px solid #8D6E63; background: #3E2A16; font-size: 15px !important; }
         #jn-det { margin-top: 10px; font-size: 12px; color: #BCA67A; } #jn-x { display: block; width: 100%; margin-top: 12px; padding: 9px; border-radius: 12px; border: 2px solid #6D4C41; background: transparent; font-size: 15px !important; }
         @media (max-height: 520px) and (orientation: landscape) { .jn-in { flex-direction: row; gap: 26px; } .jn-logo svg { width: 34vw; } .jn-tip { display: none; } #jn-steps { margin: 4px 0 8px; gap: 4px; } }
@@ -649,7 +658,8 @@ window.onerror = function(msg, src, line, col, err) {
             <button class="op-btn" onclick="Online.host('mine')">🌲 Zagrajmy w moim świecie <small>(na moim telefonie)</small></button>
             <div class="op-sep">— albo dołącz do serwera lub kolegi —</div>
             <label>Kod serwera (np. DRWAL) albo kod od kolegi</label>
-            <div class="op-slots"><span>Serwer:</span><button onclick="Online.slotJoin(1)">🌲 Świat 1</button><button onclick="Online.slotJoin(2)">🌲 Świat 2</button><button onclick="Online.slotJoin(3)">🌲 Świat 3</button></div>
+            <div class="op-slots"><span>Serwer:</span><button data-pcs="1" onclick="Online.slotJoin(1)">Świat 1<small class="pcs-t"></small></button><button data-pcs="2" onclick="Online.slotJoin(2)">Świat 2<small class="pcs-t"></small></button><button data-pcs="3" onclick="Online.slotJoin(3)">Świat 3<small class="pcs-t"></small></button></div>
+            <div class="pc-line"></div>
             <input id="op-code" maxlength="6" placeholder="KOD" autocomplete="off" autocapitalize="characters">
             <button class="op-btn alt" onclick="Online.join()">🤝 Dołącz</button>
         </div>
@@ -928,7 +938,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v296';
+    const GAME_VERSION = 'v297';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -7195,7 +7205,7 @@ window.onerror = function(msg, src, line, col, err) {
                 <div id="wl-snow">${snowHtml()}</div><div id="wl-title"><div class="wl-logo">${wlLogoSvg()}</div><div class="wl-sub">rąb · buduj · handluj · graj z kolegami</div><div id="wl-zone"></div></div>
                 <div id="wl-menu">
                   ${btn('back', 'play', 'Wróć do gry', 'grasz dalej tam, gdzie byłeś')}
-                  <div class="wl-srv"><b>Graj z innymi – światy na serwerze</b><div>${[1, 2, 3].map(i => `<button data-a="srv${i}"><img src="${Icons.url('tree', 48)}" alt="">Świat ${i}</button>`).join('')}</div></div>
+                  <div class="wl-srv"><b>Graj z innymi – światy na serwerze</b><div>${[1, 2, 3].map(i => `<button data-a="srv${i}" data-pcs="${i}"><img src="${Icons.url('tree', 48)}" alt=""><span>Świat ${i}<small class="pcs-t"></small></span></button>`).join('')}</div><div class="pc-line"></div></div>
                   ${btn('load', 'chest', 'Wczytaj', '')}
                   ${btn('new', 'axe', 'Nowa gra', 'nowy świat, grasz sam')}
                   <div class="wl-row2"><button data-a="join"><img src="${Icons.url('friends', 64)}" alt=""><span>Mam kod<small>od kolegi</small></span></button><button data-a="world"><img src="${Icons.url('globe', 64)}" alt=""><span>Załóż pokój<small>dla kolegów</small></span></button></div>
@@ -9890,7 +9900,7 @@ window.onerror = function(msg, src, line, col, err) {
             this.slot = this.slotOf();
             if (this.slot > 1) this.KEY = 'drwal_srv_v1_s' + this.slot;
             // ten sam świat już działa w innym oknie – to okno się zamyka
-            if (this.dupe()) { showToast('🖥️ Świat ' + this.slot + ' już działa w innym oknie'); document.title = 'Świat ' + this.slot + ' – już działa'; setTimeout(() => { try { window.close(); } catch (e) {} }, 1500); return; }
+            if (this.dupe()) { if (this.kickSet) this.kickSet(); showToast('🖥️ Świat ' + this.slot + ' już działa w innym oknie'); document.title = 'Świat ' + this.slot + ' – już działa'; setTimeout(() => { try { window.close(); } catch (e) {} }, 1500); return; }
             try {
                 if (Online.active || Online.role) { Online.autoRejoin = null; if (Online.active) Online.endSession(''); else Online.cleanup(); }
                 if (Welcome.open) Welcome.close();
@@ -15957,9 +15967,11 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 <div class="jn-card"><div class="jn-top"><span class="jn-ic"><img src="${Icons.url('tree', 96)}" alt=""></span><span><b id="jn-w"></b><small id="jn-s"></small></span></div>
                 <div id="jn-ask"><label for="jn-name">Jak masz na imię?</label><input id="jn-name" maxlength="12" placeholder="np. Maciek" autocomplete="off"><button id="jn-go">▶ Wchodzę</button></div>
                 <div id="jn-run"><div class="jn-me">Grasz jako <b id="jn-me"></b> <button id="jn-ren">zmień</button></div>
-                  <ol id="jn-steps"><li>Szukam świata</li><li>Łączę się</li><li>Wczytuję świat</li></ol><div class="jn-bar"><i></i></div><div id="jn-msg"></div>
+                  <ol id="jn-steps"><li>Szukam świata</li><li>Łączę się</li><li>Wczytuję świat</li></ol><div class="jn-bar"><i></i></div><div id="jn-msg"></div><button id="jn-re">🔄 Uruchom ten świat od nowa</button>
                   <div class="jn-tip"><img src="${Icons.url('axe', 64)}" alt=""><span id="jn-tip"></span></div></div>
-                <div id="jn-bad"><div class="jn-zz">😴</div><div id="jn-why"></div><button id="jn-again">🔄 Spróbuj jeszcze raz</button><div class="jn-oth" id="jn-oth"></div><details id="jn-det"><summary>szczegóły połączenia</summary><span id="jn-diag"></span></details></div>
+                <div id="jn-bad"><div class="jn-zz">😴</div><div id="jn-why"></div><button id="jn-again">🔄 Spróbuj jeszcze raz</button><details id="jn-det"><summary>szczegóły połączenia</summary><span id="jn-diag"></span></details></div>
+                <div id="jn-off"><div class="jn-pc">${PcSrv.icon(true)}</div><b id="jn-off-t"></b><p>Laptop z serwerem jest włączony, więc możesz uruchomić ten świat stąd.</p><button id="jn-boot"></button></div>
+                <div class="jn-oth" id="jn-oth"></div><div class="pc-line" id="jn-pcl"></div>
                 <button id="jn-x">← Menu</button></div></div>`;
             document.body.appendChild(d);
             ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'click'].forEach(ev => d.addEventListener(ev, e => e.stopPropagation()));
@@ -15967,7 +15979,8 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
                 try { localStorage.setItem('drwal_name', cleanName(v)); } catch (e) {} const on = this.el('op-name'); if (on) on.value = cleanName(v); this.run(); };
             this.el('jn-go').addEventListener('click', go); this.el('jn-name').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
             this.el('jn-ren').addEventListener('click', () => { Online.cancel(); this.view('ask'); });
-            this.el('jn-again').addEventListener('click', () => this.run());
+            this.el('jn-again').addEventListener('click', () => { if (this.badPc === 'boot' || this.badPc === 'net') this.bootGo(this.badPc === 'net'); else this.run(); });
+            this.el('jn-boot').addEventListener('click', () => this.bootGo()); this.el('jn-re').addEventListener('click', () => this.bootGo(true));
             this.el('jn-x').addEventListener('click', () => { Online.cancel(); this.close(); Online.closePanel(); const f = this.from; this.from = ''; if (!Welcome.open && !Online.active && (f === 'menu' || f === 'link')) Welcome.start(false); });
         },
         view(v) { ['ask', 'run', 'bad'].forEach(k => { this.el('jn-' + k).style.display = k === v ? 'block' : 'none'; }); this.vw = v; if (v === 'ask') { const i = this.el('jn-name'); i.value = this.name(); setTimeout(() => { try { i.focus(); } catch (e) {} }, 60); } },
@@ -15976,7 +15989,8 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         show(code) {
             this.build(); this.on = true; this.code = (code || '').toUpperCase(); const d = this.el('jn'); d.style.display = 'block'; d.classList.remove('jn-out');
             this.el('jn-w').textContent = this.label(this.code); this.el('jn-s').textContent = this.isSrv(this.code) ? 'wspólny świat na serwerze' : 'gra u kolegi';
-            this.el('jn-oth').innerHTML = this.isSrv(this.code) ? [1, 2, 3].filter(i => this.label(this.code) !== 'Świat ' + i).map(i => `<button data-i="${i}">🌲 Świat ${i}</button>`).join('') : '';
+            this.el('jn-oth').innerHTML = this.isSrv(this.code) ? [1, 2, 3].filter(i => this.label(this.code) !== 'Świat ' + i).map(i => `<button data-i="${i}" data-pcs="${i}">Świat ${i}<small class="pcs-t"></small></button>`).join('') : '';
+            this.el('jn-pcl').style.display = this.isSrv(this.code) ? '' : 'none';
             this.el('jn-oth').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { Online.cancel(); this.start(slotCode(+b.dataset.i)); }));
             clearInterval(this.tipT); let k = Math.floor(Math.random() * this.TIPS.length); const tip = () => { const t = this.el('jn-tip'); t.style.opacity = 0; setTimeout(() => { t.textContent = this.TIPS[k++ % this.TIPS.length]; t.style.opacity = 1; }, 250); }; tip(); this.tipT = setInterval(tip, 5200);
         },
@@ -15988,7 +16002,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             if (diag) this.el('jn-diag').textContent = diag;
             if (err && !wait) {
                 if (/^Anulowano/.test(msg)) return;
-                this.view('bad'); const srv = this.isSrv(this.code), sleep = /nie odpowiada|Brak połączenia|nie znaleziono|Brak pokoju/i.test(msg);
+                this.el('jn-again').textContent = '🔄 Spróbuj jeszcze raz'; this.view('bad'); const srv = this.isSrv(this.code), sleep = /nie odpowiada|Brak połączenia|nie znaleziono|Brak pokoju/i.test(msg);
                 this.el('jn').querySelector('.jn-zz').textContent = sleep ? '😴' : '⚠️';
                 this.el('jn-why').innerHTML = sleep && srv ? '<b>Serwer śpi.</b><br>Komputer z serwerem musi być włączony (nie uśpiony), z otwartym oknem serwera i internetem.' : sleep ? '<b>Nikt nie odpowiada.</b><br>Kolega musi mieć grę otwartą na ekranie, nie w tle.' : '';
                 if (!(sleep)) this.el('jn-why').textContent = m2;
@@ -16115,7 +16129,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             ['Droga', `<div class="wc-lab">Kolejne zakłady${fromGame ? ' · masz ' + done + ' z ' + st.length : ''}</div>${fromGame && done < st.length ? '<button class="wc-btn" data-tut="2">🎯 Pokaż strzałką następny cel</button>' : ''}<div class="gd-list">${rows}</div>`],
             ['Karczma', `<div class="gd-list">${row('chair', 'Goście', 'Siadają i pokazują w dymku, co chcą. Czekają coraz mniej cierpliwie.')}${row('helper', 'Kelnerzy i barmani', 'Najwyżej 3 kelnerów i 2 barmanów. Sami noszą dania i napoje.')}${row('rfish', 'Dania', 'Ryby z grilla, gulasz, pieczeń, desery. Im droższe danie, tym więcej monet.')}${row('beer', 'Napoje', 'Browar: pszenica i woda → piwo. Winnica → wino.')}${row('coin', 'KASA', 'Tu lecą monety od gości i z lady na wynos. Stań i zabierz.')}${row('sandwich', 'Lada na wynos', 'Mieszkańcy biorą kanapki w torbach z ramki ODBIÓR.')}</div>`],
             ['Statki', `<div class="gd-list">${row('expand', 'Kup teren nad morzem', 'Ramka na dole mapy, potem PORT: ' + PORT.COST + ' monet, ' + (PORT.REQ.planks || 0) + ' desek, ' + (PORT.REQ.blocks || 0) + ' bloków.')}${row('ship', 'Kupcy', 'Przypływają co 2–5 minut i stoją 4 minuty. Stań na ramce oferty i zrzuć towar.')}${row('coin', 'WYPŁATA', 'Pełna oferta płaci od razu. Monety czekają też po odpłynięciu statku.')}${row('beer', 'Statek ze szlachtą', 'Goście idą do karczmy i płacą 3 razy więcej.')}</div>`],
-            ['Razem', `<div class="gd-list">${row('🌲', 'Świat 1, 2, 3', 'Wspólne światy na serwerze. Wejdziesz z menu jednym kliknięciem.')}${row('friends', 'Pokój kolegi', 'Menu → Mam kod i wpisz kod od kolegi. Razem do 6 graczy.')}${row('tent', 'SCHOWEK w namiocie', 'Wspólne monety – każdy może wpłacić i wypłacić.')}${row('🖥️', 'Serwer', 'Komputer z serwerem musi być włączony i nieuśpiony.')}</div>`]
+            ['Razem', `<div class="gd-list">${row('🌲', 'Świat 1, 2, 3', 'Wspólne światy na serwerze. Wejdziesz z menu jednym kliknięciem.')}${row('friends', 'Pokój kolegi', 'Menu → Mam kod i wpisz kod od kolegi. Razem do 6 graczy.')}${row('tent', 'SCHOWEK w namiocie', 'Wspólne monety – każdy może wpłacić i wypłacić.')}${row('🖥️', 'Serwer', 'Świat jest wyłączony? Wejdź w niego i naciśnij ▶ Uruchom. Laptop z serwerem musi być włączony i nieuśpiony.')}</div>`]
         ];
         return `<div class="wc-head">📖 Poradnik</div><div class="gd-tabs">${pane.map((p, i) => `<button data-gt="${i}" class="${i === this.tab ? 'on' : ''}">${p[0]}</button>`).join('')}</div>${pane.map((p, i) => `<div class="gd-pane" data-gp="${i}" style="display:${i === this.tab ? 'block' : 'none'}">${p[1]}</div>`).join('')}`;
     };
@@ -16272,6 +16286,172 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             if (kind === 'hammer') { k.tone('triangle', r(940, 1040), 820, 0.09 * v, 0.09); k.hiss(1900, 1200, 2, 0.05 * v, 0.04); } else if (kind === 'pick') { k.tone('square', r(1380, 1560), 0, 0.03 * v, 0.03); k.tone('triangle', 760, 700, 0.09 * v, 0.1); }
             else if (kind === 'axe') { k.hiss(860, 480, 2.2, 0.14 * v, 0.07); k.tone('triangle', 180, 105, 0.14 * v, 0.09); } else if (kind === 'saw') k.hiss(r(1000, 1300), 1700, 1.6, 0.06 * v, 0.13); else if (kind === 'scythe' || kind === 'sickle') k.hiss(2300, 800, 1.3, 0.06 * v, 0.16);
             else if (kind === 'shovel') k.hiss(700, 380, 0.9, 0.09 * v, 0.14); else if (kind === 'pan') k.hiss(2600, 2100, 0.8, 0.05 * v, 0.28); else if (kind === 'feed') k.hiss(3000, 2200, 1, 0.04 * v, 0.1); };
+    }
+
+    // =====================================================================
+    // v297: WŁĄCZNIK – czy laptop z serwerem jest włączony, które światy na nim działają i start świata prosto z gry.
+    // Na laptopie czeka mały program „Drwal – włącznik” (folder _Drwal); gra pyta go przez te same przekaźniki, z których korzysta gra online.
+    // =====================================================================
+    const PcSrv = {
+        KEY: '5czcskyr3e6etp',
+        cl: [], who: new Set(), hooks: new Set(), mine: new Set(), pc: null, worlds: '0', at: 0, t0: 0, okAt: 0, n: 0, tm: 0, ans: null,
+        topic(s) { return 'drwalidle/v2/pc/' + this.KEY + '/' + s; },
+        nr() { const n = Relay.rid(); this.mine.add(n); if (this.mine.size > 80) this.mine.delete(this.mine.values().next().value); return n; },
+        open(w) {
+            this.who.add(w); if (this.cl.length) { this.ask(); return; }
+            this.pc = null; this.worlds = '0'; this.at = 0; this.okAt = 0; this.n = 0; this.t0 = performance.now();
+            Relay.brokers().forEach(url => {
+                const c = new MiniMqtt(url, 'dp' + Relay.rid());
+                c.onMessage = (t, m) => this.msg(m); c.onConnect = () => { if (!this.okAt) this.okAt = performance.now(); this.ask(c); };
+                c.subscribe(this.topic('od')); this.cl.push(c); c.connect();
+            });
+            clearInterval(this.tm); this.tm = setInterval(() => this.tick(), 1000); this.emit();
+        },
+        // rozłącza się chwilę później – przejście z menu do ekranu dołączania nie zrywa łączności
+        close(w) { this.who.delete(w); clearTimeout(this.ct); if (!this.who.size) this.ct = setTimeout(() => { if (this.who.size) return; clearInterval(this.tm); this.cl.forEach(c => c.close()); this.cl = []; }, 4000); },
+        wake() { this.cl.forEach(c => { if (!c.connected && !c.ws) { c.tries = 0; c.connect(); } }); if (this.cl.length) { this.okAt = 0; this.t0 = performance.now(); this.ask(); } },
+        ask(c) { const t = 'stan;;' + this.nr(); (c ? [c] : this.cl).forEach(x => { if (x.connected) x.publish(this.topic('do'), t); }); },
+        // prośba o otwarcie świata; idzie oboma przekaźnikami, laptop wykona ją raz
+        start(s) { this.ans = null; const t = 'start;' + s + ';' + this.nr(); this.cl.forEach(x => x.publish(this.topic('do'), t)); },   // bez łączności prośba czeka na połączenie
+        runs(s) { return this.pc === true && this.worlds.indexOf(String(s)) >= 0; },
+        msg(m) {
+            const p = String(m).split(';'); if (!this.mine.has(p[2])) return;
+            this.pc = true; this.at = performance.now(); if (p[0] === 'jest') this.worlds = p[1]; else this.ans = p[0];
+            this.emit();
+        },
+        tick() {
+            this.n++; if (this.n % 3 === 0) this.ask();
+            const now = performance.now(), was = this.pc;
+            if (this.cl.some(c => c.connected)) { if (!this.okAt) this.okAt = now; if (now - Math.max(this.at, this.okAt) > 6500) this.pc = false; }
+            else { this.okAt = 0; if (now - Math.max(this.at, this.t0) > 9000) this.pc = null; }
+            if (was !== this.pc) this.emit();
+        },
+        emit() { this.paint(); this.hooks.forEach(f => { try { f(); } catch (e) { console.warn(e); } }); },
+        // napisy i kropki: .pc-line (stan laptopa), [data-pcs="1"] (przycisk świata)
+        paint() {
+            const p = this.pc, late = performance.now() - this.t0 > 9000;
+            const t = p === true ? 'laptop z serwerem jest włączony' : p === false ? 'laptop z serwerem śpi albo jest wyłączony' : late ? 'nie mogę sprawdzić laptopa – brak łączności' : 'sprawdzam laptop…';
+            document.querySelectorAll('.pc-line').forEach(e => { if (e.dataset.t !== t) { e.dataset.t = t; e.innerHTML = '<i></i>' + t; } e.className = 'pc-line' + (p === true ? ' on' : p === false ? ' off' : ''); });
+            document.querySelectorAll('[data-pcs]').forEach(e => { const r = this.runs(+e.dataset.pcs), s = e.querySelector('.pcs-t'), x = p === true ? (r ? 'działa' : 'wyłączony') : ''; e.classList.toggle('pcs-on', r); e.classList.toggle('pcs-off', p === true && !r); if (s && s.textContent !== x) s.textContent = x; });
+        },
+        icon(on) {
+            return `<svg viewBox="0 0 120 88" aria-hidden="true"><rect x="19" y="6" width="82" height="58" rx="8" fill="#5A3413" stroke="#C9A15A" stroke-width="4"/><rect x="27" y="14" width="66" height="42" rx="3" fill="${on ? '#8BC34A' : '#2B2119'}"/>
+                ${on ? '<rect x="57" y="44" width="6" height="8" fill="#5D3A1A"/><path d="M60 17 L70 29 H65 L74 38 H67 L77 47 H43 L53 38 H46 L55 29 H50Z" fill="#2E7D32"/>' : '<g fill="none" stroke="#C9A15A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M44 27 H55 L44 40 H55"/><path d="M62 21 H70 L62 31 H70"/></g>'}
+                <path d="M6 68 H114 L107 80 Q106 82 103 82 H17 Q14 82 13 80Z" fill="#8D6E63" stroke="#C9A15A" stroke-width="4" stroke-linejoin="round"/><rect x="48" y="69" width="24" height="5" rx="2.5" fill="#5A3413"/><circle cx="101" cy="75" r="3.6" fill="${on ? '#B2FF59' : '#5b4a3a'}"/></svg>`;
+        }
+    };
+    {   const rw = Relay.wake; Relay.wake = function () { try { PcSrv.wake(); } catch (e) {} return rw.apply(this, arguments); }; }
+
+    // ---------- ekran dołączania: świat wyłączony → przycisk „Uruchom” ----------
+    Object.assign(JoinUI, {
+        slotN() { const m = /^DRWAL(\d?)$/.exec(this.code || ''); return m ? +(m[1] || 1) : 0; },
+        note(t) { const e = this.el('jn-msg'); if (e.textContent !== t) e.textContent = t; },
+        step0(t) { const l = this.el('jn-steps').querySelector('li'); if (l && l.textContent !== t) l.textContent = t; },
+        srvOn() {
+            clearInterval(this.srvT); this.boot = null; this.badPc = ''; this.runT = performance.now(); this.step0('Szukam świata');
+            if (!this.slotN()) { PcSrv.close('join'); return; }
+            PcSrv.open('join'); this.srvT = setInterval(() => this.srvTick(), 500);
+        },
+        srvOff() { clearInterval(this.srvT); this.boot = null; this.badPc = ''; PcSrv.close('join'); },
+        offView() {
+            const s = this.slotN(); this.view('off'); this.el('jn-off-t').textContent = 'Świat ' + s + ' jest wyłączony';
+            this.el('jn-boot').innerHTML = '▶ Uruchom Świat ' + s + ' i wejdź';
+        },
+        // zły koniec: 'pc' – laptop śpi, 'boot' – laptop odpowiada, ale okno nie wstało, 'net' – świat działa, a połączenia brak
+        badView(why) {
+            const s = this.slotN(); this.badPc = why; this.view('bad'); this.el('jn').querySelector('.jn-zz').innerHTML = PcSrv.icon(why !== 'pc');
+            this.el('jn-why').innerHTML = why === 'pc' ? '<b>Laptop śpi albo jest wyłączony.</b><br>Włącz go lub obudź. Zostaw ten ekran – gdy laptop wstanie, pokażę tu przycisk.'
+                : why === 'boot' ? '<b>Świat ' + s + ' nie ruszył.</b><br>Laptop odpowiada, ale okno serwera się nie otworzyło. Spróbuj jeszcze raz.'
+                : '<b>Nie mogę się połączyć.</b><br>Świat ' + s + ' działa na laptopie, ale nie odpowiada. Uruchom go od nowa.';
+            this.el('jn-again').textContent = why === 'pc' ? '🔄 Sprawdź jeszcze raz' : '▶ Uruchom Świat ' + s;
+        },
+        bootGo(re) {
+            if (Online.role && !Online.active) Online.cancel();
+            const now = performance.now(); this.badPc = ''; this.boot = { t: now, sent: now, re: !!re, ok: 0 };
+            this.view('run'); this.step(0); this.step0('Uruchamiam serwer na laptopie'); this.el('jn-re').style.display = 'none'; this.el('jn-me').textContent = this.name() || 'Gracz';
+            PcSrv.start(this.slotN()); this.srvTick();
+        },
+        srvTick() {
+            const s = this.slotN(); if (!this.on || !s || this.vw === 'ask') return;
+            const now = performance.now(), P = PcSrv, run = P.runs(s), B = this.boot;
+            if (B) {
+                const sec = Math.floor((now - B.t) / 1000);
+                if (!B.ok && run && now - B.t > (B.re ? 6000 : 600)) B.ok = now;
+                if (B.ok) { this.note('Świat ' + s + ' działa. Wchodzę…'); if (now - B.ok > 2600) { this.boot = null; this.run(); } return; }   // chwila, żeby serwer zgłosił się w sieci
+                if (P.ans === 'blad' || sec >= 60) { this.boot = null; this.badView(P.pc === false ? 'pc' : 'boot'); return; }
+                if (now - B.sent > 16000) { B.sent = now; P.start(s); }
+                this.note(P.ans === 'chwila' ? 'Za dużo prób naraz – chwila przerwy…' : 'Otwieram okno serwera… ' + sec + ' s'); this.el('jn').querySelector('.jn-bar i').style.width = Math.min(54, 22 + sec * 1.6) + '%';
+                return;
+            }
+            if (Online.conn || Online.active) return;                                         // serwer odpowiedział – dalej zwykłe wejście
+            const t = now - this.runT;
+            if (this.vw === 'run') {
+                if (P.pc === true && !run && t > 1000) { this.offView(); return; }            // szukanie idzie dalej w tle: gdyby świat jednak odpowiedział, gra wejdzie sama
+                if (P.pc === false && t > 16000) { this.badView('pc'); return; }
+                this.el('jn-re').style.display = run && t > 18000 ? 'block' : 'none';
+                if (run && t > 18000) this.note('Świat ' + s + ' działa na laptopie, ale nie odpowiada.');
+            } else if (this.vw === 'off') { if (run) this.run(); else if (P.pc === false) this.badView('pc'); }
+            else if (this.vw === 'bad' && this.badPc === 'pc' && P.pc === true) { if (run) this.run(); else this.offView(); }
+        }
+    });
+    {   const st0 = JoinUI.status, sh0 = JoinUI.show, ru0 = JoinUI.run, dn0 = JoinUI.done, cl0 = JoinUI.close, vi0 = JoinUI.view;
+        JoinUI.show = function () { const r = sh0.apply(this, arguments); this.srvOn(); return r; };
+        JoinUI.run = function () { this.boot = null; this.badPc = ''; this.runT = performance.now(); this.step0('Szukam świata'); return ru0.apply(this, arguments); };
+        JoinUI.done = function () { if (this.on) this.srvOff(); return dn0.apply(this, arguments); };
+        JoinUI.close = function () { this.srvOff(); return cl0.apply(this, arguments); };
+        JoinUI.view = function (v) { const r = vi0.apply(this, arguments); this.el('jn-off').style.display = v === 'off' ? 'block' : 'none'; this.el('jn-oth').style.display = v === 'off' || v === 'bad' ? 'flex' : 'none'; this.el('jn-pcl').style.display = this.slotN() && v !== 'off' && !this.badPc ? '' : 'none'; if (v !== 'run') this.el('jn-re').style.display = 'none'; PcSrv.paint(); return r; };
+        JoinUI.status = function (msg, err) {
+            const s = this.slotN();
+            if (this.on && s) {
+                if ((this.vw === 'off' || (this.vw === 'bad' && this.badPc) || this.boot) && !/znaleziony|zajęty/.test(String(msg || ''))) return;   // czekamy na decyzję gracza
+                if (err && PcSrv.pc !== null && /nie odpowiada|Brak połączenia|Brak pokoju/i.test(String(msg))) { const d = (String(msg).match(/\[([^\]]*)\]/) || [])[1]; if (d) this.el('jn-diag').textContent = d; this.badView(PcSrv.pc === false ? 'pc' : 'net'); return; }
+            }
+            const r = st0.apply(this, arguments); if (this.on && s && this.vw === 'run' && !this.boot) this.srvTick(); return r;   // bez migania dwóch napisów
+        };
+    }
+
+    // ---------- serwer padł w trakcie gry: mała karta „Uruchom i wróć” ----------
+    const SrvBack = {
+        code: '', t0: 0, tm: 0,
+        s() { const m = /^DRWAL(\d?)$/.exec(this.code); return m ? +(m[1] || 1) : 0; },
+        watch(code) { if (this.tm && this.code === code) return; this.stop(); this.code = code; this.t0 = performance.now(); PcSrv.open('back'); this.tm = setInterval(() => this.tick(), 1000); },
+        stop() { clearInterval(this.tm); this.tm = 0; this.hide(); PcSrv.close('back'); },
+        hide() { const c = document.getElementById('sback'); if (c) c.style.display = 'none'; document.body.classList.remove('sback-on'); },
+        go() { const code = this.code, run = PcSrv.runs(this.s()); Online.autoRejoin = null; if (Online.role && !Online.active) Online.cancel(); Online.closePanel(); JoinUI.from = 'game'; JoinUI.show(code); this.stop(); if (!JoinUI.name()) { JoinUI.view('ask'); return; } if (run) JoinUI.run(); else JoinUI.bootGo(); },
+        tick() {
+            const t = performance.now() - this.t0;
+            if (Online.active || t > 10 * 60000) { this.stop(); return; }
+            const run = PcSrv.runs(this.s()), show = PcSrv.pc === true && t > 14000 && !JoinUI.on && !Welcome.open && !Online.conn && (!run || !Online.role);
+            if (!show) { this.hide(); return; }
+            let c = document.getElementById('sback');
+            if (!c) {
+                c = document.createElement('div'); c.id = 'sback'; c.innerHTML = '<span class="sb-i">' + PcSrv.icon(true) + '</span><b></b><button class="sb-go"></button><button class="sb-x" title="Zamknij">✕</button>'; document.body.appendChild(c);
+                ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(ev => c.addEventListener(ev, e => e.stopPropagation()));
+                c.querySelector('.sb-go').addEventListener('click', () => this.go()); c.querySelector('.sb-x').addEventListener('click', () => this.stop());
+            }
+            c.querySelector('b').textContent = 'Świat ' + this.s() + (run ? ' znów działa' : ' jest wyłączony'); c.querySelector('.sb-go').textContent = run ? 'Wróć' : '▶ Uruchom';
+            c.style.display = 'flex'; document.body.classList.add('sback-on');
+        }
+    };
+    {   const tr0 = Online.tryRejoin, lv0 = Online.leave;
+        Online.tryRejoin = function () { const a = this.autoRejoin; if (a && !this.active && JoinUI.isSrv(a.code)) SrvBack.watch(a.code); return tr0.apply(this, arguments); };
+        Online.leave = function () { SrvBack.stop(); return lv0.apply(this, arguments); };
+        // stan laptopa w menu startowym i w okienku 🌐
+        const ws0 = Welcome.start, wc0 = Welcome.close, op0 = Online.openPanel, cp0 = Online.closePanel;
+        Welcome.start = function () { SrvBack.stop(); const r = ws0.apply(this, arguments); if (this.open) PcSrv.open('menu'); return r; };
+        Welcome.close = function () { PcSrv.close('menu'); return wc0.apply(this, arguments); };
+        Online.openPanel = function () { const r = op0.apply(this, arguments); if (!this.active) PcSrv.open('panel'); return r; };
+        Online.closePanel = function () { PcSrv.close('panel'); return cp0.apply(this, arguments); };
+    }
+    // ---------- strona serwera na laptopie: ponowna prośba o start budzi świat, który stracił łączność ----------
+    {   const kick = () => 'drwal_srv_kick_' + Server.slot;
+        Server.kickSet = function () { try { localStorage.setItem(kick(), String(Date.now())); } catch (e) {} };
+        window.addEventListener('storage', e => {
+            if (!Server.on || e.key !== kick() || !e.newValue || !Server.idle() || Date.now() - Server.t0 < 20000) return;   // ktoś gra albo świat dopiero wstał – nic nie ruszaj
+            Server.save(); showToast('🔄 Uruchamiam świat od nowa…'); setTimeout(() => location.reload(), 300);
+        });
+        const oe0 = Server.onEnd; Server.onEnd = function () { const was = this.on, r = oe0.apply(this, arguments); if (was) document.title = 'Drwal – Świat ' + this.slot + ' zatrzymany'; return r; };
+        window.addEventListener('pagehide', () => { if (Server.on) { try { localStorage.removeItem(Server.hbKey()); } catch (e) {} } });
     }
 
     // v286: widoczność ramek wina i ulepszeń liczona w symulacji (nie tylko przy rysowaniu) – auto-miejsce i sprawdzanie tak samo u wszystkich
