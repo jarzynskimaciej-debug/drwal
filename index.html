@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gra Idle Drwal v297</title>
+    <title>Gra Idle Drwal v298</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2E4A1E">
     <meta name="mobile-web-app-capable" content="yes">
@@ -938,7 +938,7 @@ window.onerror = function(msg, src, line, col, err) {
     // v203 – SILNIK: stały krok 60/s, powtarzalna losowość (ziarno świata),
     // dwóch graczy we wspólnym świecie, zapis/odczyt całego świata, online.
     // =====================================================================
-    const GAME_VERSION = 'v297';
+    const GAME_VERSION = 'v298';
     // v234: im więcej danego surowca, tym szybciej się go zbiera, podnosi i zrzuca
     // v234: pojemność wody w zakładach (rozbudowa w namiocie: +10 na poziom)
     function wcap(f, base) { const X = (state && state.w2) ? state.w2.waterx : null; return base + 10 * ((X && X[f]) | 0); }
@@ -16129,7 +16129,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             ['Droga', `<div class="wc-lab">Kolejne zakłady${fromGame ? ' · masz ' + done + ' z ' + st.length : ''}</div>${fromGame && done < st.length ? '<button class="wc-btn" data-tut="2">🎯 Pokaż strzałką następny cel</button>' : ''}<div class="gd-list">${rows}</div>`],
             ['Karczma', `<div class="gd-list">${row('chair', 'Goście', 'Siadają i pokazują w dymku, co chcą. Czekają coraz mniej cierpliwie.')}${row('helper', 'Kelnerzy i barmani', 'Najwyżej 3 kelnerów i 2 barmanów. Sami noszą dania i napoje.')}${row('rfish', 'Dania', 'Ryby z grilla, gulasz, pieczeń, desery. Im droższe danie, tym więcej monet.')}${row('beer', 'Napoje', 'Browar: pszenica i woda → piwo. Winnica → wino.')}${row('coin', 'KASA', 'Tu lecą monety od gości i z lady na wynos. Stań i zabierz.')}${row('sandwich', 'Lada na wynos', 'Mieszkańcy biorą kanapki w torbach z ramki ODBIÓR.')}</div>`],
             ['Statki', `<div class="gd-list">${row('expand', 'Kup teren nad morzem', 'Ramka na dole mapy, potem PORT: ' + PORT.COST + ' monet, ' + (PORT.REQ.planks || 0) + ' desek, ' + (PORT.REQ.blocks || 0) + ' bloków.')}${row('ship', 'Kupcy', 'Przypływają co 2–5 minut i stoją 4 minuty. Stań na ramce oferty i zrzuć towar.')}${row('coin', 'WYPŁATA', 'Pełna oferta płaci od razu. Monety czekają też po odpłynięciu statku.')}${row('beer', 'Statek ze szlachtą', 'Goście idą do karczmy i płacą 3 razy więcej.')}</div>`],
-            ['Razem', `<div class="gd-list">${row('🌲', 'Świat 1, 2, 3', 'Wspólne światy na serwerze. Wejdziesz z menu jednym kliknięciem.')}${row('friends', 'Pokój kolegi', 'Menu → Mam kod i wpisz kod od kolegi. Razem do 6 graczy.')}${row('tent', 'SCHOWEK w namiocie', 'Wspólne monety – każdy może wpłacić i wypłacić.')}${row('🖥️', 'Serwer', 'Świat jest wyłączony? Wejdź w niego i naciśnij ▶ Uruchom. Laptop z serwerem musi być włączony i nieuśpiony.')}</div>`]
+            ['Razem', `<div class="gd-list">${row('🌲', 'Świat 1, 2, 3', 'Wspólne światy na serwerze. Wejdziesz z menu jednym kliknięciem.')}${row('friends', 'Pokój kolegi', 'Menu → Mam kod i wpisz kod od kolegi. Razem do 6 graczy.')}${row('tent', 'SCHOWEK w namiocie', 'Wspólne monety – każdy może wpłacić i wypłacić.')}${row('🖥️', 'Serwer', 'Świat jest wyłączony? Wejdź w niego i naciśnij ▶ Uruchom. Laptop z serwerem musi być włączony, nieuśpiony i mieć przy zegarze choinkę włącznika.')}</div>`]
         ];
         return `<div class="wc-head">📖 Poradnik</div><div class="gd-tabs">${pane.map((p, i) => `<button data-gt="${i}" class="${i === this.tab ? 'on' : ''}">${p[0]}</button>`).join('')}</div>${pane.map((p, i) => `<div class="gd-pane" data-gp="${i}" style="display:${i === this.tab ? 'block' : 'none'}">${p[1]}</div>`).join('')}`;
     };
@@ -16324,13 +16324,13 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
             const now = performance.now(), was = this.pc;
             if (this.cl.some(c => c.connected)) { if (!this.okAt) this.okAt = now; if (now - Math.max(this.at, this.okAt) > 6500) this.pc = false; }
             else { this.okAt = 0; if (now - Math.max(this.at, this.t0) > 9000) this.pc = null; }
-            if (was !== this.pc) this.emit();
+            if (was !== this.pc) this.emit(); else if (this.pc === null) this.paint();
         },
         emit() { this.paint(); this.hooks.forEach(f => { try { f(); } catch (e) { console.warn(e); } }); },
         // napisy i kropki: .pc-line (stan laptopa), [data-pcs="1"] (przycisk świata)
         paint() {
             const p = this.pc, late = performance.now() - this.t0 > 9000;
-            const t = p === true ? 'laptop z serwerem jest włączony' : p === false ? 'laptop z serwerem śpi albo jest wyłączony' : late ? 'nie mogę sprawdzić laptopa – brak łączności' : 'sprawdzam laptop…';
+            const t = p === true ? 'laptop z serwerem jest włączony' : p === false ? 'laptop z serwerem nie odpowiada' : late ? 'nie mogę sprawdzić laptopa – brak łączności' : 'sprawdzam laptop…';
             document.querySelectorAll('.pc-line').forEach(e => { if (e.dataset.t !== t) { e.dataset.t = t; e.innerHTML = '<i></i>' + t; } e.className = 'pc-line' + (p === true ? ' on' : p === false ? ' off' : ''); });
             document.querySelectorAll('[data-pcs]').forEach(e => { const r = this.runs(+e.dataset.pcs), s = e.querySelector('.pcs-t'), x = p === true ? (r ? 'działa' : 'wyłączony') : ''; e.classList.toggle('pcs-on', r); e.classList.toggle('pcs-off', p === true && !r); if (s && s.textContent !== x) s.textContent = x; });
         },
@@ -16360,7 +16360,7 @@ float seaNoise(vec2 p) { vec2 i = floor(p), q = fract(p); vec2 u = q * q * (3.0 
         // zły koniec: 'pc' – laptop śpi, 'boot' – laptop odpowiada, ale okno nie wstało, 'net' – świat działa, a połączenia brak
         badView(why) {
             const s = this.slotN(); this.badPc = why; this.view('bad'); this.el('jn').querySelector('.jn-zz').innerHTML = PcSrv.icon(why !== 'pc');
-            this.el('jn-why').innerHTML = why === 'pc' ? '<b>Laptop śpi albo jest wyłączony.</b><br>Włącz go lub obudź. Zostaw ten ekran – gdy laptop wstanie, pokażę tu przycisk.'
+            this.el('jn-why').innerHTML = why === 'pc' ? '<b>Laptop nie odpowiada.</b><br>Jest wyłączony, uśpiony albo nie działa na nim włącznik (choinka przy zegarze). Zostaw ten ekran – gdy laptop się odezwie, pokażę tu przycisk.'
                 : why === 'boot' ? '<b>Świat ' + s + ' nie ruszył.</b><br>Laptop odpowiada, ale okno serwera się nie otworzyło. Spróbuj jeszcze raz.'
                 : '<b>Nie mogę się połączyć.</b><br>Świat ' + s + ' działa na laptopie, ale nie odpowiada. Uruchom go od nowa.';
             this.el('jn-again').textContent = why === 'pc' ? '🔄 Sprawdź jeszcze raz' : '▶ Uruchom Świat ' + s;
